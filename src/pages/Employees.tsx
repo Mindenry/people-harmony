@@ -4,25 +4,30 @@ import {
   Plus,
   Upload,
   Download,
-  MoreHorizontal,
-  Users,
   Filter,
   Eye,
   Edit,
   Trash2,
   Phone,
-  Mail,
   UserPlus,
+  ArrowRightLeft,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Briefcase,
+  Users,
+  LogOut,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -30,164 +35,89 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface Employee {
   id: string;
   employeeId: string;
   nameTh: string;
   nameEn: string;
-  status: "active" | "inactive" | "probation";
   phone: string;
-  department: string;
-  position: string;
-  employeeStatus: string;
-  employeeType: string;
-  workStatus: string;
-  startDate: string;
+  accountStatus: boolean; // true = Active (Green Check)
 }
 
 const mockEmployees: Employee[] = [
   {
     id: "1",
-    employeeId: "EMP001",
-    nameTh: "สุรัตน์ พินประดับภรณ์",
-    nameEn: "Surut Pinpradabpakorn",
-    status: "active",
-    phone: "081-234-5678",
-    department: "Software Development",
-    position: "Senior Developer",
-    employeeStatus: "พนักงานประจำ",
-    employeeType: "รายเดือน",
-    workStatus: "ปฏิบัติงาน",
-    startDate: "2022-01-15",
+    employeeId: "6511800067",
+    nameTh: "นางสาวนวตา พุ่มสนธิ",
+    nameEn: "Ms. Nawata Phumsonti",
+    accountStatus: true,
+    phone: "098-XXX-XXXX",
   },
   {
     id: "2",
-    employeeId: "EMP002",
-    nameTh: "สันติ สาลี",
-    nameEn: "Santi Salee",
-    status: "active",
-    phone: "089-876-5432",
-    department: "Operation",
-    position: "Technical Service",
-    employeeStatus: "พนักงานประจำ",
-    employeeType: "รายเดือน",
-    workStatus: "ปฏิบัติงาน",
-    startDate: "2021-06-01",
+    employeeId: "6511130068",
+    nameTh: "นายสมรรถชัย จรัสโสภณ",
+    nameEn: "Mr. Samatchai Jarassopon",
+    accountStatus: true,
+    phone: "098-XXX-XXXX",
   },
   {
     id: "3",
-    employeeId: "EMP003",
-    nameTh: "มงคล รุ่งเรือง",
-    nameEn: "Mongkong Rungrueng",
-    status: "probation",
-    phone: "062-345-6789",
-    department: "HR",
-    position: "HR Officer",
-    employeeStatus: "ทดลองงาน",
-    employeeType: "รายเดือน",
-    workStatus: "ปฏิบัติงาน",
-    startDate: "2024-11-01",
+    employeeId: "6511130069",
+    nameTh: "นายพลาธร อุดมสวัสดิสุข",
+    nameEn: "Mr. Phlathon Udomsawasdisuk",
+    accountStatus: true,
+    phone: "012-XXX-XXXX",
   },
   {
     id: "4",
-    employeeId: "EMP004",
-    nameTh: "อรชิรา พุฒมิลินทร์ประทีป",
-    nameEn: "Orachira Puttamilinprateep",
-    status: "active",
-    phone: "091-234-5678",
-    department: "HR",
-    position: "HR Manager",
-    employeeStatus: "พนักงานประจำ",
-    employeeType: "รายเดือน",
-    workStatus: "ปฏิบัติงาน",
-    startDate: "2019-03-15",
+    employeeId: "6511130070",
+    nameTh: "นายวรยศ วิไลรัตน์",
+    nameEn: "Mr. Warayot Wilairat",
+    accountStatus: true,
+    phone: "012-XXX-XXXX",
   },
   {
     id: "5",
-    employeeId: "EMP005",
-    nameTh: "อรปรียา ตะยาม",
-    nameEn: "Orapreeya Tayam",
-    status: "active",
-    phone: "086-789-0123",
-    department: "Accounting",
-    position: "Accountant",
-    employeeStatus: "พนักงานประจำ",
-    employeeType: "รายเดือน",
-    workStatus: "ปฏิบัติงาน",
-    startDate: "2020-08-01",
+    employeeId: "6511130071",
+    nameTh: "นางดากานดา หงษ์พัตรา",
+    nameEn: "Mrs. Dakanda Hongsapatra",
+    accountStatus: true,
+    phone: "098-XXX-XXXX",
   },
   {
     id: "6",
-    employeeId: "EMP006",
-    nameTh: "พัชรี เรืองสุทธิ",
-    nameEn: "Patcharee Ruangsutti",
-    status: "inactive",
-    phone: "083-456-7890",
-    department: "Management",
-    position: "CEO",
-    employeeStatus: "ลาออก",
-    employeeType: "รายเดือน",
-    workStatus: "ไม่ปฏิบัติงาน",
-    startDate: "2018-01-01",
+    employeeId: "6511130072",
+    nameTh: "นางวรรณภา ณัฐพงศ์คุณากร",
+    nameEn: "Mrs. Wannapha Natthaphongkhunakon",
+    accountStatus: true,
+    phone: "099-XXX-XXXX",
   },
   {
     id: "7",
-    employeeId: "EMP007",
-    nameTh: "สุนิสา วงศ์พรหม",
-    nameEn: "Sunisa Wongprom",
-    status: "active",
-    phone: "095-678-9012",
-    department: "Software Development",
-    position: "UX/UI Designer",
-    employeeStatus: "พนักงานประจำ",
-    employeeType: "รายเดือน",
-    workStatus: "ปฏิบัติงาน",
-    startDate: "2023-02-15",
-  },
-  {
-    id: "8",
-    employeeId: "EMP008",
-    nameTh: "นราชัย คำเจริญ",
-    nameEn: "Narachai Khumcharoen",
-    status: "probation",
-    phone: "088-901-2345",
-    department: "Software Development",
-    position: "Junior Developer",
-    employeeStatus: "ทดลองงาน",
-    employeeType: "รายเดือน",
-    workStatus: "ปฏิบัติงาน",
-    startDate: "2024-12-01",
+    employeeId: "6511130073",
+    nameTh: "นางพัทธมน อินทรเกียรติ",
+    nameEn: "Mrs. Phattamon Intharakiat",
+    accountStatus: true,
+    phone: "099-XXX-XXXX",
   },
 ];
 
-const statusConfig = {
-  active: { label: "ปฏิบัติงาน", class: "badge-success" },
-  inactive: { label: "ไม่ปฏิบัติงาน", class: "badge-danger" },
-  probation: { label: "ทดลองงาน", class: "badge-warning" },
-};
-
 export default function Employees() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
+  const [itemsPerPage, setItemsPerPage] = useState("7");
 
-  const departments = [...new Set(mockEmployees.map((e) => e.department))];
+  const { user } = useAuth();
 
-  const filteredEmployees = mockEmployees.filter((employee) => {
-    const matchesSearch =
-      employee.nameTh.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      employee.nameEn.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      employee.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      employee.phone.includes(searchTerm);
-
-    const matchesDepartment =
-      selectedDepartment === "all" || employee.department === selectedDepartment;
-
-    return matchesSearch && matchesDepartment;
-  });
+  const filteredEmployees = mockEmployees.filter((employee) =>
+    employee.nameTh.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    employee.nameEn.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    employee.employeeId.includes(searchTerm)
+  );
 
   const toggleSelectAll = () => {
     if (selectedEmployees.length === filteredEmployees.length) {
@@ -204,237 +134,196 @@ export default function Employees() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="page-header">
-        <h1 className="page-title">ข้อมูลพนักงาน</h1>
-        <p className="page-subtitle">Employee Information</p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+      <div className="max-w-7xl mx-auto space-y-6">
+        
+        {/* Page Header */}
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+            <Users className="h-6 w-6 text-white" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800">
+            การจัดการพนักงาน <span className="text-gray-400 mx-2">/</span> ข้อมูลพนักงาน
+          </h1>
+        </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="widget-card">
-          <div className="flex items-center gap-3">
-            <div className="stat-card-icon bg-primary/10">
-              <Users className="h-6 w-6 text-primary" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">พนักงานทั้งหมด</p>
-              <p className="text-2xl font-bold">30</p>
-            </div>
-          </div>
-        </Card>
-        <Card className="widget-card">
-          <div className="flex items-center gap-3">
-            <div className="stat-card-icon bg-success/10">
-              <Users className="h-6 w-6 text-success" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">ปฏิบัติงาน</p>
-              <p className="text-2xl font-bold">25</p>
-            </div>
-          </div>
-        </Card>
-        <Card className="widget-card">
-          <div className="flex items-center gap-3">
-            <div className="stat-card-icon bg-warning/10">
-              <Users className="h-6 w-6 text-warning" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">ทดลองงาน</p>
-              <p className="text-2xl font-bold">5</p>
-            </div>
-          </div>
-        </Card>
-        <Card className="widget-card">
-          <div className="flex items-center gap-3">
-            <div className="stat-card-icon bg-destructive/10">
-              <Users className="h-6 w-6 text-destructive" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">ลาออก/ไม่ปฏิบัติงาน</p>
-              <p className="text-2xl font-bold">2</p>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* Action Bar */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
-            {/* Search and Filters */}
-            <div className="flex flex-wrap gap-3 items-center flex-1">
-              <div className="relative w-full md:w-80">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="ค้นหาชื่อ-นามสกุล, รหัสพนักงาน, เบอร์โทร..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-              <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                <SelectTrigger className="w-48">
-                  <SelectValue placeholder="แผนก" />
-                </SelectTrigger>
-                <SelectContent className="bg-popover">
-                  <SelectItem value="all">ทุกแผนก</SelectItem>
-                  {departments.map((dept) => (
-                    <SelectItem key={dept} value={dept}>
-                      {dept}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button variant="outline" size="icon">
-                <Filter className="h-4 w-4" />
-              </Button>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-2 flex-wrap">
-              <Button className="gap-2">
-                <Plus className="h-4 w-4" />
-                เพิ่มพนักงาน
-              </Button>
-              <Button variant="outline" className="gap-2">
-                <UserPlus className="h-4 w-4" />
-                เชิญสมาชิก
-              </Button>
-              <Button variant="outline" className="gap-2">
-                <Upload className="h-4 w-4" />
-                อัปโหลด
-              </Button>
-              <Button variant="outline" className="gap-2">
-                <Download className="h-4 w-4" />
-                ดาวน์โหลด
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Employee Table */}
-      <Card>
-        <CardHeader className="pb-0">
-          <CardTitle className="text-lg">
-            รายชื่อพนักงาน ({filteredEmployees.length} คน)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th className="w-12">
-                    <Checkbox
-                      checked={
-                        selectedEmployees.length === filteredEmployees.length &&
-                        filteredEmployees.length > 0
-                      }
-                      onCheckedChange={toggleSelectAll}
+        {/* Main Content Card - Using the clean white card style from Departments/Positions */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[800px] flex flex-col">
+            
+            {/* Top Action Section */}
+            <div className="p-6 space-y-6">
+                {/* Search Bar - Full Width */}
+                <div className="relative w-full">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                        placeholder="ค้นหา ชื่อ-นามสกุล,รหัสพนักงาน,ตำแหน่ง,เบอร์โทรศัพท์"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
                     />
-                  </th>
-                  <th className="w-12">#</th>
-                  <th>รหัสพนักงาน</th>
-                  <th>ชื่อ-นามสกุล</th>
-                  <th>สถานะ</th>
-                  <th>เบอร์โทรศัพท์</th>
-                  <th>แผนก</th>
-                  <th>ตำแหน่ง</th>
-                  <th>สถานะพนักงาน</th>
-                  <th className="w-20">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredEmployees.map((employee, index) => (
-                  <tr key={employee.id} className="group">
-                    <td>
-                      <Checkbox
-                        checked={selectedEmployees.includes(employee.id)}
-                        onCheckedChange={() => toggleSelect(employee.id)}
-                      />
-                    </td>
-                    <td className="text-muted-foreground">{index + 1}</td>
-                    <td className="font-medium text-primary">{employee.employeeId}</td>
-                    <td>
-                      <div>
-                        <p className="font-medium">{employee.nameTh}</p>
-                        <p className="text-sm text-muted-foreground">{employee.nameEn}</p>
-                      </div>
-                    </td>
-                    <td>
-                      <Badge
-                        variant="outline"
-                        className={statusConfig[employee.status].class}
-                      >
-                        {statusConfig[employee.status].label}
-                      </Badge>
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-muted-foreground" />
-                        {employee.phone}
-                      </div>
-                    </td>
-                    <td>{employee.department}</td>
-                    <td>{employee.position}</td>
-                    <td>{employee.employeeStatus}</td>
-                    <td>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="bg-popover">
-                          <DropdownMenuItem className="gap-2">
-                            <Eye className="h-4 w-4" />
-                            ดูรายละเอียด
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2">
-                            <Edit className="h-4 w-4" />
-                            แก้ไข
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2 text-destructive">
-                            <Trash2 className="h-4 w-4" />
-                            ลบ
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </div>
 
-          {/* Pagination */}
-          <div className="flex items-center justify-between p-4 border-t">
-            <div className="text-sm text-muted-foreground">
-              แสดง 1-{filteredEmployees.length} จาก {filteredEmployees.length} รายการ
+                {/* Buttons Row */}
+                <div className="flex flex-wrap items-center gap-3">
+                    <Link to="/employees/add">
+                        <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm border border-transparent font-medium min-w-[140px]">
+                            <Plus className="h-4 w-4 mr-2" />
+                            เพิ่มสมาชิก
+                        </Button>
+                    </Link>
+                    
+                    <Button variant="outline" className="h-10 px-6 rounded-lg border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-orange-600 font-medium min-w-[120px]">
+                        เชิญสมาชิก
+                    </Button>
+
+                    <Button variant="outline" className="h-10 px-6 rounded-lg border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-orange-600 font-medium min-w-[140px]">
+                        โอนย้ายแผนก
+                    </Button>
+
+                    <Button variant="outline" className="h-10 px-6 rounded-lg border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-orange-600 font-medium min-w-[200px]">
+                        อัปโหลดเป็นชุด/แก้ไขเป็นชุด
+                    </Button>
+
+                    <div className="flex-1"></div>
+
+                    <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-10 px-6 rounded-lg shadow-sm font-medium min-w-[140px]">
+                        <Download className="h-4 w-4 mr-2" />
+                        ดาวน์โหลด
+                    </Button>
+                </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Select defaultValue="10">
-                <SelectTrigger className="w-20">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-popover">
-                  <SelectItem value="10">10</SelectItem>
-                  <SelectItem value="20">20</SelectItem>
-                  <SelectItem value="50">50</SelectItem>
-                </SelectContent>
-              </Select>
-              <span className="text-sm text-muted-foreground">ต่อหน้า</span>
+
+            {/* Table */}
+            <div className="flex-1 w-full overflow-auto">
+                <table className="w-full text-left border-collapse">
+                    <thead className="bg-[#F0EBE6] text-gray-800 font-semibold sticky top-0 z-10">
+                        <tr className="h-12 border-b border-gray-200">
+                             <th className="w-14 px-4 py-3 text-center">
+                                <Checkbox 
+                                    className="border-gray-400 data-[state=checked]:bg-orange-600 data-[state=checked]:border-orange-600"
+                                    checked={selectedEmployees.length === filteredEmployees.length && filteredEmployees.length > 0}
+                                    onCheckedChange={toggleSelectAll}
+                                />
+                             </th>
+                             <th className="px-4 py-3 text-center w-16">ลำดับ</th>
+                             <th className="px-4 py-3 w-32">รหัสพนักงาน</th>
+                             <th className="px-4 py-3 w-1/4">ชื่อ-นามสกุล</th>
+                             <th className="px-4 py-3 w-1/4">Name</th>
+                             <th className="px-4 py-3 text-center w-24">Account<br/>Status</th>
+                             <th className="px-4 py-3 text-left w-32">เบอร์โทรศัพท์</th>
+                             <th className="px-4 py-3 text-center w-48">ดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 bg-white">
+                        {filteredEmployees.map((employee, index) => (
+                            <tr key={employee.id} className="hover:bg-orange-50/30 transition-colors h-14 group">
+                                <td className="px-4 py-3 text-center">
+                                    <Checkbox 
+                                        className="border-gray-300 data-[state=checked]:bg-orange-600 data-[state=checked]:border-orange-600"
+                                        checked={selectedEmployees.includes(employee.id)}
+                                        onCheckedChange={() => toggleSelect(employee.id)}
+                                    />
+                                </td>
+                                <td className="px-4 py-3 text-center text-gray-600">{index + 1}</td>
+                                <td className="px-4 py-3 text-gray-600 font-mono">{employee.employeeId}</td>
+                                <td className="px-4 py-3 font-medium text-gray-800">{employee.nameTh}</td>
+                                <td className="px-4 py-3 text-gray-600">{employee.nameEn}</td>
+                                <td className="px-4 py-3 text-center">
+                                    {employee.accountStatus ? (
+                                        <CheckCircle2 className="h-5 w-5 text-green-500 mx-auto" />
+                                    ) : (
+                                        <div className="h-4 w-4 rounded-full bg-gray-200 mx-auto" />
+                                    )}
+                                </td>
+                                <td className="px-4 py-3 text-gray-600">{employee.phone}</td>
+                                <td className="px-4 py-3 text-center">
+                                    <div className="flex items-center justify-center gap-2">
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300 transition-all">
+                                                        <Eye className="h-4 w-4" />
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent>ดูรายละเอียด</TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Link to={`/employees/edit/${employee.id}`}>
+                                                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300 transition-all">
+                                                            <Edit className="h-4 w-4" />
+                                                        </Button>
+                                                    </Link>
+                                                </TooltipTrigger>
+                                                <TooltipContent>แก้ไข</TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300 transition-all">
+                                                        <LogOut className="h-4 w-4 transform rotate-180" /> {/* Simulate Transfer Icon */}
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent>โอนย้าย</TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all">
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </TooltipTrigger>
+                                                <TooltipContent>ลบ</TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+
+            {/* Pagination */}
+            <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
+                 <div className="flex items-center gap-2 text-sm text-gray-600 pl-2">
+                    <span>แสดงผลทีละ (หน้า)</span>
+                    <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
+                        <SelectTrigger className="w-[70px] h-8 border-gray-200 bg-white">
+                            <SelectValue placeholder="7" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="7">7</SelectItem>
+                            <SelectItem value="10">10</SelectItem>
+                            <SelectItem value="20">20</SelectItem>
+                            <SelectItem value="50">50</SelectItem>
+                        </SelectContent>
+                    </Select>
+                 </div>
+
+                 <div className="flex items-center gap-1 pr-2">
+                     <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-orange-600 disabled:opacity-50" disabled>
+                         <ChevronLeft className="h-4 w-4" />
+                     </Button>
+                     <div className="flex items-center gap-1">
+                         <Button variant="default" className="h-8 w-8 bg-[#D97706] hover:bg-[#B45309] text-white p-0 text-xs rounded-md shadow-sm">1</Button>
+                         <Button variant="ghost" className="h-8 w-8 text-gray-600 hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">2</Button>
+                         <Button variant="ghost" className="h-8 w-8 text-gray-600 hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">3</Button>
+                     </div>
+                     <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600 hover:bg-orange-50">
+                         <ChevronRight className="h-4 w-4" />
+                     </Button>
+                 </div>
+            </div>
+        </div>
+      </div>
     </div>
   );
 }

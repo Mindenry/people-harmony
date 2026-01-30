@@ -1,314 +1,317 @@
 import { useState } from "react";
-import {
-  Search,
-  Plus,
-  MoreHorizontal,
-  Pin,
-  Eye,
-  Edit,
-  Trash2,
-  FileText,
-  Users,
-  Bell,
-  Paperclip,
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { 
+    Search, 
+    Plus, 
+    Eye, 
+    Edit, 
+    RotateCcw, 
+    ArrowDown, 
+    ArrowUp, 
+    CheckCircle2, 
+    XCircle,
+    Info,
+    Megaphone
+} from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface NewsItem {
-  id: string;
+  id: number;
   title: string;
-  operator: string;
-  sentAt: string;
-  status: "published" | "draft" | "scheduled";
-  isPinned: boolean;
-  readCount: number;
-  unreadCount: number;
-  requiresSignature: boolean;
+  author: string;
+  sentTime: string;
+  status: "published" | "unpublished";
+  pinned: boolean; 
+  type: "General" | "Signed";
 }
 
 const mockNews: NewsItem[] = [
   {
-    id: "1",
-    title: "ประกาศวันหยุดประจำปี 2568",
-    operator: "อรชิรา พุฒมิลินทร์ประทีป",
-    sentAt: "2025-01-15 09:00",
+    id: 1,
+    title: "กฎระเบียบของบริษัท",
+    author: "นางสาวนวตา พุ่มสนธิ",
+    sentTime: "2025-05-20 16:50:09",
     status: "published",
-    isPinned: true,
-    readCount: 28,
-    unreadCount: 2,
-    requiresSignature: false,
+    pinned: false,
+    type: "General"
   },
   {
-    id: "2",
+    id: 2,
+    title: "กฎระเบียบของบริษัท",
+    author: "นายสมรรถชัย จรัสโสภณ",
+    sentTime: "2025-05-20 16:50:09",
+    status: "published", // Screenshot shows Cancel status on row 2? Let's verify. Row 2 has red X.
+    pinned: false,
+    type: "General"
+  },
+  {
+    id: 3,
+    title: "วันหยุดประจำปี",
+    author: "นายพลาธร อุดมสวัสดิ์สุข",
+    sentTime: "2025-05-20 16:50:09",
+    status: "unpublished", // Red X
+    pinned: false,
+    type: "General"
+  },
+  {
+    id: 4,
+    title: "วันหยุดประจำปี",
+    author: "นายวรยศ วิไลรัตน์",
+    sentTime: "2025-05-20 16:50:09",
+    status: "published",
+    pinned: false,
+    type: "General"
+  },
+  {
+    id: 5,
+    title: "วันหยุดประจำปี",
+    author: "นางดากานดา หงษ์พัตรา",
+    sentTime: "2025-05-20 16:50:09",
+    status: "published",
+    pinned: false,
+    type: "General"
+  },
+  {
+    id: 6,
     title: "ประกันอุบัติเหตุสำหรับพนักงาน",
-    operator: "อรชิรา พุฒมิลินทร์ประทีป",
-    sentAt: "2025-01-10 14:30",
+    author: "นางวรรณภา ณัฐพงศ์คุณากร",
+    sentTime: "2025-05-20 16:50:09",
     status: "published",
-    isPinned: false,
-    readCount: 25,
-    unreadCount: 5,
-    requiresSignature: true,
+    pinned: false,
+    type: "General"
   },
   {
-    id: "3",
-    title: "กฎระเบียบบริษัทฉบับปรับปรุง",
-    operator: "อรชิรา พุฒมิลินทร์ประทีป",
-    sentAt: "2025-01-05 10:00",
+    id: 7,
+    title: "วันหยุดประจำปี",
+    author: "นางพัทธมน อินทรเกียรติ",
+    sentTime: "2025-05-20 16:50:09",
     status: "published",
-    isPinned: true,
-    readCount: 30,
-    unreadCount: 0,
-    requiresSignature: true,
-  },
-  {
-    id: "4",
-    title: "แจ้งเปลี่ยนแปลงเวลาทำการชั่วคราว",
-    operator: "สุรัตน์ พินประดับภรณ์",
-    sentAt: "2025-01-20 11:00",
-    status: "scheduled",
-    isPinned: false,
-    readCount: 0,
-    unreadCount: 30,
-    requiresSignature: false,
-  },
-  {
-    id: "5",
-    title: "โครงการอบรมพัฒนาทักษะประจำไตรมาส 1",
-    operator: "อรชิรา พุฒมิลินทร์ประทีป",
-    sentAt: "",
-    status: "draft",
-    isPinned: false,
-    readCount: 0,
-    unreadCount: 0,
-    requiresSignature: false,
-  },
+    pinned: false,
+    type: "General"
+  }
 ];
 
-const statusConfig = {
-  published: { label: "เผยแพร่แล้ว", class: "badge-success" },
-  draft: { label: "ฉบับร่าง", class: "badge-warning" },
-  scheduled: { label: "กำหนดเวลา", class: "badge-info" },
-};
+// Update mock data status to match screenshot visual (Row 2, 3 are red X)
+mockNews[1].status = "unpublished";
+mockNews[2].status = "unpublished";
 
 export default function CompanyNews() {
+  const [activeTab, setActiveTab] = useState<"general" | "signed">("general");
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState("general");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 7;
 
-  const generalNews = mockNews.filter((n) => !n.requiresSignature);
-  const signatureNews = mockNews.filter((n) => n.requiresSignature);
-
-  const filteredNews = (activeTab === "general" ? generalNews : signatureNews).filter(
-    (news) => news.title.toLowerCase().includes(searchTerm.toLowerCase())
+  // Pagination Logic
+  const filteredNews = mockNews.filter(item => 
+    item.type === (activeTab === "general" ? "General" : "Signed") &&
+    item.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  const totalPages = Math.ceil(filteredNews.length / itemsPerPage);
+  const currentItems = filteredNews.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  // Modal State
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [newNews, setNewNews] = useState({ title: "", content: "", type: "General" });
+
+  const handleCreate = () => {
+    toast.success("สร้างประกาศใหม่เรียบร้อยแล้ว");
+    setIsCreateOpen(false);
+    setNewNews({ title: "", content: "", type: "General" });
+  };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="page-header">
-        <h1 className="page-title">ข่าวสารบริษัท</h1>
-        <p className="page-subtitle">Company News</p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans">
+      <div className="max-w-[1600px] mx-auto space-y-6">
+        
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-2">
+            <h1 className="text-xl font-bold text-gray-900">จัดการข่าวสาร</h1>
+        </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="widget-card">
-          <div className="flex items-center gap-3">
-            <div className="stat-card-icon bg-primary/10">
-              <FileText className="h-6 w-6 text-primary" />
+        {/* Top Controls */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            {/* Tabs */}
+            <div className="flex bg-white rounded-lg border border-gray-200 p-1 shadow-sm">
+                <button 
+                    onClick={() => setActiveTab("general")}
+                    className={cn(
+                        "px-6 py-2 rounded-md text-sm font-medium transition-all",
+                        activeTab === "general" 
+                            ? "bg-[#C25E28] text-white shadow-sm" 
+                            : "text-gray-600 hover:bg-gray-50"
+                    )}
+                >
+                    ข่าวสารทั่วไป
+                </button>
+                <div className="w-[1px] bg-gray-200 my-1 mx-1"></div>
+                <button 
+                    onClick={() => setActiveTab("signed")}
+                    className={cn(
+                        "px-6 py-2 rounded-md text-sm font-medium transition-all",
+                        activeTab === "signed" 
+                            ? "bg-[#C25E28] text-white shadow-sm" 
+                            : "text-gray-600 hover:bg-gray-50"
+                    )}
+                >
+                    ข่าวสารที่ลงลายมือชื่อ
+                </button>
             </div>
-            <div>
-              <p className="text-sm text-muted-foreground">ข่าวทั้งหมด</p>
-              <p className="text-2xl font-bold">{mockNews.length}</p>
-            </div>
-          </div>
-        </Card>
-        <Card className="widget-card">
-          <div className="flex items-center gap-3">
-            <div className="stat-card-icon bg-success/10">
-              <Bell className="h-6 w-6 text-success" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">เผยแพร่แล้ว</p>
-              <p className="text-2xl font-bold">
-                {mockNews.filter((n) => n.status === "published").length}
-              </p>
-            </div>
-          </div>
-        </Card>
-        <Card className="widget-card">
-          <div className="flex items-center gap-3">
-            <div className="stat-card-icon bg-warning/10">
-              <Pin className="h-6 w-6 text-warning" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">ปักหมุด</p>
-              <p className="text-2xl font-bold">
-                {mockNews.filter((n) => n.isPinned).length}
-              </p>
-            </div>
-          </div>
-        </Card>
-        <Card className="widget-card">
-          <div className="flex items-center gap-3">
-            <div className="stat-card-icon bg-info/10">
-              <Users className="h-6 w-6 text-info" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">ยังไม่อ่าน</p>
-              <p className="text-2xl font-bold">
-                {mockNews.reduce((sum, n) => sum + n.unreadCount, 0)}
-              </p>
-            </div>
-          </div>
-        </Card>
-      </div>
+        </div>
 
-      {/* Tabs and Content */}
-      <Card>
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <CardHeader className="pb-0">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <TabsList>
-                <TabsTrigger value="general" className="gap-2">
-                  <FileText className="h-4 w-4" />
-                  ข่าวสารทั่วไป
-                  <Badge variant="secondary" className="ml-1">
-                    {generalNews.length}
-                  </Badge>
-                </TabsTrigger>
-                <TabsTrigger value="signature" className="gap-2">
-                  <Paperclip className="h-4 w-4" />
-                  ต้องลงลายมือชื่อ
-                  <Badge variant="secondary" className="ml-1">
-                    {signatureNews.length}
-                  </Badge>
-                </TabsTrigger>
-              </TabsList>
-              <Button className="gap-2">
-                <Plus className="h-4 w-4" />
-                เพิ่มข่าวสาร
-              </Button>
-            </div>
-          </CardHeader>
-
-          <CardContent className="pt-4">
-            {/* Search */}
-            <div className="mb-4">
-              <div className="relative w-full md:w-80">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="ค้นหาหัวข้อข่าว..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9"
+        {/* Search & Add */}
+        <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+             <div className="relative w-full">
+                <Input 
+                    placeholder="ค้นหา หัวข้อ" 
+                    className="pl-10 h-11 border-gray-200 shadow-sm focus:border-orange-500 w-full"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                 />
-              </div>
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            </div>
+            
+            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                <DialogTrigger asChild>
+                     <Button className="bg-[#C25E28] hover:bg-[#A04D20] text-white px-8 h-11 min-w-[120px]">
+                        เพิ่ม
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>สร้างประกาศใหม่</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                            <Label>หัวข้อประกาศ <span className="text-red-500">*</span></Label>
+                            <Input 
+                                value={newNews.title} 
+                                onChange={(e) => setNewNews({...newNews, title: e.target.value})}
+                                placeholder="กรอกหัวข้อประกาศ" 
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>เนื้อหา <span className="text-red-500">*</span></Label>
+                            <Textarea 
+                                className="min-h-[150px]" 
+                                value={newNews.content}
+                                onChange={(e) => setNewNews({...newNews, content: e.target.value})}
+                                placeholder="รายละเอียดประกาศ..." 
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsCreateOpen(false)}>ยกเลิก</Button>
+                        <Button className="bg-[#C25E28] hover:bg-[#A04D20] text-white" onClick={handleCreate}>ยืนยัน</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
+
+        {/* Table */}
+        <div className="bg-white rounded-xl shadow-sm border border-orange-100 overflow-hidden">
+             <table className="w-full">
+                <thead className="bg-[#EBCFB2]/50 border-b border-orange-200">
+                    <tr>
+                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[30%]">หัวข้อ</th>
+                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[20%]">ผู้ดำเนินการล่าสุด</th>
+                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[15%]">เวลาที่ส่ง</th>
+                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[15%]">สถานะประกาศ</th>
+                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[20%]">ดำเนินการ</th>
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                    {currentItems.map((item, index) => (
+                        <tr key={item.id} className="hover:bg-orange-50/30 transition-colors group">
+                             <td className="px-6 py-4 text-gray-700 font-medium">{item.title}</td>
+                             <td className="px-6 py-4 text-gray-600">{item.author}</td>
+                             <td className="px-6 py-4 text-gray-600 text-sm">{item.sentTime}</td>
+                             <td className="px-6 py-4 text-center">
+                                {item.status === 'published' ? (
+                                    <div className="flex justify-center">
+                                        <div className="h-6 w-6 rounded-full border-2 border-green-500 flex items-center justify-center">
+                                            <CheckCircle2 className="h-4 w-4 text-green-500" />
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="flex justify-center">
+                                         <div className="h-6 w-6 rounded-full border-2 border-red-500 flex items-center justify-center">
+                                            <XCircle className="h-4 w-4 text-red-500" />
+                                        </div>
+                                    </div>
+                                )}
+                             </td>
+                             <td className="px-6 py-4">
+                                <div className="flex items-center justify-center gap-2">
+                                    <button className="h-8 w-8 rounded-full bg-[#D97757] hover:bg-[#C25E28] flex items-center justify-center text-white transition-colors shadow-sm" title="ดูรายละเอียด">
+                                        <Eye className="h-4 w-4" />
+                                    </button>
+                                    <button className="h-8 w-8 rounded-full bg-[#D97757] hover:bg-[#C25E28] flex items-center justify-center text-white transition-colors shadow-sm" title="แก้ไข">
+                                        <Edit className="h-4 w-4" />
+                                    </button>
+                                    <button className="h-8 w-8 rounded-full bg-[#D97757] hover:bg-[#C25E28] flex items-center justify-center text-white transition-colors shadow-sm" title="ประวัติ">
+                                        <RotateCcw className="h-4 w-4" />
+                                    </button>
+                                    <button className="h-8 w-8 bg-black hover:bg-gray-800 rounded-full flex items-center justify-center text-white transition-colors shadow-sm">
+                                        {index % 2 === 0 ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
+                                    </button>
+                                </div>
+                             </td>
+                        </tr>
+                    ))}
+                     {/* Fill empty rows to maintain height if needed, or just show what we have */}
+                </tbody>
+            </table>
+            
+            {/* Pagination */}
+            <hr className="border-gray-100" />
+            <div className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <span>แสดงผลทีละ (หน้า)</span>
+                    <Select defaultValue="7">
+                        <SelectTrigger className="w-[70px] h-8">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="7">7</SelectItem>
+                            <SelectItem value="10">10</SelectItem>
+                            <SelectItem value="20">20</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                
+                <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-8 w-8" disabled={currentPage === 1} onClick={() => setCurrentPage(c => Math.max(1, c - 1))}>
+                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.84182 3.13514C9.04327 3.32401 9.05348 3.64042 8.86462 3.84188L5.43521 7.49991L8.86462 11.1579C9.05348 11.3594 9.04327 11.6758 8.84182 11.8647C8.64036 12.0535 8.32394 12.0433 8.13508 11.8419L4.38508 7.84188C4.20477 7.64955 4.20477 7.35027 4.38508 7.15794L8.13508 3.15794C8.32394 2.95648 8.64036 2.94628 8.84182 3.13514Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
+                    </Button>
+                    {[1, 2, 3].map(page => (
+                        <button
+                            key={page}
+                            onClick={() => setCurrentPage(page)}
+                            className={cn(
+                                "h-8 w-8 flex items-center justify-center rounded-md text-sm transition-colors",
+                                currentPage === page 
+                                    ? "bg-[#C25E28] text-white font-medium" 
+                                    : "text-gray-600 hover:bg-gray-100"
+                            )}
+                        >
+                            {page}
+                        </button>
+                    ))}
+                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCurrentPage(c => Math.min(totalPages, c + 1))}>
+                         <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.1584 3.13523C6.35985 2.94643 6.67627 2.95663 6.86506 3.15809L10.6151 7.15809C10.7954 7.35044 10.7954 7.64988 10.6151 7.84223L6.86506 11.8422C6.67627 12.0437 6.35985 12.0539 6.1584 11.8651C5.95694 11.6762 5.94673 11.3598 6.13552 11.1584L9.56475 7.50016L6.13552 3.84193C5.94673 3.64046 5.95694 3.32404 6.1584 3.13523Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
+                    </Button>
+                </div>
             </div>
 
-            {/* News Table */}
-            <TabsContent value="general" className="m-0">
-              <NewsTable news={filteredNews} />
-            </TabsContent>
-            <TabsContent value="signature" className="m-0">
-              <NewsTable news={filteredNews} />
-            </TabsContent>
-          </CardContent>
-        </Tabs>
-      </Card>
-    </div>
-  );
-}
-
-function NewsTable({ news }: { news: NewsItem[] }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>หัวข้อ</th>
-            <th>ผู้ดำเนินการ</th>
-            <th>เวลาส่ง</th>
-            <th>สถานะ</th>
-            <th>ปักหมุด</th>
-            <th>อ่าน/ยังไม่อ่าน</th>
-            <th className="w-20">จัดการ</th>
-          </tr>
-        </thead>
-        <tbody>
-          {news.map((item) => (
-            <tr key={item.id} className="group">
-              <td>
-                <div className="flex items-center gap-2">
-                  {item.isPinned && <Pin className="h-4 w-4 text-warning" />}
-                  <span className="font-medium">{item.title}</span>
-                </div>
-              </td>
-              <td>{item.operator}</td>
-              <td className="text-muted-foreground">
-                {item.sentAt || "-"}
-              </td>
-              <td>
-                <Badge variant="outline" className={statusConfig[item.status].class}>
-                  {statusConfig[item.status].label}
-                </Badge>
-              </td>
-              <td>
-                {item.isPinned ? (
-                  <Badge variant="outline" className="badge-warning">
-                    ปักหมุด
-                  </Badge>
-                ) : (
-                  <span className="text-muted-foreground">-</span>
-                )}
-              </td>
-              <td>
-                <div className="flex items-center gap-2">
-                  <span className="text-success">{item.readCount}</span>
-                  <span className="text-muted-foreground">/</span>
-                  <span className="text-destructive">{item.unreadCount}</span>
-                </div>
-              </td>
-              <td>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="bg-popover">
-                    <DropdownMenuItem className="gap-2">
-                      <Eye className="h-4 w-4" />
-                      ดู
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-2">
-                      <Edit className="h-4 w-4" />
-                      แก้ไข
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-2 text-destructive">
-                      <Trash2 className="h-4 w-4" />
-                      ลบ
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,134 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Search, Plus, Trash2, Edit, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+
+// Mock Data
+const timeGroups = [
+  { id: 1, name: "เทเลคอร์ป", type: "กำหนดเวลาการลงชื่อเข้างาน", time: "Default Shift 09:00-18:00" },
+  { id: 2, name: "IT Support", type: "กำหนดเวลาการลงชื่อเข้างาน", time: "IT Support 08:00-17:00" },
+];
+
+export default function TimeSettings() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [itemsPerPage, setItemsPerPage] = useState("2");
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+      <div className="max-w-[1600px] mx-auto space-y-6">
+        
+        {/* Page Header */}
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+            <Clock className="h-6 w-6 text-white" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800">
+            ตั้งค่าการลงเวลา
+          </h1>
+        </div>
+
+        {/* Main Content Card */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[600px]">
+            
+            {/* Top Action Section */}
+            <div className="p-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+                {/* Search Bar */}
+                <div className="relative w-full md:w-96">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                        placeholder="ด้นหาชื่อกลุ่ม"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10 h-10 border-gray-200 bg-gray-50/50 focus:bg-white rounded-lg w-full"
+                    />
+                </div>
+
+                {/* Buttons */}
+                <div className="flex gap-3 w-full md:w-auto">
+                    <Button variant="outline" className="h-10 px-4 border-orange-200 text-orange-700 bg-orange-50/30 hover:bg-orange-100 font-medium">
+                        วันหยุดตามประเพณี
+                    </Button>
+                    <Link to="/attendance/settings/create">
+                        <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
+                            สร้างกลุ่ม
+                        </Button>
+                    </Link>
+                </div>
+            </div>
+
+            {/* Table */}
+            <div className="w-full overflow-auto">
+                <table className="w-full text-left border-collapse">
+                    <thead className="bg-[#F0EBE6] text-gray-800 font-semibold text-sm">
+                        <tr className="h-12 border-b border-gray-200">
+                             <th className="px-6 py-3 w-1/4">ชื่อกลุ่ม</th>
+                             <th className="px-6 py-3 w-1/3">ประเภท</th>
+                             <th className="px-6 py-3 w-1/3">เวลาเลิกงาน</th>
+                             <th className="px-6 py-3 text-center w-32">ดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 bg-white text-sm">
+                        {timeGroups.map((group) => (
+                            <tr key={group.id} className="hover:bg-orange-50/30 transition-colors h-14 group">
+                                <td className="px-6 py-3 text-gray-800 font-medium">{group.name}</td>
+                                <td className="px-6 py-3 text-gray-600">{group.type}</td>
+                                <td className="px-6 py-3 text-gray-600 font-normal">{group.time}</td>
+                                <td className="px-6 py-3 text-center">
+                                    <div className="flex items-center justify-center gap-2">
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-orange-600 hover:bg-orange-50">
+                                            <Edit className="h-4 w-4" />
+                                        </Button>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-red-600 hover:bg-red-50">
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* Pagination */}
+            <div className="mt-auto p-4 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 bg-white">
+                 <div className="flex items-center gap-2 text-sm text-gray-600 pl-2">
+                    <span>แสดงผลทีละ (หน้า)</span>
+                    <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
+                        <SelectTrigger className="w-[70px] h-8 border-gray-200 bg-white">
+                            <SelectValue placeholder="2" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="2">2</SelectItem>
+                            <SelectItem value="10">10</SelectItem>
+                            <SelectItem value="20">20</SelectItem>
+                        </SelectContent>
+                    </Select>
+                 </div>
+
+                 <div className="flex items-center gap-1 pr-2">
+                     <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-orange-600 disabled:opacity-50" disabled>
+                         <ChevronLeft className="h-4 w-4" />
+                     </Button>
+                     <div className="flex items-center gap-1">
+                         <Button variant="default" className="h-8 w-8 bg-[#D97706] hover:bg-[#B45309] text-white p-0 text-xs rounded-md shadow-sm">1</Button>
+                         <Button variant="ghost" className="h-8 w-8 text-gray-600 hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">2</Button>
+                         <Button variant="ghost" className="h-8 w-8 text-gray-600 hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">3</Button>
+                     </div>
+                     <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600 hover:bg-orange-50">
+                         <ChevronRight className="h-4 w-4" />
+                     </Button>
+                 </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  );
+}

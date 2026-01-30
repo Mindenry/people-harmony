@@ -20,6 +20,7 @@ import {
   UserX,
   Timer,
   CalendarDays,
+  Camera,
   FileText,
   ClipboardList,
   Wallet,
@@ -28,6 +29,7 @@ import {
   Shield,
   History,
   UserPlus,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -103,14 +105,26 @@ const navigation: NavItem[] = [
     icon: Clock,
     children: [
       {
+        title: "Edit Original Photos",
+        titleTh: "แก้ไขภาพต้นฉบับ",
+        icon: Camera,
+        href: "/attendance/photos",
+      },
+      {
         title: "Time Settings",
         titleTh: "ตั้งค่าการลงเวลา",
         icon: Timer,
         href: "/attendance/settings",
       },
       {
-        title: "Shift Settings",
-        titleTh: "ตั้งค่ากะการทำงาน",
+        title: "Time Record",
+        titleTh: "บันทึกลงเวลา",
+        icon: Timer,
+        href: "/attendance/record",
+      },
+      {
+        title: "Rules Settings",
+        titleTh: "ตั้งค่ากฎเกณฑ์",
         icon: CalendarDays,
         href: "/attendance/shifts",
       },
@@ -125,6 +139,25 @@ const navigation: NavItem[] = [
         titleTh: "สรุปข้อมูลรายเดือน",
         icon: ClipboardList,
         href: "/attendance/monthly",
+      },
+    ],
+  },
+  {
+    title: "Leave Management",
+    titleTh: "จัดการการลา",
+    icon: CalendarDays,
+    children: [
+      {
+        title: "My Leave",
+        titleTh: "การลาของฉัน",
+        icon: UserCheck,
+        href: "/leave/my-leave",
+      },
+      {
+        title: "Leave Settings",
+        titleTh: "ตั้งค่าการลา",
+        icon: Settings,
+        href: "/leave/settings",
       },
     ],
   },
@@ -215,9 +248,10 @@ interface SidebarItemProps {
   item: NavItem;
   isCollapsed: boolean;
   language: "en" | "th";
+  onToggle: () => void;
 }
 
-function SidebarItem({ item, isCollapsed, language }: SidebarItemProps) {
+function SidebarItem({ item, isCollapsed, language, onToggle }: SidebarItemProps) {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(() => {
     if (item.children) {
@@ -234,33 +268,40 @@ function SidebarItem({ item, isCollapsed, language }: SidebarItemProps) {
     return (
       <div>
         <button
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => {
+            if (isCollapsed) {
+              onToggle(); // Auto-expand if collapsed
+              setIsOpen(true);
+            } else {
+              setIsOpen(!isOpen);
+            }
+          }}
           className={cn(
-            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-            "text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent",
-            isOpen && "bg-sidebar-accent text-sidebar-foreground"
+            "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
+            isOpen ? "text-[#C2410C] bg-orange-50" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
           )}
         >
-          <Icon className="h-5 w-5 shrink-0" />
+          <Icon className={cn("h-5 w-5 shrink-0", isOpen ? "text-[#C2410C]" : "text-gray-500")} />
           {!isCollapsed && (
             <>
               <span className="flex-1 text-left truncate">{title}</span>
               {isOpen ? (
-                <ChevronDown className="h-4 w-4 shrink-0" />
+                <ChevronDown className="h-4 w-4 shrink-0 transition-transform" />
               ) : (
-                <ChevronRight className="h-4 w-4 shrink-0" />
+                <ChevronRight className="h-4 w-4 shrink-0 transition-transform" />
               )}
             </>
           )}
         </button>
         {!isCollapsed && isOpen && (
-          <div className="mt-1 ml-4 pl-4 border-l border-sidebar-border space-y-1">
+          <div className="mt-1 ml-4 pl-4 border-l-2 border-orange-100 space-y-1">
             {item.children!.map((child) => (
               <SidebarItem
                 key={child.href}
                 item={child}
                 isCollapsed={isCollapsed}
                 language={language}
+                onToggle={onToggle}
               />
             ))}
           </div>
@@ -269,14 +310,35 @@ function SidebarItem({ item, isCollapsed, language }: SidebarItemProps) {
     );
   }
 
+  // Custom active logic to handle overlapping paths (e.g. /employees and /employees/probation)
+  const isItemActive = (href: string, pathname: string) => {
+      if (pathname === href) return true;
+      if (pathname.startsWith(href + '/')) {
+          // Exclude conflicts where a parent path matches a sibling's path
+          if (href === '/employees') {
+               if (pathname.startsWith('/employees/probation')) return false;
+               if (pathname.startsWith('/employees/resignation')) return false;
+          }
+           // Fix for Approvals collision
+          if (href === '/approvals' && pathname.startsWith('/approvals/settings')) {
+              return false;
+          }
+          return true;
+      }
+      return false;
+  };
+  
+  const isActive = isItemActive(item.href!, location.pathname);
+
   return (
     <NavLink
       to={item.href!}
-      className={({ isActive }) =>
+      className={() =>
         cn(
-          "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-          "text-sidebar-foreground/80 hover:text-sidebar-foreground hover:bg-sidebar-accent",
-          isActive && "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary"
+          "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
+          isActive 
+            ? "bg-[#C2410C] text-white shadow-md" 
+            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
         )
       }
     >
@@ -302,83 +364,43 @@ export function AppSidebar({
   return (
     <aside
       className={cn(
-        "fixed left-0 top-0 z-40 h-screen bg-sidebar transition-all duration-300 flex flex-col",
-        isCollapsed ? "w-16" : "w-64"
+        "fixed left-0 top-0 z-40 h-screen bg-[#FFF7ED] transition-all duration-300 flex flex-col border-r border-[#FED7AA]",
+        isCollapsed ? "w-20" : "w-72"
       )}
     >
       {/* Logo Header */}
-      <div className="flex items-center justify-between h-16 px-4 border-b border-sidebar-border">
+      <div className="flex items-center gap-3 h-20 px-6 mb-2">
         {!isCollapsed && (
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
-              <span className="text-sidebar-primary-foreground font-bold text-lg">T</span>
+             <div className="flex items-center gap-2">
+                <div className="bg-white p-1.5 rounded-full shadow-sm border border-orange-100">
+                     <span className="text-2xl pt-1 block">🐙</span> 
+                </div>
+                <span className="font-bold text-2xl text-gray-800 tracking-tight">TakoHR</span>
             </div>
-            <span className="font-bold text-xl text-sidebar-foreground">TakoHR</span>
-          </div>
         )}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onToggle}
-          className="text-sidebar-foreground hover:bg-sidebar-accent shrink-0"
-        >
-          {isCollapsed ? <Menu className="h-5 w-5" /> : <X className="h-5 w-5" />}
-        </Button>
+        {isCollapsed && (
+            <div className="bg-white p-1.5 rounded-full shadow-sm border border-orange-100 mx-auto">
+                 <span className="text-2xl pt-1 block">🐙</span> 
+            </div>
+        )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+      <nav className="flex-1 overflow-y-auto px-4 space-y-1 py-4 custom-scrollbar">
         {navigation.map((item) => (
           <SidebarItem
             key={item.title}
             item={item}
             isCollapsed={isCollapsed}
             language={language}
+            onToggle={onToggle}
           />
         ))}
       </nav>
 
-      {/* Footer - Language Toggle */}
-      <div className="p-3 border-t border-sidebar-border">
-        {!isCollapsed && (
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <button
-              onClick={() => onLanguageChange("en")}
-              className={cn(
-                "px-3 py-1.5 rounded text-sm font-medium transition-colors",
-                language === "en"
-                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                  : "text-sidebar-muted hover:text-sidebar-foreground"
-              )}
-            >
-              EN
-            </button>
-            <button
-              onClick={() => onLanguageChange("th")}
-              className={cn(
-                "px-3 py-1.5 rounded text-sm font-medium transition-colors",
-                language === "th"
-                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                  : "text-sidebar-muted hover:text-sidebar-foreground"
-              )}
-            >
-              TH
-            </button>
-          </div>
-        )}
-        <div className="flex items-center gap-3 px-2">
-          <div className="w-8 h-8 rounded-full bg-sidebar-accent flex items-center justify-center shrink-0">
-            <span className="text-sidebar-foreground text-sm font-medium">TC</span>
-          </div>
-          {!isCollapsed && (
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-sidebar-foreground truncate">
-                Telecorp Co., Ltd.
-              </p>
-              <p className="text-xs text-sidebar-muted truncate">Admin</p>
-            </div>
-          )}
-        </div>
+      {/* Footer */}
+      <div className="p-4 border-t border-[#FED7AA] bg-[#FFF7ED]">
+          {/* Footer content removed as per request (redundant toggle) */}
       </div>
     </aside>
   );

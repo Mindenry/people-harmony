@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BrowserRouter, Routes, Route, Outlet, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, useLocation, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,10 +7,45 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { cn } from "@/lib/utils";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { MockDataProvider } from "@/contexts/MockDataContext";
+
+// Layouts
+import AuthLayout from "@/components/layout/AuthLayout";
+
+// Auth Pages
+import Login from "@/pages/auth/Login";
+import Register from "@/pages/auth/Register";
+
+// Attendance Pages
+import TimeRecord from "@/pages/attendance/TimeRecord";
+import TimeSettings from "@/pages/attendance/TimeSettings";
+import ShiftSettings from "@/pages/attendance/ShiftSettings";
+import DailyAttendance from "@/pages/attendance/DailyAttendance";
+import MonthlyAttendance from "@/pages/attendance/MonthlyAttendance";
+import OriginalPhotos from "@/pages/attendance/OriginalPhotos";
+import TimeGroupForm from "@/pages/attendance/TimeGroupForm";
+
+// Leave Pages
+import MyLeave from "@/pages/leave/MyLeave";
+import LeaveSettings from "@/pages/leave/LeaveSettings";
 
 // Pages
 import Dashboard from "@/pages/Dashboard";
 import Employees from "@/pages/Employees";
+import EmployeeForm from "@/pages/employees/EmployeeForm";
+import ProbationManagement from "@/pages/probation/ProbationManagement";
+import ResignationManagement from "@/pages/resignation/ResignationManagement";
+import ApprovalList from "@/pages/approvals/ApprovalList";
+import ApprovalSettings from "@/pages/approvals/ApprovalSettings";
+import PayrollList from "@/pages/payroll/PayrollList";
+import Payslip from "@/pages/payroll/Payslip";
+import PayrollCalculate from "@/pages/payroll/PayrollCalculate";
+import DocumentCenter from "@/pages/DocumentCenter";
+import OrganizationSettings from "@/pages/settings/OrganizationSettings";
+import InviteMembers from "@/pages/settings/InviteMembers";
+import OperationHistory from "@/pages/settings/OperationHistory";
+import PrivacyPolicy from "@/pages/settings/PrivacyPolicy";
 import Departments from "@/pages/Departments";
 import Positions from "@/pages/Positions";
 import CompanyNews from "@/pages/CompanyNews";
@@ -31,6 +66,7 @@ const pageTitles: Record<string, { en: string; th: string }> = {
   "/attendance/shifts": { en: "Shift Settings", th: "ตั้งค่ากะการทำงาน" },
   "/attendance/daily": { en: "Daily Summary", th: "สรุปข้อมูลรายวัน" },
   "/attendance/monthly": { en: "Monthly Summary", th: "สรุปข้อมูลรายเดือน" },
+  "/attendance/photos": { en: "Edit Original Photos", th: "แก้ไขภาพต้นฉบับ" },
   "/approvals": { en: "Approval Records", th: "ข้อมูลการอนุมัติ" },
   "/approvals/settings": { en: "Approval Settings", th: "ตั้งค่าการอนุมัติ" },
   "/payroll/employees": { en: "Employee Salary", th: "ข้อมูลเงินเดือนพนักงาน" },
@@ -42,6 +78,20 @@ const pageTitles: Record<string, { en: string; th: string }> = {
   "/settings/history": { en: "Operation History", th: "ประวัติดำเนินการ" },
   "/settings/invite": { en: "Invite Members", th: "ส่งคำเชิญเข้าร่วม" },
 };
+
+function ProtectedRoute() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/auth/login" replace />;
+  }
+
+  return <MainLayout />;
+}
 
 function MainLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -67,7 +117,9 @@ function MainLayout() {
         <TopBar 
           pageTitle={currentPage.en} 
           pageTitleTh={currentPage.th} 
-          language={language} 
+          language={language}
+          onLanguageChange={setLanguage}
+          onToggleSidebar={() => setIsCollapsed(!isCollapsed)}
         />
         <main className="p-6">
           <Outlet />
@@ -78,60 +130,60 @@ function MainLayout() {
 }
 
 // Placeholder component for pages not yet implemented
-function PlaceholderPage({ title, titleTh }: { title: string; titleTh: string }) {
-  return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="page-header">
-        <h1 className="page-title">{titleTh}</h1>
-        <p className="page-subtitle">{title}</p>
-      </div>
-      <div className="flex items-center justify-center h-64 bg-muted/30 rounded-lg border-2 border-dashed">
-        <div className="text-center">
-          <p className="text-xl font-medium text-muted-foreground">
-            กำลังพัฒนา...
-          </p>
-          <p className="text-sm text-muted-foreground mt-1">
-            Coming soon
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
+
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route element={<MainLayout />}>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/employees" element={<Employees />} />
-            <Route path="/employees/probation" element={<PlaceholderPage title="Probation Management" titleTh="การจัดการพนักงานทดลองงาน" />} />
-            <Route path="/employees/resignation" element={<PlaceholderPage title="Resignation Management" titleTh="การจัดการการลาออก" />} />
-            <Route path="/organization/departments" element={<Departments />} />
-            <Route path="/organization/positions" element={<Positions />} />
-            <Route path="/news" element={<CompanyNews />} />
-            <Route path="/attendance/settings" element={<PlaceholderPage title="Time Settings" titleTh="ตั้งค่าการลงเวลา" />} />
-            <Route path="/attendance/shifts" element={<PlaceholderPage title="Shift Settings" titleTh="ตั้งค่ากะการทำงาน" />} />
-            <Route path="/attendance/daily" element={<PlaceholderPage title="Daily Summary" titleTh="สรุปข้อมูลรายวัน" />} />
-            <Route path="/attendance/monthly" element={<PlaceholderPage title="Monthly Summary" titleTh="สรุปข้อมูลรายเดือน" />} />
-            <Route path="/approvals" element={<PlaceholderPage title="Approval Records" titleTh="ข้อมูลการอนุมัติ" />} />
-            <Route path="/approvals/settings" element={<PlaceholderPage title="Approval Settings" titleTh="ตั้งค่าการอนุมัติ" />} />
-            <Route path="/payroll/employees" element={<PlaceholderPage title="Employee Salary" titleTh="ข้อมูลเงินเดือนพนักงาน" />} />
-            <Route path="/payroll/calculate" element={<PlaceholderPage title="Calculate Salary" titleTh="คำนวณเงินเดือน" />} />
-            <Route path="/payroll/payslip" element={<PlaceholderPage title="Payslip" titleTh="สลิปเงินเดือน" />} />
-            <Route path="/documents" element={<PlaceholderPage title="Document Downloads" titleTh="ดาวน์โหลดเอกสาร" />} />
-            <Route path="/settings/organization" element={<PlaceholderPage title="Organization Management" titleTh="การจัดการองค์กร" />} />
-            <Route path="/settings/privacy" element={<PlaceholderPage title="Privacy Policy" titleTh="ตั้งค่านโยบายข้อมูลส่วนตัว" />} />
-            <Route path="/settings/history" element={<PlaceholderPage title="Operation History" titleTh="ประวัติดำเนินการ" />} />
-            <Route path="/settings/invite" element={<PlaceholderPage title="Invite Members" titleTh="ส่งคำเชิญเข้าร่วม" />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <MockDataProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/auth" element={<AuthLayout />}>
+                <Route path="login" element={<Login />} />
+                <Route path="register" element={<Register />} />
+              </Route>
+
+              {/* Protected Routes */}
+              <Route element={<ProtectedRoute />}>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/employees" element={<Employees />} />
+                <Route path="/employees/add" element={<EmployeeForm />} />
+                <Route path="/employees/edit/:id" element={<EmployeeForm />} />
+                <Route path="/employees/probation" element={<ProbationManagement />} />
+                <Route path="/employees/resignation" element={<ResignationManagement />} />
+                <Route path="/organization/departments" element={<Departments />} />
+                <Route path="/organization/positions" element={<Positions />} />
+                <Route path="/news" element={<CompanyNews />} />
+                <Route path="/attendance/record" element={<TimeRecord />} />
+                <Route path="/attendance/settings" element={<TimeSettings />} />
+                <Route path="/attendance/settings/create" element={<TimeGroupForm />} />
+                <Route path="/attendance/shifts" element={<ShiftSettings />} />
+                <Route path="/attendance/daily" element={<DailyAttendance />} />
+                <Route path="/attendance/monthly" element={<MonthlyAttendance />} />
+                <Route path="/attendance/photos" element={<OriginalPhotos />} />
+                <Route path="/leave/my-leave" element={<MyLeave />} />
+                <Route path="/leave/settings" element={<LeaveSettings />} />
+                <Route path="/approvals" element={<ApprovalList />} />
+                <Route path="/approvals/settings" element={<ApprovalSettings />} />
+                <Route path="/payroll/employees" element={<PayrollList />} />
+                <Route path="/payroll/calculate" element={<PayrollCalculate />} />
+                <Route path="/payroll/payslip" element={<Payslip />} />
+                <Route path="/documents" element={<DocumentCenter />} />
+                <Route path="/settings/organization" element={<OrganizationSettings />} />
+                <Route path="/settings/privacy" element={<PrivacyPolicy />} />
+                <Route path="/settings/history" element={<OperationHistory />} />
+                <Route path="/settings/invite" element={<InviteMembers />} />
+              </Route>
+
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </MockDataProvider>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
