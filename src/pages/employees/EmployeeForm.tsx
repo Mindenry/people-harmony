@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { departmentApi, positionApi, userApi } from "@/services/apiService";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,14 +24,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Save, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { useMockData } from "@/contexts/MockDataContext";
+import { useData } from "@/contexts/DataContext";
 
 export default function EmployeeForm() {
   const { id } = useParams();
   const isEditMode = !!id;
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("personal");
-  const { addEmployee } = useMockData();
+  const { addEmployee } = useData();
   
   // Basic form state for demo
   const [formData, setFormData] = useState({

@@ -1,317 +1,657 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter,
+} from "@/components/ui/dialog";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-    Search, 
-    Plus, 
-    Eye, 
-    Edit, 
-    RotateCcw, 
-    ArrowDown, 
-    ArrowUp, 
-    CheckCircle2, 
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+    Search,
+    Plus,
+    Eye,
+    Edit,
+    Trash2,
+    Pin,
+    CheckCircle2,
     XCircle,
-    Info,
-    Megaphone
+    ChevronLeft,
+    ChevronRight,
+    Megaphone,
 } from "lucide-react";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { newsApi, NewsItem } from "@/services/apiService";
+import { toast } from "sonner";
 
-interface NewsItem {
-  id: number;
-  title: string;
-  author: string;
-  sentTime: string;
-  status: "published" | "unpublished";
-  pinned: boolean; 
-  type: "General" | "Signed";
-}
-
-const mockNews: NewsItem[] = [
-  {
-    id: 1,
-    title: "กฎระเบียบของบริษัท",
-    author: "นางสาวนวตา พุ่มสนธิ",
-    sentTime: "2025-05-20 16:50:09",
-    status: "published",
-    pinned: false,
-    type: "General"
-  },
-  {
-    id: 2,
-    title: "กฎระเบียบของบริษัท",
-    author: "นายสมรรถชัย จรัสโสภณ",
-    sentTime: "2025-05-20 16:50:09",
-    status: "published", // Screenshot shows Cancel status on row 2? Let's verify. Row 2 has red X.
-    pinned: false,
-    type: "General"
-  },
-  {
-    id: 3,
-    title: "วันหยุดประจำปี",
-    author: "นายพลาธร อุดมสวัสดิ์สุข",
-    sentTime: "2025-05-20 16:50:09",
-    status: "unpublished", // Red X
-    pinned: false,
-    type: "General"
-  },
-  {
-    id: 4,
-    title: "วันหยุดประจำปี",
-    author: "นายวรยศ วิไลรัตน์",
-    sentTime: "2025-05-20 16:50:09",
-    status: "published",
-    pinned: false,
-    type: "General"
-  },
-  {
-    id: 5,
-    title: "วันหยุดประจำปี",
-    author: "นางดากานดา หงษ์พัตรา",
-    sentTime: "2025-05-20 16:50:09",
-    status: "published",
-    pinned: false,
-    type: "General"
-  },
-  {
-    id: 6,
-    title: "ประกันอุบัติเหตุสำหรับพนักงาน",
-    author: "นางวรรณภา ณัฐพงศ์คุณากร",
-    sentTime: "2025-05-20 16:50:09",
-    status: "published",
-    pinned: false,
-    type: "General"
-  },
-  {
-    id: 7,
-    title: "วันหยุดประจำปี",
-    author: "นางพัทธมน อินทรเกียรติ",
-    sentTime: "2025-05-20 16:50:09",
-    status: "published",
-    pinned: false,
-    type: "General"
-  }
-];
-
-// Update mock data status to match screenshot visual (Row 2, 3 are red X)
-mockNews[1].status = "unpublished";
-mockNews[2].status = "unpublished";
+type DialogMode = "add" | "edit" | "view" | null;
 
 export default function CompanyNews() {
-  const [activeTab, setActiveTab] = useState<"general" | "signed">("general");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 7;
+    const queryClient = useQueryClient();
+    const { data: news = [], isLoading } = useQuery({ queryKey: ['news'], queryFn: newsApi.getAll });
+    
+    const createMutation = useMutation({
+        mutationFn: newsApi.create,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['news'] });
+            toast.success("เพิ่มข่าวสารเรียบร้อย");
+        },
+        onError: () => toast.error("เกิดข้อผิดพลาด")
+    });
 
-  // Pagination Logic
-  const filteredNews = mockNews.filter(item => 
-    item.type === (activeTab === "general" ? "General" : "Signed") &&
-    item.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-  const totalPages = Math.ceil(filteredNews.length / itemsPerPage);
-  const currentItems = filteredNews.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+    const updateMutation = useMutation({
+        mutationFn: ({ id, data }: { id: number; data: any }) => newsApi.update(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['news'] });
+            toast.success("อัปเดตข่าวสารเรียบร้อย");
+        },
+        onError: () => toast.error("เกิดข้อผิดพลาด")
+    });
 
-  // Modal State
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [newNews, setNewNews] = useState({ title: "", content: "", type: "General" });
+    const deleteMutation = useMutation({
+        mutationFn: newsApi.delete,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['news'] });
+            toast.success("ลบข่าวสารเรียบร้อย");
+        },
+        onError: () => toast.error("เกิดข้อผิดพลาด")
+    });
 
-  const handleCreate = () => {
-    toast.success("สร้างประกาศใหม่เรียบร้อยแล้ว");
-    setIsCreateOpen(false);
-    setNewNews({ title: "", content: "", type: "General" });
-  };
+    const [activeTab, setActiveTab] = useState<"General" | "Important">("General");
+    const [searchTerm, setSearchTerm] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState("10");
+    const [dialogMode, setDialogMode] = useState<DialogMode>(null);
+    const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [newsToDelete, setNewsToDelete] = useState<NewsItem | null>(null);
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans">
-      <div className="max-w-[1600px] mx-auto space-y-6">
-        
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-xl font-bold text-gray-900">จัดการข่าวสาร</h1>
-        </div>
+    // Form state
+    const [formData, setFormData] = useState({
+        title: "",
+        content: "",
+        type: "General" as NewsItem["type"],
+        isPublished: true,
+    });
 
-        {/* Top Controls */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            {/* Tabs */}
-            <div className="flex bg-white rounded-lg border border-gray-200 p-1 shadow-sm">
-                <button 
-                    onClick={() => setActiveTab("general")}
-                    className={cn(
-                        "px-6 py-2 rounded-md text-sm font-medium transition-all",
-                        activeTab === "general" 
-                            ? "bg-[#C25E28] text-white shadow-sm" 
-                            : "text-gray-600 hover:bg-gray-50"
-                    )}
-                >
-                    ข่าวสารทั่วไป
-                </button>
-                <div className="w-[1px] bg-gray-200 my-1 mx-1"></div>
-                <button 
-                    onClick={() => setActiveTab("signed")}
-                    className={cn(
-                        "px-6 py-2 rounded-md text-sm font-medium transition-all",
-                        activeTab === "signed" 
-                            ? "bg-[#C25E28] text-white shadow-sm" 
-                            : "text-gray-600 hover:bg-gray-50"
-                    )}
-                >
-                    ข่าวสารที่ลงลายมือชื่อ
-                </button>
-            </div>
-        </div>
+    if (isLoading) {
+        return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+    }
 
-        {/* Search & Add */}
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-             <div className="relative w-full">
-                <Input 
-                    placeholder="ค้นหา หัวข้อ" 
-                    className="pl-10 h-11 border-gray-200 shadow-sm focus:border-orange-500 w-full"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            </div>
-            
-            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-                <DialogTrigger asChild>
-                     <Button className="bg-[#C25E28] hover:bg-[#A04D20] text-white px-8 h-11 min-w-[120px]">
-                        เพิ่ม
+    // Filter by tab and search
+    const filteredNews = news.filter(
+        (item) =>
+            item.type === activeTab &&
+            (item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                item.content.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
+    const perPage = parseInt(itemsPerPage);
+    const totalPages = Math.ceil(filteredNews.length / perPage);
+    const currentItems = filteredNews.slice(
+        (currentPage - 1) * perPage,
+        currentPage * perPage
+    );
+
+    const openAddDialog = () => {
+        setFormData({
+            title: "",
+            content: "",
+            type: activeTab,
+            isPublished: true,
+        });
+        setDialogMode("add");
+    };
+
+    const openEditDialog = (item: NewsItem) => {
+        setSelectedNews(item);
+        setFormData({
+            title: item.title,
+            content: item.content,
+            type: item.type,
+            isPublished: item.isPublished,
+        });
+        setDialogMode("edit");
+    };
+
+    const openViewDialog = (item: NewsItem) => {
+        setSelectedNews(item);
+        setDialogMode("view");
+    };
+
+    const handleSave = () => {
+        if (!formData.title || !formData.content) {
+            return;
+        }
+
+        if (dialogMode === "add") {
+            createMutation.mutate({
+                title: formData.title,
+                titleTh: formData.title,
+                content: formData.content,
+                type: formData.type,
+                pinned: false,
+            });
+        } else if (dialogMode === "edit" && selectedNews) {
+            updateMutation.mutate({
+                id: selectedNews.id,
+                data: {
+                    title: formData.title,
+                    titleTh: formData.title,
+                    content: formData.content,
+                    type: formData.type,
+                }
+            });
+        }
+
+        setDialogMode(null);
+        setSelectedNews(null);
+    };
+
+    const handleDelete = () => {
+        if (newsToDelete) {
+            deleteMutation.mutate(newsToDelete.id);
+            setDeleteDialogOpen(false);
+            setNewsToDelete(null);
+        }
+    };
+
+    const handleTogglePin = (item: NewsItem) => {
+        updateMutation.mutate({
+            id: item.id,
+            data: { pinned: !item.pinned }
+        });
+    };
+
+    const handleTogglePublish = (item: NewsItem) => {
+        // Note: isPublished is not in the backend schema, so this might need adjustment
+        // For now, we'll just toggle pinned as a workaround
+        handleTogglePin(item);
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+            <div className="max-w-[1600px] mx-auto space-y-6">
+                {/* Header */}
+                <div className="flex items-center gap-3 mb-4">
+                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+                        <Megaphone className="h-6 w-6 text-white" />
+                    </div>
+                    <h1 className="text-2xl font-bold text-gray-800">จัดการข่าวสาร</h1>
+                </div>
+
+                {/* Top Controls */}
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    {/* Tabs */}
+                    <div className="flex bg-white rounded-lg border border-gray-200 p-1 shadow-sm">
+                        <button
+                            onClick={() => {
+                                setActiveTab("General");
+                                setCurrentPage(1);
+                            }}
+                            className={cn(
+                                "px-6 py-2 rounded-md text-sm font-medium transition-all",
+                                activeTab === "General"
+                                    ? "bg-[#D97706] text-white shadow-sm"
+                                    : "text-gray-600 hover:bg-gray-50"
+                            )}
+                        >
+                            ข่าวสารทั่วไป
+                        </button>
+                        <div className="w-[1px] bg-gray-200 my-1 mx-1"></div>
+                        <button
+                            onClick={() => {
+                                setActiveTab("Important");
+                                setCurrentPage(1);
+                            }}
+                            className={cn(
+                                "px-6 py-2 rounded-md text-sm font-medium transition-all",
+                                activeTab === "Important"
+                                    ? "bg-[#D97706] text-white shadow-sm"
+                                    : "text-gray-600 hover:bg-gray-50"
+                            )}
+                        >
+                            ประกาศสำคัญ
+                        </button>
+                    </div>
+                </div>
+
+                {/* Search & Add */}
+                <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div className="relative flex-1 min-w-[300px]">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                            placeholder="ค้นหา หัวข้อ, เนื้อหา"
+                            className="pl-10 h-11 border-gray-200 shadow-sm focus:border-orange-500 w-full"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+
+                    <Button
+                        className="bg-[#D97706] hover:bg-[#B45309] text-white px-8 h-11 min-w-[120px]"
+                        onClick={openAddDialog}
+                    >
+                        <Plus className="h-4 w-4 mr-2" />
+                        เพิ่มข่าวสาร
                     </Button>
-                </DialogTrigger>
+                </div>
+
+                {/* Table */}
+                <div className="bg-white rounded-xl shadow-sm border border-orange-100 overflow-hidden">
+                    <table className="w-full">
+                        <thead className="bg-[#EBCFB2]/50 border-b border-orange-200">
+                            <tr>
+                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[5%]">
+                                    #
+                                </th>
+                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[30%]">
+                                    หัวข้อ
+                                </th>
+                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[25%]">
+                                    เนื้อหา
+                                </th>
+                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[15%]">
+                                    วันที่สร้าง
+                                </th>
+                                <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[10%]">
+                                    สถานะ
+                                </th>
+                                <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[15%]">
+                                    ดำเนินการ
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                            {currentItems.map((item, index) => (
+                                <tr
+                                    key={item.id}
+                                    className="hover:bg-orange-50/30 transition-colors group"
+                                >
+                                    <td className="px-6 py-4 text-gray-500">
+                                        {(currentPage - 1) * perPage + index + 1}
+                                    </td>
+                                    <td className="px-6 py-4 text-gray-700 font-medium">
+                                        <div className="flex items-center gap-2">
+                                            {item.isPinned && (
+                                                <Pin className="h-4 w-4 text-orange-500" />
+                                            )}
+                                            {item.title}
+                                        </div>
+                                    </td>
+                                    <td className="px-6 py-4 text-gray-600 text-sm truncate max-w-[300px]">
+                                        {item.content}
+                                    </td>
+                                    <td className="px-6 py-4 text-gray-600 text-sm">
+                                        {item.createdAt}
+                                    </td>
+                                    <td className="px-6 py-4 text-center">
+                                        <button
+                                            onClick={() => handleTogglePublish(item)}
+                                            className="focus:outline-none"
+                                        >
+                                            {item.isPublished ? (
+                                                <div className="flex justify-center">
+                                                    <div className="h-6 w-6 rounded-full border-2 border-green-500 flex items-center justify-center hover:bg-green-50 transition-colors">
+                                                        <CheckCircle2 className="h-4 w-4 text-green-500" />
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="flex justify-center">
+                                                    <div className="h-6 w-6 rounded-full border-2 border-red-500 flex items-center justify-center hover:bg-red-50 transition-colors">
+                                                        <XCircle className="h-4 w-4 text-red-500" />
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </button>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                        <div className="flex items-center justify-center gap-1">
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50"
+                                                            onClick={() => openViewDialog(item)}
+                                                        >
+                                                            <Eye className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>ดูรายละเอียด</TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
+                                                            onClick={() => openEditDialog(item)}
+                                                        >
+                                                            <Edit className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>แก้ไข</TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            className={cn(
+                                                                "h-8 w-8 rounded-full",
+                                                                item.isPinned
+                                                                    ? "border-orange-400 bg-orange-50 text-orange-600"
+                                                                    : "border-gray-200 text-gray-400 hover:bg-gray-50"
+                                                            )}
+                                                            onClick={() => handleTogglePin(item)}
+                                                        >
+                                                            <Pin className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        {item.isPinned ? "ยกเลิกปักหมุด" : "ปักหมุด"}
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50"
+                                                            onClick={() => {
+                                                                setNewsToDelete(item);
+                                                                setDeleteDialogOpen(true);
+                                                            }}
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>ลบ</TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                            {currentItems.length === 0 && (
+                                <tr>
+                                    <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                                        <div className="flex flex-col items-center gap-2">
+                                            <Megaphone className="h-12 w-12 text-gray-300" />
+                                            <p className="font-medium">ไม่พบข่าวสาร</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+
+                    {/* Pagination */}
+                    <div className="p-4 border-t border-gray-100 flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <span>แสดงผลทีละ</span>
+                            <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
+                                <SelectTrigger className="w-[70px] h-8">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="5">5</SelectItem>
+                                    <SelectItem value="10">10</SelectItem>
+                                    <SelectItem value="20">20</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <span className="text-gray-400">({filteredNews.length} รายการ)</span>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-gray-400"
+                                disabled={currentPage === 1}
+                                onClick={() => setCurrentPage((c) => Math.max(1, c - 1))}
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                            </Button>
+                            {Array.from({ length: Math.min(5, totalPages || 1) }, (_, i) => i + 1).map(
+                                (page) => (
+                                    <Button
+                                        key={page}
+                                        variant={currentPage === page ? "default" : "ghost"}
+                                        className={cn(
+                                            "h-8 w-8 p-0 text-xs rounded-md",
+                                            currentPage === page
+                                                ? "bg-[#D97706] hover:bg-[#B45309] text-white"
+                                                : "text-gray-600 hover:bg-orange-50"
+                                        )}
+                                        onClick={() => setCurrentPage(page)}
+                                    >
+                                        {page}
+                                    </Button>
+                                )
+                            )}
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-orange-600"
+                                disabled={currentPage === totalPages || totalPages === 0}
+                                onClick={() => setCurrentPage((c) => Math.min(totalPages, c + 1))}
+                            >
+                                <ChevronRight className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Add/Edit Dialog */}
+            <Dialog
+                open={dialogMode === "add" || dialogMode === "edit"}
+                onOpenChange={() => setDialogMode(null)}
+            >
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle>สร้างประกาศใหม่</DialogTitle>
+                        <DialogTitle>
+                            {dialogMode === "add" ? "สร้างข่าวสารใหม่" : "แก้ไขข่าวสาร"}
+                        </DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                         <div className="space-y-2">
-                            <Label>หัวข้อประกาศ <span className="text-red-500">*</span></Label>
-                            <Input 
-                                value={newNews.title} 
-                                onChange={(e) => setNewNews({...newNews, title: e.target.value})}
-                                placeholder="กรอกหัวข้อประกาศ" 
+                            <Label>
+                                หัวข้อ <span className="text-red-500">*</span>
+                            </Label>
+                            <Input
+                                value={formData.title}
+                                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                placeholder="กรอกหัวข้อข่าวสาร"
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label>เนื้อหา <span className="text-red-500">*</span></Label>
-                            <Textarea 
-                                className="min-h-[150px]" 
-                                value={newNews.content}
-                                onChange={(e) => setNewNews({...newNews, content: e.target.value})}
-                                placeholder="รายละเอียดประกาศ..." 
+                            <Label>
+                                เนื้อหา <span className="text-red-500">*</span>
+                            </Label>
+                            <Textarea
+                                className="min-h-[150px]"
+                                value={formData.content}
+                                onChange={(e) =>
+                                    setFormData({ ...formData, content: e.target.value })
+                                }
+                                placeholder="รายละเอียดข่าวสาร..."
                             />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label>ประเภท</Label>
+                                <Select
+                                    value={formData.type}
+                                    onValueChange={(v) =>
+                                        setFormData({ ...formData, type: v as NewsItem["type"] })
+                                    }
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="General">ข่าวสารทั่วไป</SelectItem>
+                                        <SelectItem value="Important">ประกาศสำคัญ</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label>สถานะ</Label>
+                                <Select
+                                    value={formData.isPublished ? "published" : "unpublished"}
+                                    onValueChange={(v) =>
+                                        setFormData({ ...formData, isPublished: v === "published" })
+                                    }
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="published">เผยแพร่</SelectItem>
+                                        <SelectItem value="unpublished">ไม่เผยแพร่</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsCreateOpen(false)}>ยกเลิก</Button>
-                        <Button className="bg-[#C25E28] hover:bg-[#A04D20] text-white" onClick={handleCreate}>ยืนยัน</Button>
+                        <Button variant="outline" onClick={() => setDialogMode(null)}>
+                            ยกเลิก
+                        </Button>
+                        <Button
+                            className="bg-[#D97706] hover:bg-[#B45309] text-white"
+                            onClick={handleSave}
+                        >
+                            {dialogMode === "add" ? "สร้างข่าวสาร" : "บันทึกการแก้ไข"}
+                        </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
 
-        {/* Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-orange-100 overflow-hidden">
-             <table className="w-full">
-                <thead className="bg-[#EBCFB2]/50 border-b border-orange-200">
-                    <tr>
-                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[30%]">หัวข้อ</th>
-                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[20%]">ผู้ดำเนินการล่าสุด</th>
-                        <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[15%]">เวลาที่ส่ง</th>
-                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[15%]">สถานะประกาศ</th>
-                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[20%]">ดำเนินการ</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                    {currentItems.map((item, index) => (
-                        <tr key={item.id} className="hover:bg-orange-50/30 transition-colors group">
-                             <td className="px-6 py-4 text-gray-700 font-medium">{item.title}</td>
-                             <td className="px-6 py-4 text-gray-600">{item.author}</td>
-                             <td className="px-6 py-4 text-gray-600 text-sm">{item.sentTime}</td>
-                             <td className="px-6 py-4 text-center">
-                                {item.status === 'published' ? (
-                                    <div className="flex justify-center">
-                                        <div className="h-6 w-6 rounded-full border-2 border-green-500 flex items-center justify-center">
-                                            <CheckCircle2 className="h-4 w-4 text-green-500" />
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="flex justify-center">
-                                         <div className="h-6 w-6 rounded-full border-2 border-red-500 flex items-center justify-center">
-                                            <XCircle className="h-4 w-4 text-red-500" />
-                                        </div>
-                                    </div>
-                                )}
-                             </td>
-                             <td className="px-6 py-4">
-                                <div className="flex items-center justify-center gap-2">
-                                    <button className="h-8 w-8 rounded-full bg-[#D97757] hover:bg-[#C25E28] flex items-center justify-center text-white transition-colors shadow-sm" title="ดูรายละเอียด">
-                                        <Eye className="h-4 w-4" />
-                                    </button>
-                                    <button className="h-8 w-8 rounded-full bg-[#D97757] hover:bg-[#C25E28] flex items-center justify-center text-white transition-colors shadow-sm" title="แก้ไข">
-                                        <Edit className="h-4 w-4" />
-                                    </button>
-                                    <button className="h-8 w-8 rounded-full bg-[#D97757] hover:bg-[#C25E28] flex items-center justify-center text-white transition-colors shadow-sm" title="ประวัติ">
-                                        <RotateCcw className="h-4 w-4" />
-                                    </button>
-                                    <button className="h-8 w-8 bg-black hover:bg-gray-800 rounded-full flex items-center justify-center text-white transition-colors shadow-sm">
-                                        {index % 2 === 0 ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
-                                    </button>
+            {/* View Dialog */}
+            <Dialog open={dialogMode === "view"} onOpenChange={() => setDialogMode(null)}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>รายละเอียดข่าวสาร</DialogTitle>
+                    </DialogHeader>
+                    {selectedNews && (
+                        <div className="space-y-4 py-4">
+                            <div>
+                                <Label className="text-gray-500 text-sm">หัวข้อ</Label>
+                                <p className="text-lg font-medium text-gray-800 mt-1">
+                                    {selectedNews.title}
+                                </p>
+                            </div>
+                            <div>
+                                <Label className="text-gray-500 text-sm">เนื้อหา</Label>
+                                <p className="text-gray-600 mt-1 whitespace-pre-wrap">
+                                    {selectedNews.content}
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-3 gap-4 text-sm">
+                                <div>
+                                    <Label className="text-gray-500">ประเภท</Label>
+                                    <p className="text-gray-800 mt-1">
+                                        {selectedNews.type === "General" ? "ข่าวสารทั่วไป" : "ประกาศสำคัญ"}
+                                    </p>
                                 </div>
-                             </td>
-                        </tr>
-                    ))}
-                     {/* Fill empty rows to maintain height if needed, or just show what we have */}
-                </tbody>
-            </table>
-            
-            {/* Pagination */}
-            <hr className="border-gray-100" />
-            <div className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span>แสดงผลทีละ (หน้า)</span>
-                    <Select defaultValue="7">
-                        <SelectTrigger className="w-[70px] h-8">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="7">7</SelectItem>
-                            <SelectItem value="10">10</SelectItem>
-                            <SelectItem value="20">20</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                
-                <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" disabled={currentPage === 1} onClick={() => setCurrentPage(c => Math.max(1, c - 1))}>
-                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.84182 3.13514C9.04327 3.32401 9.05348 3.64042 8.86462 3.84188L5.43521 7.49991L8.86462 11.1579C9.05348 11.3594 9.04327 11.6758 8.84182 11.8647C8.64036 12.0535 8.32394 12.0433 8.13508 11.8419L4.38508 7.84188C4.20477 7.64955 4.20477 7.35027 4.38508 7.15794L8.13508 3.15794C8.32394 2.95648 8.64036 2.94628 8.84182 3.13514Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
-                    </Button>
-                    {[1, 2, 3].map(page => (
-                        <button
-                            key={page}
-                            onClick={() => setCurrentPage(page)}
-                            className={cn(
-                                "h-8 w-8 flex items-center justify-center rounded-md text-sm transition-colors",
-                                currentPage === page 
-                                    ? "bg-[#C25E28] text-white font-medium" 
-                                    : "text-gray-600 hover:bg-gray-100"
-                            )}
+                                <div>
+                                    <Label className="text-gray-500">วันที่สร้าง</Label>
+                                    <p className="text-gray-800 mt-1">{selectedNews.createdAt}</p>
+                                </div>
+                                <div>
+                                    <Label className="text-gray-500">สถานะ</Label>
+                                    <p className="mt-1">
+                                        {selectedNews.isPublished ? (
+                                            <span className="text-green-600">เผยแพร่</span>
+                                        ) : (
+                                            <span className="text-red-600">ไม่เผยแพร่</span>
+                                        )}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setDialogMode(null)}>
+                            ปิด
+                        </Button>
+                        <Button
+                            className="bg-[#D97706] hover:bg-[#B45309]"
+                            onClick={() => selectedNews && openEditDialog(selectedNews)}
                         >
-                            {page}
-                        </button>
-                    ))}
-                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setCurrentPage(c => Math.min(totalPages, c + 1))}>
-                         <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.1584 3.13523C6.35985 2.94643 6.67627 2.95663 6.86506 3.15809L10.6151 7.15809C10.7954 7.35044 10.7954 7.64988 10.6151 7.84223L6.86506 11.8422C6.67627 12.0437 6.35985 12.0539 6.1584 11.8651C5.95694 11.6762 5.94673 11.3598 6.13552 11.1584L9.56475 7.50016L6.13552 3.84193C5.94673 3.64046 5.95694 3.32404 6.1584 3.13523Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
-                    </Button>
-                </div>
-            </div>
+                            <Edit className="h-4 w-4 mr-2" />
+                            แก้ไข
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
+            {/* Delete Confirmation Dialog */}
+            <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-red-600">
+                            ยืนยันการลบข่าวสาร
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            คุณต้องการลบข่าวสาร "{newsToDelete?.title}" หรือไม่?
+                            <br />
+                            การดำเนินการนี้ไม่สามารถย้อนกลับได้
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
+                        <AlertDialogAction
+                            className="bg-red-600 hover:bg-red-700"
+                            onClick={handleDelete}
+                        >
+                            ลบข่าวสาร
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
-      </div>
-    </div>
-  );
+    );
 }

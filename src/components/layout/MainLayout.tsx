@@ -6,20 +6,16 @@ import { cn } from "@/lib/utils";
 
 interface MainLayoutProps {
   pageTitle: string;
-  pageTitleTh?: string;
 }
 
-export function MainLayout({ pageTitle, pageTitleTh }: MainLayoutProps) {
+export function MainLayout({ pageTitle }: MainLayoutProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [language, setLanguage] = useState<"en" | "th">("en");
 
   return (
     <div className="min-h-screen bg-background">
       <AppSidebar
         isCollapsed={isCollapsed}
         onToggle={() => setIsCollapsed(!isCollapsed)}
-        language={language}
-        onLanguageChange={setLanguage}
       />
       <div
         className={cn(
@@ -27,9 +23,9 @@ export function MainLayout({ pageTitle, pageTitleTh }: MainLayoutProps) {
           isCollapsed ? "ml-16" : "ml-64"
         )}
       >
-        <TopBar pageTitle={pageTitle} pageTitleTh={pageTitleTh} language={language} />
+        <TopBar pageTitle={pageTitle} onToggleSidebar={() => setIsCollapsed(!isCollapsed)} />
         <main className="p-6">
-          <Outlet context={{ language }} />
+          <Outlet />
         </main>
       </div>
     </div>

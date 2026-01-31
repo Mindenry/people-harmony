@@ -1,0 +1,784 @@
+import api from './api';
+
+// ==================== TYPES ====================
+export interface Employee {
+  id: number;
+  employeeCode: string;
+  name: string;
+  nameTh: string;
+  position: string;
+  positionId: number;
+  department: string;
+  departmentId: number;
+  status: "Active" | "Probation" | "Resigned" | "On Leave";
+  joinDate: string;
+  email: string;
+  phone: string;
+  salary: number;
+  bankAccount?: string;
+  profileImage?: string;
+}
+
+export interface Department {
+  id: number;
+  name: string;
+  nameTh: string;
+  parentId: number | null;
+  managerId: number | null;
+  employeeCount: number;
+  createdAt: string;
+}
+
+export interface Position {
+  id: number;
+  name: string;
+  nameTh: string;
+  departmentId: number;
+  departmentName: string;
+  level: number;
+  employeeCount: number;
+}
+
+export interface LeaveType {
+  id: number;
+  name: string;
+  nameTh: string;
+  quota: number;
+  carryOver: boolean;
+  paidLeave: boolean;
+}
+
+export interface LeaveRequest {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  type: string;
+  typeId: number;
+  startDate: string;
+  endDate: string;
+  days: number;
+  reason: string;
+  status: "Pending" | "Approved" | "Rejected";
+  createdAt: string;
+  approvedBy?: number;
+  approvedAt?: string;
+}
+
+export interface Attendance {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  date: string;
+  checkIn: string | null;
+  checkOut: string | null;
+  status: "Present" | "Late" | "Absent" | "Leave" | "Holiday";
+  workHours: number;
+  overtime: number;
+  note?: string;
+}
+
+export interface Shift {
+  id: number;
+  name: string;
+  nameTh: string;
+  startTime: string;
+  endTime: string;
+  breakStart: string;
+  breakEnd: string;
+  workDays: number[];
+  isDefault: boolean;
+}
+
+export interface TimeGroup {
+  id: number;
+  name: string;
+  nameTh: string;
+  description: string;
+  shiftId: number;
+  workDays: string[];
+  employeeIds: number[];
+  employeeCount: number;
+}
+
+export interface Approval {
+  id: number;
+  type: "Leave" | "Overtime" | "Expense" | "Resignation" | "Other";
+  requesterId: number;
+  requesterName: string;
+  title: string;
+  description: string;
+  status: "Pending" | "Approved" | "Rejected";
+  createdAt: string;
+  approverId?: number;
+  approverName?: string;
+  approvedAt?: string;
+  relatedId?: number;
+}
+
+export interface Probation {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  department: string;
+  position: string;
+  startDate: string;
+  endDate: string;
+  evaluationDate: string;
+  status: "In Progress" | "Passed" | "Failed" | "Extended";
+  evaluatorId?: number;
+  evaluatorName?: string;
+  score?: number;
+  notes?: string;
+}
+
+export interface Resignation {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  department: string;
+  position: string;
+  submitDate: string;
+  lastWorkingDay: string;
+  reason: string;
+  status: "Pending" | "Approved" | "Rejected" | "Completed";
+  approvedBy?: number;
+  exitInterviewDone: boolean;
+  assetReturned: boolean;
+}
+
+export interface NewsItem {
+  id: number;
+  title: string;
+  titleTh: string;
+  content: string;
+  date: string;
+  type: "General" | "Important" | "Urgent";
+  author: string;
+  pinned: boolean;
+  imageUrl?: string;
+}
+
+export interface PayrollRecord {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  period: string;
+  baseSalary: number;
+  allowances: number;
+  deductions: number;
+  overtime: number;
+  bonus: number;
+  netSalary: number;
+  status: "Draft" | "Calculated" | "Approved" | "Paid";
+  calculatedAt?: string;
+  paidAt?: string;
+}
+
+// ==================== API SERVICE ====================
+
+// Users/Employees
+export const userApi = {
+  getAll: async (): Promise<Employee[]> => {
+    const res = await api.get('/users');
+    return res.data.map((u: any) => ({
+      id: u.id,
+      employeeCode: u.employeeId || `EMP${String(u.id).padStart(3, '0')}`,
+      name: `${u.firstName} ${u.lastName}`,
+      nameTh: u.firstNameTh ? `${u.firstNameTh} ${u.lastNameTh}` : `${u.firstName} ${u.lastName}`,
+      position: u.position || "Staff",
+      positionId: u.positionId || 0,
+      department: u.department || "General",
+      departmentId: u.departmentId || 0,
+      status: "Active" as const,
+      joinDate: u.startDate ? u.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
+      email: u.email,
+      phone: u.phone || "-",
+      salary: 0,
+      profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+    }));
+  },
+  getById: async (id: number): Promise<Employee> => {
+    const res = await api.get(`/users/${id}`);
+    const u = res.data;
+    return {
+      id: u.id,
+      employeeCode: u.employeeId || `EMP${String(u.id).padStart(3, '0')}`,
+      name: `${u.firstName} ${u.lastName}`,
+      nameTh: u.firstNameTh ? `${u.firstNameTh} ${u.lastNameTh}` : `${u.firstName} ${u.lastName}`,
+      position: u.position || "Staff",
+      positionId: u.positionId || 0,
+      department: u.department || "General",
+      departmentId: u.departmentId || 0,
+      status: "Active" as const,
+      joinDate: u.startDate ? u.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
+      email: u.email,
+      phone: u.phone || "-",
+      salary: 0,
+      profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+    };
+  },
+  create: async (data: any): Promise<Employee> => {
+    const res = await api.post('/users', data);
+    const u = res.data;
+    return {
+      id: u.id,
+      employeeCode: u.employeeId || `EMP${String(u.id).padStart(3, '0')}`,
+      name: `${u.firstName} ${u.lastName}`,
+      nameTh: u.firstNameTh ? `${u.firstNameTh} ${u.lastNameTh}` : `${u.firstName} ${u.lastName}`,
+      position: u.position || "Staff",
+      positionId: u.positionId || 0,
+      department: u.department || "General",
+      departmentId: u.departmentId || 0,
+      status: "Active" as const,
+      joinDate: u.startDate ? u.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
+      email: u.email,
+      phone: u.phone || "-",
+      salary: 0,
+      profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+    };
+  },
+  update: async (id: number, data: any): Promise<Employee> => {
+    const res = await api.put(`/users/${id}`, data);
+    const u = res.data;
+    return {
+      id: u.id,
+      employeeCode: u.employeeId || `EMP${String(u.id).padStart(3, '0')}`,
+      name: `${u.firstName} ${u.lastName}`,
+      nameTh: u.firstNameTh ? `${u.firstNameTh} ${u.lastNameTh}` : `${u.firstName} ${u.lastName}`,
+      position: u.position || "Staff",
+      positionId: u.positionId || 0,
+      department: u.department || "General",
+      departmentId: u.departmentId || 0,
+      status: "Active" as const,
+      joinDate: u.startDate ? u.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
+      email: u.email,
+      phone: u.phone || "-",
+      salary: 0,
+      profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+    };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/users/${id}`);
+  }
+};
+
+// Departments
+export const departmentApi = {
+  getAll: async (): Promise<Department[]> => {
+    const res = await api.get('/departments');
+    return res.data.map((d: any) => ({
+      id: d.id,
+      name: d.name,
+      nameTh: d.nameTh || d.name,
+      parentId: null,
+      managerId: d.managerId,
+      employeeCount: 0,
+      createdAt: d.createdAt
+    }));
+  },
+  create: async (data: any): Promise<Department> => {
+    const res = await api.post('/departments', data);
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      nameTh: res.data.nameTh || res.data.name,
+      parentId: null,
+      managerId: res.data.managerId,
+      employeeCount: 0,
+      createdAt: res.data.createdAt
+    };
+  },
+  update: async (id: number, data: any): Promise<Department> => {
+    const res = await api.put(`/departments/${id}`, data);
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      nameTh: res.data.nameTh || res.data.name,
+      parentId: null,
+      managerId: res.data.managerId,
+      employeeCount: 0,
+      createdAt: res.data.createdAt
+    };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/departments/${id}`);
+  }
+};
+
+// Positions
+export const positionApi = {
+  getAll: async (): Promise<Position[]> => {
+    const res = await api.get('/positions');
+    return res.data.map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      nameTh: p.nameTh || p.name,
+      departmentId: p.departmentId,
+      departmentName: p.department?.name || "",
+      level: p.level,
+      employeeCount: 0
+    }));
+  },
+  create: async (data: any): Promise<Position> => {
+    const res = await api.post('/positions', data);
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      nameTh: res.data.nameTh || res.data.name,
+      departmentId: res.data.departmentId,
+      departmentName: res.data.department?.name || "",
+      level: res.data.level,
+      employeeCount: 0
+    };
+  },
+  update: async (id: number, data: any): Promise<Position> => {
+    const res = await api.put(`/positions/${id}`, data);
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      nameTh: res.data.nameTh || res.data.name,
+      departmentId: res.data.departmentId,
+      departmentName: res.data.department?.name || "",
+      level: res.data.level,
+      employeeCount: 0
+    };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/positions/${id}`);
+  }
+};
+
+// News
+export const newsApi = {
+  getAll: async (): Promise<NewsItem[]> => {
+    const res = await api.get('/news');
+    return res.data.map((n: any) => ({
+      id: n.id,
+      title: n.title,
+      titleTh: n.titleTh || n.title,
+      content: n.content,
+      date: n.date.split('T')[0],
+      type: n.type as "General" | "Important" | "Urgent",
+      author: n.author || "Admin",
+      pinned: n.pinned,
+      imageUrl: n.image
+    }));
+  },
+  create: async (data: any): Promise<NewsItem> => {
+    const res = await api.post('/news', data);
+    return {
+      id: res.data.id,
+      title: res.data.title,
+      titleTh: res.data.titleTh || res.data.title,
+      content: res.data.content,
+      date: res.data.date.split('T')[0],
+      type: res.data.type,
+      author: res.data.author || "Admin",
+      pinned: res.data.pinned,
+      imageUrl: res.data.image
+    };
+  },
+  update: async (id: number, data: any): Promise<NewsItem> => {
+    const res = await api.put(`/news/${id}`, data);
+    return {
+      id: res.data.id,
+      title: res.data.title,
+      titleTh: res.data.titleTh || res.data.title,
+      content: res.data.content,
+      date: res.data.date.split('T')[0],
+      type: res.data.type,
+      author: res.data.author || "Admin",
+      pinned: res.data.pinned,
+      imageUrl: res.data.image
+    };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/news/${id}`);
+  }
+};
+
+// Leave Types
+export const leaveTypeApi = {
+  getAll: async (): Promise<LeaveType[]> => {
+    const res = await api.get('/leave-types');
+    return res.data.map((l: any) => ({
+      id: l.id,
+      name: l.name,
+      nameTh: l.nameTh || l.name,
+      quota: l.quota,
+      carryOver: l.carryOver,
+      paidLeave: l.paidLeave
+    }));
+  },
+  create: async (data: any): Promise<LeaveType> => {
+    const res = await api.post('/leave-types', data);
+    return res.data;
+  },
+  update: async (id: number, data: any): Promise<LeaveType> => {
+    const res = await api.put(`/leave-types/${id}`, data);
+    return res.data;
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/leave-types/${id}`);
+  }
+};
+
+// Leave Requests
+export const leaveApi = {
+  getAll: async (): Promise<LeaveRequest[]> => {
+    const res = await api.get('/leaves/all');
+    return res.data.map((l: any) => ({
+      id: l.id,
+      employeeId: l.userId,
+      employeeName: l.user ? `${l.user.firstName} ${l.user.lastName}` : "Unknown",
+      type: l.type,
+      typeId: 0,
+      startDate: l.startDate ? l.startDate.split('T')[0] : "",
+      endDate: l.endDate ? l.endDate.split('T')[0] : "",
+      days: l.days || 1,
+      reason: l.reason,
+      status: l.status.charAt(0).toUpperCase() + l.status.slice(1).toLowerCase() as any,
+      createdAt: l.createdAt ? l.createdAt.split('T')[0] : "",
+    }));
+  },
+  getMy: async (): Promise<LeaveRequest[]> => {
+    const res = await api.get('/leaves/my');
+    return res.data.map((l: any) => ({
+      id: l.id,
+      employeeId: l.userId,
+      employeeName: "Me",
+      type: l.type,
+      typeId: 0,
+      startDate: l.startDate ? l.startDate.split('T')[0] : "",
+      endDate: l.endDate ? l.endDate.split('T')[0] : "",
+      days: l.days || 1,
+      reason: l.reason,
+      status: l.status.charAt(0).toUpperCase() + l.status.slice(1).toLowerCase() as any,
+      createdAt: l.createdAt ? l.createdAt.split('T')[0] : "",
+    }));
+  },
+  create: async (data: any): Promise<LeaveRequest> => {
+    const res = await api.post('/leaves', data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Me",
+      type: res.data.type,
+      typeId: 0,
+      startDate: res.data.startDate.split('T')[0],
+      endDate: res.data.endDate.split('T')[0],
+      days: res.data.days,
+      reason: res.data.reason,
+      status: "Pending" as const,
+      createdAt: res.data.createdAt.split('T')[0],
+    };
+  },
+  updateStatus: async (id: number, status: "APPROVED" | "REJECTED"): Promise<LeaveRequest> => {
+    const res = await api.put(`/leaves/${id}/status`, { status });
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Unknown",
+      type: res.data.type,
+      typeId: 0,
+      startDate: res.data.startDate.split('T')[0],
+      endDate: res.data.endDate.split('T')[0],
+      days: res.data.days,
+      reason: res.data.reason,
+      status: res.data.status.charAt(0).toUpperCase() + res.data.status.slice(1).toLowerCase() as any,
+      createdAt: res.data.createdAt.split('T')[0],
+    };
+  },
+  cancel: async (id: number): Promise<void> => {
+    await api.put(`/leaves/${id}/cancel`);
+  }
+};
+
+// Attendance
+export const attendanceApi = {
+  getAll: async (): Promise<Attendance[]> => {
+    const res = await api.get('/attendance');
+    return res.data.map((a: any) => ({
+      id: a.id,
+      employeeId: a.userId,
+      employeeName: a.user ? `${a.user.firstName} ${a.user.lastName}` : "Unknown",
+      date: a.date ? a.date.split('T')[0] : "",
+      checkIn: a.clockIn ? new Date(a.clockIn).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
+      checkOut: a.clockOut ? new Date(a.clockOut).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
+      status: a.status === 'LATE' ? 'Late' : (a.status === 'PRESENT' ? 'Present' : 'Absent') as any,
+      workHours: a.workHours || 0,
+      overtime: 0
+    }));
+  },
+  clockIn: async (data: any): Promise<Attendance> => {
+    const res = await api.post('/attendance/clock-in', data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Me",
+      date: res.data.date.split('T')[0],
+      checkIn: res.data.clockIn ? new Date(res.data.clockIn).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
+      checkOut: null,
+      status: res.data.status === 'LATE' ? 'Late' : 'Present' as any,
+      workHours: 0,
+      overtime: 0
+    };
+  },
+  clockOut: async (): Promise<Attendance> => {
+    const res = await api.post('/attendance/clock-out');
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Me",
+      date: res.data.date.split('T')[0],
+      checkIn: res.data.clockIn ? new Date(res.data.clockIn).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
+      checkOut: res.data.clockOut ? new Date(res.data.clockOut).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
+      status: res.data.status === 'LATE' ? 'Late' : 'Present' as any,
+      workHours: res.data.workHours || 0,
+      overtime: 0
+    };
+  }
+};
+
+// Shifts
+export const shiftApi = {
+  getAll: async (): Promise<Shift[]> => {
+    const res = await api.get('/shifts');
+    return res.data;
+  },
+  create: async (data: any): Promise<Shift> => {
+    const res = await api.post('/shifts', data);
+    return res.data;
+  },
+  update: async (id: number, data: any): Promise<Shift> => {
+    const res = await api.put(`/shifts/${id}`, data);
+    return res.data;
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/shifts/${id}`);
+  }
+};
+
+// Time Groups
+export const timeGroupApi = {
+  getAll: async (): Promise<TimeGroup[]> => {
+    const res = await api.get('/time-groups');
+    return res.data.map((t: any) => ({
+      id: t.id,
+      name: t.name,
+      nameTh: t.nameTh,
+      description: t.description,
+      shiftId: t.shiftId,
+      workDays: [],
+      employeeIds: t.users ? t.users.map((u: any) => u.id) : [],
+      employeeCount: t.users ? t.users.length : 0
+    }));
+  },
+  create: async (data: any): Promise<TimeGroup> => {
+    const res = await api.post('/time-groups', data);
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      nameTh: res.data.nameTh,
+      description: res.data.description,
+      shiftId: res.data.shiftId,
+      workDays: [],
+      employeeIds: [],
+      employeeCount: 0
+    };
+  },
+  update: async (id: number, data: any): Promise<TimeGroup> => {
+    const res = await api.put(`/time-groups/${id}`, data);
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      nameTh: res.data.nameTh,
+      description: res.data.description,
+      shiftId: res.data.shiftId,
+      workDays: [],
+      employeeIds: [],
+      employeeCount: 0
+    };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/time-groups/${id}`);
+  }
+};
+
+// Probations
+export const probationApi = {
+  getAll: async (): Promise<Probation[]> => {
+    const res = await api.get('/probations');
+    return res.data.map((p: any) => ({
+      id: p.id,
+      employeeId: p.userId,
+      employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
+      department: p.user?.department || "",
+      position: p.user?.position || "",
+      startDate: p.startDate.split('T')[0],
+      endDate: p.endDate.split('T')[0],
+      evaluationDate: p.evaluationDate ? p.evaluationDate.split('T')[0] : "",
+      status: p.status,
+      evaluatorId: 0,
+      evaluatorName: "Manager",
+      score: p.score,
+      notes: p.notes
+    }));
+  },
+  create: async (data: any): Promise<Probation> => {
+    const res = await api.post('/probations', data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Unknown",
+      department: "",
+      position: "",
+      startDate: res.data.startDate.split('T')[0],
+      endDate: res.data.endDate.split('T')[0],
+      evaluationDate: res.data.evaluationDate ? res.data.evaluationDate.split('T')[0] : "",
+      status: res.data.status,
+      evaluatorId: 0,
+      evaluatorName: "Manager",
+      score: res.data.score,
+      notes: res.data.notes
+    };
+  },
+  update: async (id: number, data: any): Promise<Probation> => {
+    const res = await api.put(`/probations/${id}`, data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Unknown",
+      department: "",
+      position: "",
+      startDate: res.data.startDate.split('T')[0],
+      endDate: res.data.endDate.split('T')[0],
+      evaluationDate: res.data.evaluationDate ? res.data.evaluationDate.split('T')[0] : "",
+      status: res.data.status,
+      evaluatorId: 0,
+      evaluatorName: "Manager",
+      score: res.data.score,
+      notes: res.data.notes
+    };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/probations/${id}`);
+  }
+};
+
+// Resignations
+export const resignationApi = {
+  getAll: async (): Promise<Resignation[]> => {
+    const res = await api.get('/resignations');
+    return res.data.map((r: any) => ({
+      id: r.id,
+      employeeId: r.userId,
+      employeeName: r.user ? `${r.user.firstName} ${r.user.lastName}` : "Unknown",
+      department: r.user?.department || "",
+      position: r.user?.position || "",
+      submitDate: r.submitDate.split('T')[0],
+      lastWorkingDay: r.lastWorkingDay.split('T')[0],
+      reason: r.reason,
+      status: r.status,
+      approvedBy: 0,
+      exitInterviewDone: false,
+      assetReturned: false
+    }));
+  },
+  create: async (data: any): Promise<Resignation> => {
+    const res = await api.post('/resignations', data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Unknown",
+      department: "",
+      position: "",
+      submitDate: res.data.submitDate.split('T')[0],
+      lastWorkingDay: res.data.lastWorkingDay.split('T')[0],
+      reason: res.data.reason,
+      status: res.data.status,
+      approvedBy: 0,
+      exitInterviewDone: false,
+      assetReturned: false
+    };
+  },
+  update: async (id: number, data: any): Promise<Resignation> => {
+    const res = await api.put(`/resignations/${id}`, data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Unknown",
+      department: "",
+      position: "",
+      submitDate: res.data.submitDate.split('T')[0],
+      lastWorkingDay: res.data.lastWorkingDay.split('T')[0],
+      reason: res.data.reason,
+      status: res.data.status,
+      approvedBy: 0,
+      exitInterviewDone: false,
+      assetReturned: false
+    };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/resignations/${id}`);
+  }
+};
+
+// Payroll Records
+export const payrollApi = {
+  getAll: async (): Promise<PayrollRecord[]> => {
+    const res = await api.get('/payroll-records');
+    return res.data.map((p: any) => ({
+      id: p.id,
+      employeeId: p.userId,
+      employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
+      period: p.period,
+      baseSalary: p.baseSalary,
+      allowances: p.allowances,
+      deductions: p.deductions,
+      overtime: p.overtime,
+      bonus: p.bonus,
+      netSalary: p.netSalary,
+      status: p.status,
+      calculatedAt: p.calculatedAt ? p.calculatedAt.split('T')[0] : undefined,
+      paidAt: p.paidAt ? p.paidAt.split('T')[0] : undefined
+    }));
+  },
+  create: async (data: any): Promise<PayrollRecord> => {
+    const res = await api.post('/payroll-records', data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Unknown",
+      period: res.data.period,
+      baseSalary: res.data.baseSalary,
+      allowances: res.data.allowances,
+      deductions: res.data.deductions,
+      overtime: res.data.overtime,
+      bonus: res.data.bonus,
+      netSalary: res.data.netSalary,
+      status: res.data.status,
+      calculatedAt: res.data.calculatedAt ? res.data.calculatedAt.split('T')[0] : undefined,
+      paidAt: res.data.paidAt ? res.data.paidAt.split('T')[0] : undefined
+    };
+  },
+  update: async (id: number, data: any): Promise<PayrollRecord> => {
+    const res = await api.put(`/payroll-records/${id}`, data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Unknown",
+      period: res.data.period,
+      baseSalary: res.data.baseSalary,
+      allowances: res.data.allowances,
+      deductions: res.data.deductions,
+      overtime: res.data.overtime,
+      bonus: res.data.bonus,
+      netSalary: res.data.netSalary,
+      status: res.data.status,
+      calculatedAt: res.data.calculatedAt ? res.data.calculatedAt.split('T')[0] : undefined,
+      paidAt: res.data.paidAt ? res.data.paidAt.split('T')[0] : undefined
+    };
+  }
+};
+

@@ -22,6 +22,7 @@ import {
   CalendarDays,
   Camera,
   FileText,
+  FileCheck,
   ClipboardList,
   Wallet,
   Receipt,
@@ -33,10 +34,11 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 
 interface NavItem {
-  title: string;
-  titleTh: string;
+  key: string;
   icon: React.ComponentType<{ className?: string }>;
   href?: string;
   children?: NavItem[];
@@ -44,201 +46,135 @@ interface NavItem {
 
 const navigation: NavItem[] = [
   {
-    title: "Dashboard",
-    titleTh: "หน้ากระดาน",
+    key: "menu.dashboard",
     icon: LayoutDashboard,
     href: "/",
   },
   {
-    title: "Organization",
-    titleTh: "โครงสร้างองค์กร",
+    key: "menu.organization",
     icon: Building2,
     children: [
       {
-        title: "Department Structure",
-        titleTh: "โครงสร้างแผนก",
+        key: "menu.departmentStructure",
         icon: GitBranch,
         href: "/organization/departments",
       },
       {
-        title: "Position Management",
-        titleTh: "การจัดการข้อมูลตำแหน่ง",
+        key: "menu.positionManagement",
         icon: Briefcase,
         href: "/organization/positions",
       },
     ],
   },
   {
-    title: "Employee Management",
-    titleTh: "จัดการพนักงาน",
+    key: "menu.employeeManagement",
     icon: Users,
     children: [
       {
-        title: "Employee Information",
-        titleTh: "ข้อมูลพนักงาน",
+        key: "menu.employeeInfo",
         icon: Users,
         href: "/employees",
       },
       {
-        title: "Probation Management",
-        titleTh: "การจัดการพนักงานทดลองงาน",
+        key: "menu.probationManagement",
         icon: UserCheck,
         href: "/employees/probation",
       },
       {
-        title: "Resignation Management",
-        titleTh: "การจัดการการลาออก",
+        key: "menu.resignationManagement",
         icon: UserX,
         href: "/employees/resignation",
       },
     ],
   },
   {
-    title: "Company News",
-    titleTh: "ข่าวสารบริษัท",
+    key: "menu.companyNews",
     icon: Newspaper,
     href: "/news",
   },
   {
-    title: "Time Attendance",
-    titleTh: "จัดการข้อมูลลงเวลา",
+    key: "menu.timeAttendance",
     icon: Clock,
     children: [
       {
-        title: "Edit Original Photos",
-        titleTh: "แก้ไขภาพต้นฉบับ",
-        icon: Camera,
-        href: "/attendance/photos",
-      },
-      {
-        title: "Time Settings",
-        titleTh: "ตั้งค่าการลงเวลา",
-        icon: Timer,
-        href: "/attendance/settings",
-      },
-      {
-        title: "Time Record",
-        titleTh: "บันทึกลงเวลา",
-        icon: Timer,
-        href: "/attendance/record",
-      },
-      {
-        title: "Rules Settings",
-        titleTh: "ตั้งค่ากฎเกณฑ์",
-        icon: CalendarDays,
-        href: "/attendance/shifts",
-      },
-      {
-        title: "Daily Summary",
-        titleTh: "สรุปข้อมูลรายวัน",
+        key: "menu.dailyOperations",
         icon: FileText,
         href: "/attendance/daily",
       },
       {
-        title: "Monthly Summary",
-        titleTh: "สรุปข้อมูลรายเดือน",
+        key: "menu.attendanceList",
         icon: ClipboardList,
-        href: "/attendance/monthly",
+        href: "/attendance/record",
+      },
+      {
+        key: "menu.shiftManagement",
+        icon: CalendarDays,
+        href: "/attendance/shifts",
       },
     ],
   },
   {
-    title: "Leave Management",
-    titleTh: "จัดการการลา",
-    icon: CalendarDays,
-    children: [
-      {
-        title: "My Leave",
-        titleTh: "การลาของฉัน",
-        icon: UserCheck,
-        href: "/leave/my-leave",
-      },
-      {
-        title: "Leave Settings",
-        titleTh: "ตั้งค่าการลา",
-        icon: Settings,
-        href: "/leave/settings",
-      },
-    ],
-  },
-  {
-    title: "Approval Management",
-    titleTh: "จัดการการอนุมัติ",
+    key: "menu.leaveManagement",
     icon: CheckSquare,
     children: [
       {
-        title: "Approval Records",
-        titleTh: "ข้อมูลการอนุมัติ",
+        key: "menu.leaveRequest",
         icon: ClipboardList,
-        href: "/approvals",
+        href: "/leave/request",
       },
       {
-        title: "Approval Settings",
-        titleTh: "ตั้งค่าการอนุมัติ",
-        icon: Settings,
-        href: "/approvals/settings",
+        key: "menu.leaveHistory",
+        icon: History,
+        href: "/leave/history",
       },
     ],
   },
   {
-    title: "Payroll",
-    titleTh: "คำนวณเงินเดือน",
+    key: "menu.otManagement",
     icon: Calculator,
     children: [
       {
-        title: "Employee Salary",
-        titleTh: "ข้อมูลเงินเดือนพนักงาน",
+        key: "menu.otRequest",
+        icon: ClipboardList,
+        href: "/ot/request",
+      },
+      {
+        key: "menu.otHistory",
+        icon: History,
+        href: "/ot/history",
+      },
+    ],
+  },
+  {
+    key: "menu.payroll",
+    icon: Calculator,
+    href: "/payroll",
+    children: [
+      {
+        key: "menu.payroll",
         icon: Wallet,
         href: "/payroll/employees",
       },
       {
-        title: "Calculate Salary",
-        titleTh: "คำนวณเงินเดือน",
-        icon: Calculator,
-        href: "/payroll/calculate",
-      },
-      {
-        title: "Payslip",
-        titleTh: "สลิปเงินเดือน",
+        key: "menu.userManagement",
         icon: Receipt,
         href: "/payroll/payslip",
-      },
-    ],
+      }
+    ]
   },
   {
-    title: "Document Downloads",
-    titleTh: "ดาวน์โหลดเอกสาร",
-    icon: FileDown,
-    href: "/documents",
-  },
-  {
-    title: "Settings",
-    titleTh: "ตั้งค่า",
+    key: "menu.systemAdministration",
     icon: Settings,
     children: [
       {
-        title: "Organization Management",
-        titleTh: "การจัดการองค์กร",
+        key: "menu.organization",
         icon: Building,
         href: "/settings/organization",
       },
       {
-        title: "Privacy Policy",
-        titleTh: "ตั้งค่านโยบายข้อมูลส่วนตัว",
-        icon: Shield,
-        href: "/settings/privacy",
-      },
-      {
-        title: "Operation History",
-        titleTh: "ประวัติดำเนินการ",
-        icon: History,
-        href: "/settings/history",
-      },
-      {
-        title: "Invite Members",
-        titleTh: "ส่งคำเชิญเข้าร่วม",
-        icon: UserPlus,
-        href: "/settings/invite",
+        key: "menu.userManagement",
+        icon: Users,
+        href: "/settings/users",
       },
     ],
   },
@@ -247,12 +183,12 @@ const navigation: NavItem[] = [
 interface SidebarItemProps {
   item: NavItem;
   isCollapsed: boolean;
-  language: "en" | "th";
   onToggle: () => void;
 }
 
-function SidebarItem({ item, isCollapsed, language, onToggle }: SidebarItemProps) {
+function SidebarItem({ item, isCollapsed, onToggle }: SidebarItemProps) {
   const location = useLocation();
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(() => {
     if (item.children) {
       return item.children.some((child) => child.href === location.pathname);
@@ -262,7 +198,7 @@ function SidebarItem({ item, isCollapsed, language, onToggle }: SidebarItemProps
 
   const hasChildren = item.children && item.children.length > 0;
   const Icon = item.icon;
-  const title = language === "th" ? item.titleTh : item.title;
+  const title = t(item.key);
 
   if (hasChildren) {
     return (
@@ -300,7 +236,6 @@ function SidebarItem({ item, isCollapsed, language, onToggle }: SidebarItemProps
                 key={child.href}
                 item={child}
                 isCollapsed={isCollapsed}
-                language={language}
                 onToggle={onToggle}
               />
             ))}
@@ -312,22 +247,22 @@ function SidebarItem({ item, isCollapsed, language, onToggle }: SidebarItemProps
 
   // Custom active logic to handle overlapping paths (e.g. /employees and /employees/probation)
   const isItemActive = (href: string, pathname: string) => {
-      if (pathname === href) return true;
-      if (pathname.startsWith(href + '/')) {
-          // Exclude conflicts where a parent path matches a sibling's path
-          if (href === '/employees') {
-               if (pathname.startsWith('/employees/probation')) return false;
-               if (pathname.startsWith('/employees/resignation')) return false;
-          }
-           // Fix for Approvals collision
-          if (href === '/approvals' && pathname.startsWith('/approvals/settings')) {
-              return false;
-          }
-          return true;
+    if (pathname === href) return true;
+    if (pathname.startsWith(href + '/')) {
+      // Exclude conflicts where a parent path matches a sibling's path
+      if (href === '/employees') {
+        if (pathname.startsWith('/employees/probation')) return false;
+        if (pathname.startsWith('/employees/resignation')) return false;
       }
-      return false;
+      // Fix for Approvals collision
+      if (href === '/approvals' && pathname.startsWith('/approvals/settings')) {
+        return false;
+      }
+      return true;
+    }
+    return false;
   };
-  
+
   const isActive = isItemActive(item.href!, location.pathname);
 
   return (
@@ -336,8 +271,8 @@ function SidebarItem({ item, isCollapsed, language, onToggle }: SidebarItemProps
       className={() =>
         cn(
           "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
-          isActive 
-            ? "bg-[#C2410C] text-white shadow-md" 
+          isActive
+            ? "bg-[#C2410C] text-white shadow-md"
             : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
         )
       }
@@ -351,16 +286,13 @@ function SidebarItem({ item, isCollapsed, language, onToggle }: SidebarItemProps
 interface AppSidebarProps {
   isCollapsed: boolean;
   onToggle: () => void;
-  language: "en" | "th";
-  onLanguageChange: (lang: "en" | "th") => void;
 }
 
 export function AppSidebar({
   isCollapsed,
   onToggle,
-  language,
-  onLanguageChange,
 }: AppSidebarProps) {
+  const { t } = useTranslation();
   return (
     <aside
       className={cn(
@@ -371,17 +303,17 @@ export function AppSidebar({
       {/* Logo Header */}
       <div className="flex items-center gap-3 h-20 px-6 mb-2">
         {!isCollapsed && (
-             <div className="flex items-center gap-2">
-                <div className="bg-white p-1.5 rounded-full shadow-sm border border-orange-100">
-                     <span className="text-2xl pt-1 block">🐙</span> 
-                </div>
-                <span className="font-bold text-2xl text-gray-800 tracking-tight">TakoHR</span>
+          <div className="flex items-center gap-2">
+            <div className="bg-white p-1.5 rounded-full shadow-sm border border-orange-100">
+              <span className="text-2xl pt-1 block">🐙</span>
             </div>
+            <span className="font-bold text-2xl text-gray-800 tracking-tight">TakoHR</span>
+          </div>
         )}
         {isCollapsed && (
-            <div className="bg-white p-1.5 rounded-full shadow-sm border border-orange-100 mx-auto">
-                 <span className="text-2xl pt-1 block">🐙</span> 
-            </div>
+          <div className="bg-white p-1.5 rounded-full shadow-sm border border-orange-100 mx-auto">
+            <span className="text-2xl pt-1 block">🐙</span>
+          </div>
         )}
       </div>
 
@@ -389,10 +321,9 @@ export function AppSidebar({
       <nav className="flex-1 overflow-y-auto px-4 space-y-1 py-4 custom-scrollbar">
         {navigation.map((item) => (
           <SidebarItem
-            key={item.title}
+            key={item.key}
             item={item}
             isCollapsed={isCollapsed}
-            language={language}
             onToggle={onToggle}
           />
         ))}
@@ -400,7 +331,7 @@ export function AppSidebar({
 
       {/* Footer */}
       <div className="p-4 border-t border-[#FED7AA] bg-[#FFF7ED]">
-          {/* Footer content removed as per request (redundant toggle) */}
+        <LanguageSwitcher />
       </div>
     </aside>
   );

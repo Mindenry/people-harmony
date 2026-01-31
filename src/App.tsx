@@ -8,7 +8,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { cn } from "@/lib/utils";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
-import { MockDataProvider } from "@/contexts/MockDataContext";
+import { DataProvider } from "@/contexts/DataContext";
 
 // Layouts
 import AuthLayout from "@/components/layout/AuthLayout";
@@ -25,10 +25,17 @@ import DailyAttendance from "@/pages/attendance/DailyAttendance";
 import MonthlyAttendance from "@/pages/attendance/MonthlyAttendance";
 import OriginalPhotos from "@/pages/attendance/OriginalPhotos";
 import TimeGroupForm from "@/pages/attendance/TimeGroupForm";
+import DailyOperations from "@/pages/attendance/DailyOperations";
 
 // Leave Pages
 import MyLeave from "@/pages/leave/MyLeave";
 import LeaveSettings from "@/pages/leave/LeaveSettings";
+import LeaveRequest from "@/pages/leave/LeaveRequest";
+import LeaveHistory from "@/pages/leave/LeaveHistory";
+
+// OT Pages
+import OTRequest from "@/pages/ot/OTRequest";
+import OTHistory from "@/pages/ot/OTHistory";
 
 // Pages
 import Dashboard from "@/pages/Dashboard";
@@ -39,13 +46,19 @@ import ResignationManagement from "@/pages/resignation/ResignationManagement";
 import ApprovalList from "@/pages/approvals/ApprovalList";
 import ApprovalSettings from "@/pages/approvals/ApprovalSettings";
 import PayrollList from "@/pages/payroll/PayrollList";
+import PayrollItems from "@/pages/payroll/PayrollItems";
+import CalculationFormat from "@/pages/payroll/CalculationFormat";
 import Payslip from "@/pages/payroll/Payslip";
 import PayrollCalculate from "@/pages/payroll/PayrollCalculate";
 import DocumentCenter from "@/pages/DocumentCenter";
+import GovernmentDocs from "@/pages/documents/GovernmentDocs";
+import Certificates from "@/pages/documents/Certificates";
+import FormSettings from "@/pages/documents/FormSettings";
 import OrganizationSettings from "@/pages/settings/OrganizationSettings";
 import InviteMembers from "@/pages/settings/InviteMembers";
 import OperationHistory from "@/pages/settings/OperationHistory";
 import PrivacyPolicy from "@/pages/settings/PrivacyPolicy";
+import UserManagement from "@/pages/settings/UserManagement";
 import Departments from "@/pages/Departments";
 import Positions from "@/pages/Positions";
 import CompanyNews from "@/pages/CompanyNews";
@@ -54,29 +67,40 @@ import NotFound from "@/pages/NotFound";
 const queryClient = new QueryClient();
 
 // Page title mapping
-const pageTitles: Record<string, { en: string; th: string }> = {
-  "/": { en: "Dashboard", th: "หน้ากระดาน" },
-  "/employees": { en: "Employee Information", th: "ข้อมูลพนักงาน" },
-  "/employees/probation": { en: "Probation Management", th: "การจัดการพนักงานทดลองงาน" },
-  "/employees/resignation": { en: "Resignation Management", th: "การจัดการการลาออก" },
-  "/organization/departments": { en: "Department Structure", th: "โครงสร้างแผนก" },
-  "/organization/positions": { en: "Position Management", th: "การจัดการข้อมูลตำแหน่ง" },
-  "/news": { en: "Company News", th: "ข่าวสารบริษัท" },
-  "/attendance/settings": { en: "Time Settings", th: "ตั้งค่าการลงเวลา" },
-  "/attendance/shifts": { en: "Shift Settings", th: "ตั้งค่ากะการทำงาน" },
-  "/attendance/daily": { en: "Daily Summary", th: "สรุปข้อมูลรายวัน" },
-  "/attendance/monthly": { en: "Monthly Summary", th: "สรุปข้อมูลรายเดือน" },
-  "/attendance/photos": { en: "Edit Original Photos", th: "แก้ไขภาพต้นฉบับ" },
-  "/approvals": { en: "Approval Records", th: "ข้อมูลการอนุมัติ" },
-  "/approvals/settings": { en: "Approval Settings", th: "ตั้งค่าการอนุมัติ" },
-  "/payroll/employees": { en: "Employee Salary", th: "ข้อมูลเงินเดือนพนักงาน" },
-  "/payroll/calculate": { en: "Calculate Salary", th: "คำนวณเงินเดือน" },
-  "/payroll/payslip": { en: "Payslip", th: "สลิปเงินเดือน" },
-  "/documents": { en: "Document Downloads", th: "ดาวน์โหลดเอกสาร" },
-  "/settings/organization": { en: "Organization Management", th: "การจัดการองค์กร" },
-  "/settings/privacy": { en: "Privacy Policy", th: "ตั้งค่านโยบายข้อมูลส่วนตัว" },
-  "/settings/history": { en: "Operation History", th: "ประวัติดำเนินการ" },
-  "/settings/invite": { en: "Invite Members", th: "ส่งคำเชิญเข้าร่วม" },
+const pageTitles: Record<string, string> = {
+  "/": "menu.dashboard",
+  "/employees": "menu.employeeInfo",
+  "/employees/probation": "menu.probationManagement",
+  "/employees/resignation": "menu.resignationManagement",
+  "/organization/departments": "menu.departmentStructure",
+  "/organization/positions": "menu.positionManagement",
+  "/news": "menu.companyNews",
+  "/attendance/settings": "menu.timeAttendance",
+  "/attendance/shifts": "menu.shiftManagement",
+  "/attendance/daily": "menu.dailyOperations",
+  "/attendance/monthly": "menu.attendanceList",
+  "/attendance/photos": "menu.shiftManagement",
+  "/approvals": "menu.approvalRecords",
+  "/approvals/settings": "menu.approvalSettings",
+  "/payroll/employees": "menu.employeeSalary",
+  "/payroll/items": "menu.payrollItems",
+  "/payroll/format": "menu.calculationFormat",
+  "/payroll/calculate": "menu.calculateSalary",
+  "/payroll/payslip": "menu.payslip",
+  "/documents": "menu.documentDownloads",
+  "/documents/government": "menu.governmentDocs",
+  "/documents/certificates": "menu.certificates",
+  "/documents/settings": "menu.formSettings",
+  "/settings/organization": "menu.organizationManagement",
+  "/settings/privacy": "menu.privacyPolicy",
+  "/settings/history": "menu.operationHistory",
+  "/settings/invite": "menu.inviteMembers",
+  "/settings/users": "menu.userManagement",
+  "/leave/request": "menu.leaveRequest",
+  "/leave/history": "menu.leaveHistory",
+  "/ot/request": "menu.otRequest",
+  "/ot/history": "menu.otHistory",
+  "/operations": "menu.dailyOperations",
 };
 
 function ProtectedRoute() {
@@ -97,16 +121,14 @@ function MainLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [language, setLanguage] = useState<"en" | "th">("th");
   const location = useLocation();
-  
-  const currentPage = pageTitles[location.pathname] || { en: "Page", th: "หน้า" };
+
+  const currentPage = pageTitles[location.pathname] || "menu.dashboard";
 
   return (
     <div className="min-h-screen bg-background">
       <AppSidebar
         isCollapsed={isCollapsed}
         onToggle={() => setIsCollapsed(!isCollapsed)}
-        language={language}
-        onLanguageChange={setLanguage}
       />
       <div
         className={cn(
@@ -114,11 +136,8 @@ function MainLayout() {
           isCollapsed ? "ml-16" : "ml-64"
         )}
       >
-        <TopBar 
-          pageTitle={currentPage.en} 
-          pageTitleTh={currentPage.th} 
-          language={language}
-          onLanguageChange={setLanguage}
+        <TopBar
+          pageTitle={currentPage}
           onToggleSidebar={() => setIsCollapsed(!isCollapsed)}
         />
         <main className="p-6">
@@ -129,62 +148,92 @@ function MainLayout() {
   );
 }
 
-// Placeholder component for pages not yet implemented
-
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <AuthProvider>
-        <MockDataProvider>
+    <AuthProvider>
+      <DataProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
           <BrowserRouter>
             <Routes>
-              {/* Public Routes */}
-              <Route path="/auth" element={<AuthLayout />}>
-                <Route path="login" element={<Login />} />
-                <Route path="register" element={<Register />} />
+              {/* Auth Routes */}
+              <Route element={<AuthLayout />}>
+                <Route path="/auth/login" element={<Login />} />
+                <Route path="/auth/register" element={<Register />} />
               </Route>
 
-              {/* Protected Routes */}
+              {/* Secure Application Routes */}
               <Route element={<ProtectedRoute />}>
                 <Route path="/" element={<Dashboard />} />
+
+                {/* Employee Management */}
                 <Route path="/employees" element={<Employees />} />
-                <Route path="/employees/add" element={<EmployeeForm />} />
-                <Route path="/employees/edit/:id" element={<EmployeeForm />} />
+                <Route path="/employees/new" element={<EmployeeForm />} />
+                <Route path="/employees/:id" element={<EmployeeForm />} />
                 <Route path="/employees/probation" element={<ProbationManagement />} />
                 <Route path="/employees/resignation" element={<ResignationManagement />} />
+
+                {/* Organization */}
                 <Route path="/organization/departments" element={<Departments />} />
                 <Route path="/organization/positions" element={<Positions />} />
                 <Route path="/news" element={<CompanyNews />} />
-                <Route path="/attendance/record" element={<TimeRecord />} />
-                <Route path="/attendance/settings" element={<TimeSettings />} />
-                <Route path="/attendance/settings/create" element={<TimeGroupForm />} />
-                <Route path="/attendance/shifts" element={<ShiftSettings />} />
+
+                {/* Attendance */}
                 <Route path="/attendance/daily" element={<DailyAttendance />} />
+                <Route path="/attendance/record" element={<TimeRecord />} />
                 <Route path="/attendance/monthly" element={<MonthlyAttendance />} />
-                <Route path="/attendance/photos" element={<OriginalPhotos />} />
+                <Route path="/attendance/original" element={<OriginalPhotos />} />
+                <Route path="/attendance/settings" element={<TimeSettings />} />
+                <Route path="/attendance/shifts" element={<ShiftSettings />} />
+                <Route path="/attendance/time-groups" element={<TimeGroupForm />} />
+                <Route path="/attendance/time-groups/:id" element={<TimeGroupForm />} />
+                <Route path="/attendance/daily-operations" element={<DailyOperations />} />
+
+                {/* Leave */}
+                <Route path="/leave" element={<MyLeave />} />
                 <Route path="/leave/my-leave" element={<MyLeave />} />
+                <Route path="/leave/request" element={<LeaveRequest />} />
+                <Route path="/leave/history" element={<LeaveHistory />} />
                 <Route path="/leave/settings" element={<LeaveSettings />} />
+
+                {/* Approvals */}
                 <Route path="/approvals" element={<ApprovalList />} />
                 <Route path="/approvals/settings" element={<ApprovalSettings />} />
+
+                {/* OT */}
+                <Route path="/ot/request" element={<OTRequest />} />
+                <Route path="/ot/history" element={<OTHistory />} />
+
+                {/* Payroll */}
+                <Route path="/payroll" element={<PayrollList />} />
                 <Route path="/payroll/employees" element={<PayrollList />} />
                 <Route path="/payroll/calculate" element={<PayrollCalculate />} />
+                <Route path="/payroll/items" element={<PayrollItems />} />
+                <Route path="/payroll/format" element={<CalculationFormat />} />
                 <Route path="/payroll/payslip" element={<Payslip />} />
+
+                {/* Documents */}
                 <Route path="/documents" element={<DocumentCenter />} />
+                <Route path="/documents/government" element={<GovernmentDocs />} />
+                <Route path="/documents/certificates" element={<Certificates />} />
+                <Route path="/documents/settings" element={<FormSettings />} />
+
+                {/* Settings */}
                 <Route path="/settings/organization" element={<OrganizationSettings />} />
                 <Route path="/settings/privacy" element={<PrivacyPolicy />} />
                 <Route path="/settings/history" element={<OperationHistory />} />
                 <Route path="/settings/invite" element={<InviteMembers />} />
-              </Route>
+                <Route path="/settings/users" element={<UserManagement />} />
 
-              <Route path="*" element={<NotFound />} />
+                {/* Fallback */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
             </Routes>
           </BrowserRouter>
-        </MockDataProvider>
-      </AuthProvider>
-    </TooltipProvider>
+        </TooltipProvider>
+      </DataProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

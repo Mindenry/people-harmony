@@ -1,295 +1,440 @@
 import { useState } from "react";
-import { 
-  Search, 
-  Download, 
-  ChevronLeft, 
-  ChevronRight,
-  ChevronDown,
-  Clock
+import {
+    Search,
+    Download,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    LogIn,
+    LogOut,
+    Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-
-interface DailyRecord {
-  id: string;
-  name: string;
-  position: string;
-  department: string; // "Managment", "IT Support"
-  group: string; // "เทเลคอร์ป"
-  status: string; // "พนักงานปัจจุบัน"
-  inDate: string; // "2025-06-01"
-  inTime: string; // "08:56" or "วันหยุด"
-  outDate: string; // "2025-06-02"
-  outTime: string; // "18:01" or "ลงชื่อออก"
-  inStatus: "Normal" | "Late" | "Holiday" | "Absent";
-  outStatus: "Normal" | "Early" | "Holiday" | "Absent";
-}
-
-const mockDailyRecords: DailyRecord[] = [
-  {
-    id: "1",
-    name: "ศรุต ปิ่นประดับภากร",
-    position: "Senior Software Developer",
-    department: "Management",
-    group: "เทเลคอร์ป",
-    status: "พนักงานปัจจุบัน",
-    inDate: "วันหยุด",
-    inTime: "วันหยุด",
-    outDate: "วันหยุด",
-    outTime: "ขาดงาน",
-    inStatus: "Holiday",
-    outStatus: "Absent",
-  },
-  {
-    id: "2",
-    name: "ศรุต ปิ่นประดับภากร",
-    position: "Senior Software Developer",
-    department: "Admin",
-    group: "IT Support",
-    status: "พนักงานปัจจุบัน",
-    inDate: "วันหยุด",
-    inTime: "วันหยุด",
-    outDate: "วันหยุด",
-    outTime: "08:23", // Data in screenshot for "out"? Weird column mapping match. 
-                    // Screenshot: 2025-06-01 in | out | 2025-06-02 in | out.
-                    // Row 1: Holiday | Holiday | Missed | Missed
-                    // Row 2: Holiday | Holiday | 08:23 | Missed... 
-                    // Let's look closer at screenshot headers:
-                    // Headers: Name, Position, Dept, Group, Status, 2025-06-01 (in | out), 2025-06-02 (in | out)
-                    // It seems to be a multi-day view or specific date range columns?
-                    // Ah, the headers are: "2025-06-01 in | out", "2025-06-02 in | out".
-                    // This suggests it's a "Daily Summary" but actually displaying multiple days or a range?
-                    // Or maybe it is just "Summary" report.
-                    // Title says "สรุปข้อมูลรายวัน" (Daily Summary).
-                    // But columns show 2 days. 
-                    // I will replicate the columns exactly as shown.
-    inStatus: "Holiday",
-    outStatus: "Absent",
-  },
-  {
-    id: "3",
-    name: "ศรุต ปิ่นประดับภากร",
-    position: "Senior Software Developer",
-    department: "Human Resources",
-    group: "เทเลคอร์ป",
-    status: "พนักงานปัจจุบัน",
-    inDate: "วันหยุด",
-    inTime: "วันหยุด",
-    outDate: "วันหยุด",
-    outTime: "18:01",
-    inStatus: "Holiday",
-    outStatus: "Normal",
-  },
-  {
-    id: "4",
-    name: "ศรุต ปิ่นประดับภากร",
-    position: "Senior Software Developer",
-    department: "UX/UI Design",
-    group: "เทเลคอร์ป",
-    status: "พนักงานปัจจุบัน",
-    inDate: "วันหยุด",
-    inTime: "วันหยุด",
-    outDate: "ขาดงาน",
-    outTime: "ขาดงาน",
-    inStatus: "Holiday",
-    outStatus: "Absent",
-  },
-   {
-    id: "5",
-    name: "ศรุต ปิ่นประดับภากร",
-    position: "Senior Software Developer",
-    department: "Product Manager",
-    group: "เทเลคอร์ป",
-    status: "พนักงานปัจจุบัน",
-    inDate: "วันหยุด",
-    inTime: "วันหยุด",
-    outDate: "08:23",
-    outTime: "ขาดงาน",
-    inStatus: "Holiday",
-    outStatus: "Absent",
-  },
-   {
-    id: "6",
-    name: "ปุณยธร ศรีวัฒนา",
-    position: "Junior Software Developer",
-    department: "Software Developer",
-    group: "เทเลคอร์ป",
-    status: "พนักงานปัจจุบัน",
-    inDate: "วันหยุด",
-    inTime: "วันหยุด",
-    outDate: "09:09", // Yellow
-    outTime: "18:01",
-    inStatus: "Holiday",
-    outStatus: "Normal", // Using normal for now but coloring it yellow
-  },
-];
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+} from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
+import { useData, Attendance } from "@/contexts/DataContext";
+import { useTranslation } from "react-i18next";
 
 export default function DailyAttendance() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [itemsPerPage, setItemsPerPage] = useState("20");
+    const { t, i18n } = useTranslation();
+    const { attendances, employees, clockIn, clockOut } = useData();
+    const [searchTerm, setSearchTerm] = useState("");
+    const [itemsPerPage, setItemsPerPage] = useState("20");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [selectedDate, setSelectedDate] = useState(
+        new Date().toISOString().split("T")[0]
+    );
+    const [clockInDialogOpen, setClockInDialogOpen] = useState(false);
+    const [clockOutDialogOpen, setClockOutDialogOpen] = useState(false);
+    const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null);
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
-      <div className="max-w-[1800px] mx-auto space-y-6">
-        
-        {/* Page Header */}
-        <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-                 {/* Match sidebar icon for Time Attendance */}
-                <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
-                    <div className="text-white font-bold text-lg leading-none">
-                        {/* Using text or icon? Screenshot isn't clear on icon, standard is Clock/Calendar */}
+    // Get today's attendance with employee info
+    const todayAttendance = attendances.filter((a) => a.date === selectedDate);
+
+    // Create enriched records with employee info
+    const enrichedRecords = employees.map((emp) => {
+        const att = todayAttendance.find((a) => a.employeeId === emp.id);
+        return {
+            employee: emp,
+            attendance: att,
+        };
+    });
+
+    // Filter by search
+    const filteredRecords = enrichedRecords.filter(
+        (record) =>
+            record.employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            record.employee.nameTh.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            record.employee.department.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const perPage = parseInt(itemsPerPage);
+    const totalPages = Math.ceil(filteredRecords.length / perPage);
+    const paginatedRecords = filteredRecords.slice(
+        (currentPage - 1) * perPage,
+        currentPage * perPage
+    );
+
+    // Stats
+    const presentCount = todayAttendance.filter((a) => a.checkIn).length;
+    const lateCount = todayAttendance.filter((a) => a.status === "Late").length;
+    const absentCount =
+        employees.filter((e) => e.status === "Active").length - presentCount;
+
+    const getStatusBadge = (att: Attendance | undefined) => {
+        if (!att || (!att.checkIn && !att.checkOut)) {
+            return (
+                <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-600 rounded">
+                    {t('attendance.daily.status.notCheckedIn')}
+                </span>
+            );
+        }
+        switch (att.status) {
+            case "Present":
+                return (
+                    <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">
+                        {t('attendance.daily.status.normal')}
+                    </span>
+                );
+            case "Late":
+                return (
+                    <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-700 rounded">
+                        {t('attendance.daily.status.late')}
+                    </span>
+                );
+            case "Absent":
+                return (
+                    <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-700 rounded">
+                        {t('attendance.daily.status.absent')}
+                    </span>
+                );
+            case "Leave":
+                return (
+                    <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded">
+                        {t('attendance.daily.status.leave')}
+                    </span>
+                );
+            default:
+                return null;
+        }
+    };
+
+    const handleClockIn = () => {
+        if (selectedEmployeeId) {
+            clockIn(selectedEmployeeId);
+            setClockInDialogOpen(false);
+            setSelectedEmployeeId(null);
+        }
+    };
+
+    const handleClockOut = () => {
+        if (selectedEmployeeId) {
+            clockOut(selectedEmployeeId);
+            setClockOutDialogOpen(false);
+            setSelectedEmployeeId(null);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+            <div className="max-w-[1600px] mx-auto space-y-6">
+                {/* Page Header */}
+                <div className="flex items-center gap-3 mb-4">
+                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                         <Clock className="h-6 w-6 text-white" />
                     </div>
-                </div>
-                <h1 className="text-2xl font-bold text-gray-800">
-                    จัดการข้อมูลลงเวลา <span className="text-gray-400 mx-2">/</span> สรุปข้อมูลรายวัน
-                </h1>
-            </div>
-        </div>
-
-        {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[600px]">
-            
-            {/* Top Action Section */}
-            <div className="p-6 space-y-4">
-                 {/* Search Bar - Full Width */}
-                 <div className="relative w-full">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <Input
-                        placeholder="ค้นหา ชื่อ-นามสกุล,รหัสพนักงาน,ตำแหน่ง"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
-                    />
+                    <h1 className="text-2xl font-bold text-gray-800">
+                        {t('attendance.title')} <span className="text-gray-400 mx-2">/</span>{" "}
+                        {t('attendance.daily.title')}
+                    </h1>
                 </div>
 
-                {/* Filter & Actions Row */}
-                <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-                     <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium min-w-[140px]">
-                        <Download className="h-4 w-4 mr-2" />
-                        ดาวน์โหลด
-                    </Button>
+                {/* Stats Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <Card className="border-orange-200/50 shadow-sm bg-gradient-to-br from-white to-orange-50/30">
+                        <CardContent className="p-4 flex items-center gap-4">
+                            <div className="p-3 bg-orange-100 rounded-lg">
+                                <Users className="h-6 w-6 text-orange-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600 font-medium">{t('attendance.daily.stats.total')}</p>
+                                <p className="text-2xl font-bold text-gray-800">
+                                    {employees.filter((e) => e.status === "Active").length}
+                                </p>
+                            </div>
+                        </CardContent>
+                    </Card>
 
-                    {/* Legend */}
-                    <div className="flex flex-wrap gap-4 text-xs md:text-sm text-gray-600 items-center">
-                        <div className="flex items-center gap-1.5">
-                            <span className="w-3 h-3 rounded-full bg-gray-200"></span>
-                            <span>วันหยุด/ยื่นลาหยุดประจำสัปดาห์</span>
+                    <Card className="border-green-200/50 shadow-sm bg-gradient-to-br from-white to-green-50/30">
+                        <CardContent className="p-4 flex items-center gap-4">
+                            <div className="p-3 bg-green-100 rounded-lg">
+                                <LogIn className="h-6 w-6 text-green-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600 font-medium">{t('attendance.daily.stats.present')}</p>
+                                <p className="text-2xl font-bold text-green-600">{presentCount}</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-yellow-200/50 shadow-sm bg-gradient-to-br from-white to-yellow-50/30">
+                        <CardContent className="p-4 flex items-center gap-4">
+                            <div className="p-3 bg-yellow-100 rounded-lg">
+                                <Clock className="h-6 w-6 text-yellow-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600 font-medium">{t('attendance.daily.stats.late')}</p>
+                                <p className="text-2xl font-bold text-yellow-600">{lateCount}</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-red-200/50 shadow-sm bg-gradient-to-br from-white to-red-50/30">
+                        <CardContent className="p-4 flex items-center gap-4">
+                            <div className="p-3 bg-red-100 rounded-lg">
+                                <LogOut className="h-6 w-6 text-red-600" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-gray-600 font-medium">{t('attendance.daily.stats.absent')}</p>
+                                <p className="text-2xl font-bold text-red-600">{absentCount}</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* Main Content Card */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[500px]">
+                    {/* Top Action Section */}
+                    <div className="p-6 space-y-4">
+                        <div className="flex flex-wrap gap-4">
+                            {/* Date Picker */}
+                            <Input
+                                type="date"
+                                value={selectedDate}
+                                onChange={(e) => setSelectedDate(e.target.value)}
+                                className="w-[180px] h-11 border-gray-200"
+                            />
+
+                            {/* Search Bar */}
+                            <div className="relative flex-1 min-w-[300px]">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                <Input
+                                    placeholder={t('departments.searchPlaceholder')}
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
+                                />
+                            </div>
+
+                            <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm font-medium">
+                                <Download className="h-4 w-4 mr-2" />
+                                {t('employees.download')}
+                            </Button>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                            <span className="w-3 h-3 rounded-full bg-yellow-400"></span>
-                            <span>มาสาย/เลิกงานก่อนเวลา</span>
+
+                        {/* Legend */}
+                        <div className="flex flex-wrap gap-4 text-xs text-gray-600 items-center">
+                            <div className="flex items-center gap-1.5">
+                                <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                                <span>{t('attendance.daily.status.normal')}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <span className="w-3 h-3 rounded-full bg-yellow-400"></span>
+                                <span>{t('attendance.daily.status.late')}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <span className="w-3 h-3 rounded-full bg-red-500"></span>
+                                <span>{t('attendance.daily.status.absent')}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <span className="w-3 h-3 rounded-full bg-blue-500"></span>
+                                <span>{t('attendance.daily.status.leave')}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <span className="w-3 h-3 rounded-full bg-gray-300"></span>
+                                <span>{t('attendance.daily.status.notCheckedIn')}</span>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                            <span className="w-3 h-3 rounded-full bg-red-500"></span>
-                            <span>ขาดงาน</span>
+                    </div>
+
+                    {/* Table */}
+                    <div className="flex-1 w-full overflow-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10 text-sm">
+                                <tr className="h-12 border-b border-orange-100">
+                                    <th className="px-4 py-3 w-[5%]">#</th>
+                                    <th className="px-4 py-3 w-[20%]">{t('attendance.daily.table.name')}</th>
+                                    <th className="px-4 py-3 w-[15%]">{t('attendance.daily.table.department')}</th>
+                                    <th className="px-4 py-3 w-[15%]">{t('attendance.daily.table.position')}</th>
+                                    <th className="px-4 py-3 w-[12%] text-center">{t('attendance.daily.table.checkIn')}</th>
+                                    <th className="px-4 py-3 w-[12%] text-center">{t('attendance.daily.table.checkOut')}</th>
+                                    <th className="px-4 py-3 w-[10%] text-center">{t('attendance.daily.table.status')}</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 bg-white text-sm">
+                                {paginatedRecords.map((record, index) => (
+                                    <tr
+                                        key={record.employee.id}
+                                        className="hover:bg-orange-50/30 transition-colors h-14 group"
+                                    >
+                                        <td className="px-4 py-3 text-gray-500">
+                                            {(currentPage - 1) * perPage + index + 1}
+                                        </td>
+                                        <td className="px-4 py-3 font-medium text-gray-800">
+                                            <div>{i18n.language === 'th' ? record.employee.nameTh : record.employee.name}</div>
+                                            <div className="text-xs text-gray-400">
+                                                {i18n.language === 'th' ? record.employee.name : record.employee.nameTh}
+                                            </div>
+                                        </td>
+                                        <td className="px-4 py-3 text-gray-600">
+                                            {record.employee.department}
+                                        </td>
+                                        <td className="px-4 py-3 text-gray-600">
+                                            {record.employee.position}
+                                        </td>
+                                        <td className="px-4 py-3 text-center">
+                                            {record.attendance?.checkIn ? (
+                                                <span className="font-medium text-green-600">
+                                                    {record.attendance.checkIn}
+                                                </span>
+                                            ) : (
+                                                <span className="text-gray-400">-</span>
+                                            )}
+                                        </td>
+                                        <td className="px-4 py-3 text-center">
+                                            {record.attendance?.checkOut ? (
+                                                <span className="font-medium text-green-600">
+                                                    {record.attendance.checkOut}
+                                                </span>
+                                            ) : (
+                                                <span className="text-gray-400">-</span>
+                                            )}
+                                        </td>
+                                        <td className="px-4 py-3 text-center">
+                                            {getStatusBadge(record.attendance)}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Pagination */}
+                    <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <span>{t('positions.rowsPerPage')}</span>
+                            <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
+                                <SelectTrigger className="w-[70px] h-8 border-gray-200">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="10">10</SelectItem>
+                                    <SelectItem value="20">20</SelectItem>
+                                    <SelectItem value="50">50</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <span className="text-gray-400">({t('employees.totalItems', { count: filteredRecords.length })})</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                            <span className="w-3 h-3 rounded-full bg-black"></span>
-                            <span>ลงเวลาปกติ</span>
+
+                        <div className="flex items-center gap-1">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-gray-400"
+                                disabled={currentPage === 1}
+                                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                            </Button>
+                            {Array.from({ length: Math.min(5, totalPages || 1) }, (_, i) => i + 1).map(
+                                (page) => (
+                                    <Button
+                                        key={page}
+                                        variant={currentPage === page ? "default" : "ghost"}
+                                        className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
+                                            ? "bg-[#D97706] hover:bg-[#B45309] text-white"
+                                            : "text-gray-600 hover:bg-orange-50"
+                                            }`}
+                                        onClick={() => setCurrentPage(page)}
+                                    >
+                                        {page}
+                                    </Button>
+                                )
+                            )}
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-orange-600"
+                                disabled={currentPage === totalPages || totalPages === 0}
+                                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                            >
+                                <ChevronRight className="h-4 w-4" />
+                            </Button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Table */}
-            <div className="flex-1 w-full overflow-auto">
-                <table className="w-full text-left border-collapse">
-                    <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10 text-xs md:text-sm">
-                        <tr className="h-12 border-b border-orange-100">
-                             <th className="px-4 py-3 min-w-[200px]" rowSpan={2}>ชื่อ-นามสกุล</th>
-                             <th className="px-4 py-3 min-w-[150px]" rowSpan={2}>ตำแหน่ง</th>
-                             <th className="px-4 py-3 min-w-[120px]" rowSpan={2}>แผนก</th>
-                             <th className="px-4 py-3 min-w-[100px]" rowSpan={2}>กลุ่ม</th>
-                             <th className="px-4 py-3 min-w-[120px]" rowSpan={2}>สถานะ</th>
-                             {/* Date Columns Header */}
-                             <th className="px-4 py-2 border-l border-orange-100 text-center bg-[#EBCFB2]/70" colSpan={2}>
-                                2025-06-01
-                             </th>
-                             <th className="px-4 py-2 border-l border-orange-100 text-center bg-[#EBCFB2]/70" colSpan={2}>
-                                2025-06-02
-                             </th>
-                        </tr>
-                        <tr className="h-10 border-b border-orange-100 bg-[#EBCFB2]/30">
-                            {/* Sub-headers for dates */}
-                            <th className="px-2 py-2 text-center border-l border-orange-100">in</th>
-                            <th className="px-2 py-2 text-center">out</th>
-                            <th className="px-2 py-2 text-center border-l border-orange-100">in</th>
-                            <th className="px-2 py-2 text-center">out</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100 bg-white text-xs md:text-sm">
-                        {mockDailyRecords.map((item) => (
-                            <tr key={item.id} className="hover:bg-orange-50/30 transition-colors h-14 group">
-                                <td className="px-4 py-3 font-medium text-gray-800">{item.name}</td>
-                                <td className="px-4 py-3 text-gray-600">{item.position}</td>
-                                <td className="px-4 py-3 text-gray-600">{item.department}</td>
-                                <td className="px-4 py-3 text-gray-600">{item.group}</td>
-                                <td className="px-4 py-3 text-gray-900">{item.status}</td>
-                                
-                                {/* 2025-06-01 Data */}
-                                <td className="px-2 py-3 text-center border-l border-gray-100 text-gray-400">วันหยุด</td>
-                                <td className="px-2 py-3 text-center text-gray-400">วันหยุด</td>
+            {/* Clock In Dialog */}
+            <Dialog open={clockInDialogOpen} onOpenChange={setClockInDialogOpen}>
+                <DialogContent className="sm:max-w-[400px]">
+                    <DialogHeader>
+                        <DialogTitle className="text-green-600 flex items-center gap-2">
+                            <LogIn className="h-5 w-5" />
+                            {t('attendance.daily.dialog.clockIn')}
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4 text-center">
+                        <p className="text-gray-600">
+                            {t('attendance.daily.dialog.confirmClockIn', { id: selectedEmployeeId })}
+                        </p>
+                        <p className="text-sm text-gray-400 mt-2">
+                            {t('news.date')}: {selectedDate} | {t('news.time')}:{" "}
+                            {new Date().toLocaleTimeString(i18n.language === 'th' ? "th-TH" : "en-US", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                            })}
+                        </p>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setClockInDialogOpen(false)}>
+                            {t('attendance.daily.dialog.cancel')}
+                        </Button>
+                        <Button className="bg-green-600 hover:bg-green-700" onClick={handleClockIn}>
+                            {t('attendance.daily.dialog.confirm')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
-                                {/* 2025-06-02 Data */}
-                                <td className={`px-2 py-3 text-center border-l border-gray-100 font-medium ${
-                                    item.outDate === "ขาดงาน" ? "text-red-500" : 
-                                    item.outDate === "09:09" ? "text-yellow-600" : "text-black"
-                                }`}>
-                                    {item.outDate === "ขาดงาน" ? "ขาดงาน" : item.outDate}
-                                </td>
-                                <td className={`px-2 py-3 text-center font-medium ${
-                                    item.outTime === "ขาดงาน" || item.outTime === "ขาดงาน" ? "text-red-500" : "text-black"
-                                }`}>
-                                    {item.outTime}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {/* Pagination */}
-            <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-                 <div className="flex items-center gap-2 text-sm text-gray-600 pl-2">
-                    <span>แสดงผลทีละ (หน้า)</span>
-                    <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
-                        <SelectTrigger className="w-[70px] h-8 border-gray-200 bg-white">
-                            <SelectValue placeholder="20" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="10">10</SelectItem>
-                            <SelectItem value="20">20</SelectItem>
-                            <SelectItem value="50">50</SelectItem>
-                        </SelectContent>
-                    </Select>
-                 </div>
-
-                 <div className="flex items-center gap-1 pr-2">
-                     <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-orange-600 disabled:opacity-50" disabled>
-                         <ChevronLeft className="h-4 w-4" />
-                     </Button>
-                     <div className="flex items-center gap-1">
-                         <Button variant="default" className="h-8 w-8 bg-[#D97706] hover:bg-[#B45309] text-white p-0 text-xs rounded-md shadow-sm">1</Button>
-                         <Button variant="ghost" className="h-8 w-8 text-gray-600 hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">2</Button>
-                         <Button variant="ghost" className="h-8 w-8 text-gray-600 hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">3</Button>
-                     </div>
-                     <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600 hover:bg-orange-50">
-                         <ChevronRight className="h-4 w-4" />
-                     </Button>
-                 </div>
-            </div>
+            {/* Clock Out Dialog */}
+            <Dialog open={clockOutDialogOpen} onOpenChange={setClockOutDialogOpen}>
+                <DialogContent className="sm:max-w-[400px]">
+                    <DialogHeader>
+                        <DialogTitle className="text-orange-600 flex items-center gap-2">
+                            <LogOut className="h-5 w-5" />
+                            {t('attendance.daily.dialog.clockOut')}
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4 text-center">
+                        <p className="text-gray-600">
+                            {t('attendance.daily.dialog.confirmClockOut', { id: selectedEmployeeId })}
+                        </p>
+                        <p className="text-sm text-gray-400 mt-2">
+                            {t('news.date')}: {selectedDate} | {t('news.time')}:{" "}
+                            {new Date().toLocaleTimeString(i18n.language === 'th' ? "th-TH" : "en-US", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                            })}
+                        </p>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setClockOutDialogOpen(false)}>
+                            {t('attendance.daily.dialog.cancel')}
+                        </Button>
+                        <Button
+                            className="bg-orange-600 hover:bg-orange-700"
+                            onClick={handleClockOut}
+                        >
+                            {t('attendance.daily.dialog.confirm')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
-      </div>
-    </div>
-  );
+    );
 }

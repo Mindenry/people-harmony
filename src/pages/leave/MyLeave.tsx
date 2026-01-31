@@ -35,11 +35,11 @@ import {
 } from "@/components/ui/select";
 import { Plus, Calendar, Clock, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useMockData } from "@/contexts/MockDataContext";
+import { useData } from "@/contexts/DataContext";
 import { toast } from "sonner";
 
 export default function MyLeave() {
-  const { leaveRequests, addLeaveRequest } = useMockData();
+  const { leaveRequests, addLeaveRequest } = useData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     type: "",

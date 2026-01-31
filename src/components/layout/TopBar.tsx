@@ -10,27 +10,27 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useTranslation } from "react-i18next";
 
 interface TopBarProps {
   pageTitle: string;
   pageTitleTh?: string;
-  language: "en" | "th";
-  onLanguageChange: (lang: "en" | "th") => void;
   onToggleSidebar: () => void;
 }
 
-export function TopBar({ pageTitle, pageTitleTh, language, onLanguageChange, onToggleSidebar }: TopBarProps) {
-  const displayTitle = language === "th" && pageTitleTh ? pageTitleTh : pageTitle;
+export function TopBar({ pageTitle, pageTitleTh, onToggleSidebar }: TopBarProps) {
+  const { t, i18n } = useTranslation();
+  const displayTitle = i18n.language === "th" && pageTitleTh ? pageTitleTh : t(pageTitle);
   const { user, logout } = useAuth();
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-[#D97706] shadow-md flex items-center justify-between px-6">
       {/* Left Side: Toggle & Title */}
       <div className="flex items-center gap-4">
-         <Button variant="ghost" size="icon" onClick={onToggleSidebar} className="text-white hover:bg-white/20 ml-4">
-            <Menu className="h-6 w-6" />
-         </Button>
-         {/* We can hide title if desired, but user design shows active tab in content area. 
+        <Button variant="ghost" size="icon" onClick={onToggleSidebar} className="text-white hover:bg-white/20 ml-4">
+          <Menu className="h-6 w-6" />
+        </Button>
+        {/* We can hide title if desired, but user design shows active tab in content area. 
              If header is just for tools, we keep it clean. */}
       </div>
 
@@ -38,18 +38,18 @@ export function TopBar({ pageTitle, pageTitleTh, language, onLanguageChange, onT
       <div className="flex items-center gap-4">
         {/* Language Toggle */}
         <div className="bg-white/20 p-1 rounded-full flex gap-1">
-             <button 
-                onClick={() => onLanguageChange("en")}
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${language === "en" ? "bg-white text-[#D97706]" : "text-white/80 hover:bg-white/10"}`}
-             >
-                EN
-             </button>
-             <button 
-                onClick={() => onLanguageChange("th")}
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${language === "th" ? "bg-white text-[#D97706]" : "text-white/80 hover:bg-white/10"}`}
-             >
-                TH
-             </button>
+          <button
+            onClick={() => i18n.changeLanguage("en")}
+            className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i18n.language === "en" ? "bg-white text-[#D97706]" : "text-white/80 hover:bg-white/10"}`}
+          >
+            EN
+          </button>
+          <button
+            onClick={() => i18n.changeLanguage("th")}
+            className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i18n.language === "th" ? "bg-white text-[#D97706]" : "text-white/80 hover:bg-white/10"}`}
+          >
+            TH
+          </button>
         </div>
 
         {/* User Menu */}
@@ -69,14 +69,14 @@ export function TopBar({ pageTitle, pageTitleTh, language, onLanguageChange, onT
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56 bg-white">
             <DropdownMenuItem>
-              {language === "th" ? "โปรไฟล์" : "Profile"}
+              {t('myProfile')}
             </DropdownMenuItem>
             <DropdownMenuItem>
-              {language === "th" ? "ตั้งค่า" : "Settings"}
+              {t('settings')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive" onClick={() => logout()}>
-              {language === "th" ? "ออกจากระบบ" : "Logout"}
+              {t('logout')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -1,17 +1,21 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import api from "@/services/api";
 
 interface User {
   id: string;
-  name: string;
-  role: "admin" | "employee";
-  companyName: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: "HR_ADMIN" | "EMPLOYEE" | "MANAGER";
+  department?: string;
 }
 
 interface AuthContextType {
   user: User | null;
+  token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (phone: string, otp: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
 }
 
@@ -19,45 +23,60 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check local storage for existing session
-    const storedUser = localStorage.getItem("tako_user");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    setIsLoading(false);
+    const initAuth = async () => {
+      const storedToken = localStorage.getItem("tako_token");
+      if (storedToken) {
+        setToken(storedToken);
+        try {
+          const response = await api.get('/auth/me');
+          setUser(response.data);
+        } catch (error) {
+          console.error("Failed to fetch user:", error);
+          localStorage.removeItem("tako_token");
+          setToken(null);
+        }
+      }
+      setIsLoading(false);
+    };
+
+    initAuth();
   }, []);
 
-  const login = async (phone: string, otp: string): Promise<boolean> => {
-    // Mock login logic
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        if (otp === "123456") { // Mock OTP
-          const mockUser: User = {
-            id: "1",
-            name: "Admin User",
-            role: "admin",
-            companyName: "Telecorp Co., Ltd.",
-          };
-          setUser(mockUser);
-          localStorage.setItem("tako_user", JSON.stringify(mockUser));
-          resolve(true);
-        } else {
-          resolve(false);
-        }
-      }, 1000);
-    });
+  const login = async (email: string, password: string): Promise<boolean> => {
+    try {
+      const response = await api.post('/auth/login', { email, password });
+      const { token: newToken, user: newUser } = response.data;
+
+      // Check for restricted roles (Employees cannot login to Web App)
+      if (newUser.role === "EMPLOYEE") {
+        throw new Error("ACCESS_DENIED_EMPLOYEE");
+      }
+
+      setToken(newToken);
+      setUser(newUser);
+      localStorage.setItem("tako_token", newToken);
+      return true;
+    } catch (error: any) {
+      if (error.message === "ACCESS_DENIED_EMPLOYEE") {
+        throw error;
+      }
+      console.error("Login failed:", error);
+      return false;
+    }
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("tako_user");
+    setToken(null);
+    localStorage.removeItem("tako_token");
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isAuthenticated: !!user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
