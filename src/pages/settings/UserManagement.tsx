@@ -9,28 +9,27 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { useData } from "@/contexts/DataContext";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import api from "@/services/api";
 
 export default function UserManagement() {
     const { t } = useTranslation();
-    const { employees, departments, positions, addEmployee, deleteEmployee } = useData();
+    const { employees, departments, positions, updateEmployee, deleteEmployee } = useData();
     const [searchTerm, setSearchTerm] = useState("");
     const [itemsPerPage, setItemsPerPage] = useState("10");
     const [currentPage, setCurrentPage] = useState(1);
 
     // Dialog States
     const [isInviteOpen, setIsInviteOpen] = useState(false);
-    const [isAddOpen, setIsAddOpen] = useState(false);
+    const [isEditOpen, setIsEditOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState<any>(null);
     const [inviteEmail, setInviteEmail] = useState("");
-    const [newUser, setNewUser] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
-        departmentId: "",
-        positionId: "",
-        phone: "",
-        startSafe: new Date().toISOString().split('T')[0]
+    const [inviteLoading, setInviteLoading] = useState(false);
+
+    const [editUserData, setEditUserData] = useState({
+        id: 0,
+        role: "",
+        status: "",
     });
 
     const filteredUsers = employees.filter((emp) => emp.name.toLowerCase().includes(searchTerm.toLowerCase()) || emp.email.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -58,39 +57,60 @@ export default function UserManagement() {
         return <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded">Employee</span>;
     };
 
-    const handleInvite = () => {
-        if (!inviteEmail) return;
-        toast.success(`ส่งคำเชิญไปยัง ${inviteEmail} เรียบร้อยแล้ว`);
-        setIsInviteOpen(false);
-        setInviteEmail("");
-    };
-
-    const handleAddUser = () => {
-        if (!newUser.firstName || !newUser.lastName || !newUser.email || !newUser.departmentId || !newUser.positionId) {
-            toast.error("กรุณากรอกข้อมูลให้ครบถ้วน");
+    const handleInvite = async () => {
+        if (!inviteEmail) {
+            toast.error('กรุณากรอกอีเมล');
             return;
         }
 
-        const dept = departments.find(d => d.id === parseInt(newUser.departmentId));
-        const pos = positions.find(p => p.id === parseInt(newUser.positionId));
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(inviteEmail)) {
+            toast.error('กรุณากรอกอีเมลให้ถูกต้อง');
+            return;
+        }
 
-        addEmployee({
-            employeeCode: `EMP${String(employees.length + 1).padStart(3, '0')}`,
-            name: `${newUser.firstName} ${newUser.lastName}`,
-            nameTh: `${newUser.firstName} ${newUser.lastName}`,
-            email: newUser.email,
-            phone: newUser.phone,
-            department: dept?.name || "General",
-            departmentId: parseInt(newUser.departmentId),
-            position: pos?.name || "Staff",
-            positionId: parseInt(newUser.positionId),
-            status: "Active",
-            joinDate: newUser.startSafe,
-            salary: 15000, // Default salary
+        setInviteLoading(true);
+        try {
+            const response = await api.post('/auth/invite', { email: inviteEmail.trim() });
+            if (response.data.success) {
+                toast.success(`ส่งคำเชิญไปยัง ${inviteEmail} เรียบร้อยแล้ว`);
+                setIsInviteOpen(false);
+                setInviteEmail("");
+            } else {
+                toast.error(response.data.message || 'เกิดข้อผิดพลาดในการส่งคำเชิญ');
+            }
+        } catch (error: any) {
+            console.error('Invite error:', error);
+            const errorMessage = error.response?.data?.message || 'เกิดข้อผิดพลาดในการส่งคำเชิญ';
+            toast.error(errorMessage);
+        } finally {
+            setInviteLoading(false);
+        }
+    };
+
+
+
+    const handleEdit = (user: any) => {
+        setEditUserData({
+            id: user.id,
+            role: user.role || "EMPLOYEE",
+            status: user.status || "Active",
         });
+        setIsEditOpen(true);
+    };
 
-        setIsAddOpen(false);
-        setNewUser({ firstName: "", lastName: "", email: "", departmentId: "", positionId: "", phone: "", startSafe: new Date().toISOString().split('T')[0] });
+    const handleUpdateUser = async () => {
+        try {
+            await updateEmployee(editUserData.id, {
+                role: editUserData.role,
+                status: editUserData.status as "Active" | "Probation" | "Resigned" | "On Leave"
+            });
+            setIsEditOpen(false);
+            setEditUserData({ id: 0, role: "", status: "" });
+        } catch (error) {
+            console.error("Failed to update user:", error);
+        }
     };
 
     return (
@@ -116,8 +136,7 @@ export default function UserManagement() {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                                 <Input placeholder="ค้นหาชื่อหรืออีเมล..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full" />
                             </div>
-                            <Button variant="outline" className="h-11 px-6 rounded-lg border-gray-300 text-gray-700 hover:bg-gray-50" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4 mr-2" />เชิญผู้ใช้งาน</Button>
-                            <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm font-medium" onClick={() => setIsAddOpen(true)}><Plus className="h-4 w-4 mr-2" />เพิ่มผู้ใช้งาน</Button>
+                            <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm font-medium" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4 mr-2" />เชิญผู้ใช้งาน (App Invite)</Button>
                         </div>
                     </div>
                     <div className="flex-1 w-full overflow-auto">
@@ -127,10 +146,9 @@ export default function UserManagement() {
                                     <th className="px-6 py-3 w-[5%] text-sm">#</th>
                                     <th className="px-6 py-3 w-[20%] text-sm">ชื่อ-นามสกุล</th>
                                     <th className="px-6 py-3 w-[20%] text-sm">อีเมล</th>
-                                    <th className="px-6 py-3 w-[15%] text-sm">แผนก</th>
-                                    <th className="px-6 py-3 w-[15%] text-sm">ตำแหน่ง</th>
+                                    <th className="px-6 py-3 w-[15%] text-sm">บทบาท (Role)</th>
                                     <th className="px-6 py-3 w-[12%] text-sm">สถานะ</th>
-                                    <th className="px-6 py-3 w-[13%] text-sm text-center">ดำเนินการ</th>
+                                    <th className="px-6 py-3 w-[13%] text-sm text-center">จัดการสิทธิ์</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 bg-white">
@@ -139,18 +157,17 @@ export default function UserManagement() {
                                         <td className="px-6 py-3 text-gray-500">{(currentPage - 1) * perPage + index + 1}</td>
                                         <td className="px-6 py-3 font-medium text-gray-800">{user.name}</td>
                                         <td className="px-6 py-3 text-gray-600">{user.email}</td>
-                                        <td className="px-6 py-3 text-gray-600">{user.department}</td>
-                                        <td className="px-6 py-3 text-gray-600">{user.position}</td>
+                                        <td className="px-6 py-3">{getRoleBadge(user.role)}</td>
                                         <td className="px-6 py-3"><span className={`px-2 py-1 text-xs font-medium rounded ${user.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{user.status}</span></td>
                                         <td className="px-6 py-3">
                                             <div className="flex items-center justify-center gap-1">
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"><Edit className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>แก้ไข</TooltipContent></Tooltip></TooltipProvider>
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50" onClick={() => deleteEmployee(user.id)}><Trash2 className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>ลบ</TooltipContent></Tooltip></TooltipProvider>
+                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-blue-200 text-blue-500 hover:bg-blue-50" onClick={() => handleEdit(user)}><Edit className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>จัดการสิทธิ์</TooltipContent></Tooltip></TooltipProvider>
+                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50" onClick={() => checkDelete(user)}><Trash2 className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>ลบผู้ใช้งาน</TooltipContent></Tooltip></TooltipProvider>
                                             </div>
                                         </td>
                                     </tr>
                                 ))}
-                                {paginatedUsers.length === 0 && (<tr><td colSpan={7} className="px-6 py-12 text-center text-gray-500"><div className="flex flex-col items-center gap-2"><Users className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่พบข้อมูลผู้ใช้งาน</p></div></td></tr>)}
+                                {paginatedUsers.length === 0 && (<tr><td colSpan={6} className="px-6 py-12 text-center text-gray-500"><div className="flex flex-col items-center gap-2"><Users className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่พบข้อมูลผู้ใช้งาน</p></div></td></tr>)}
                             </tbody>
                         </table>
                     </div>
@@ -184,48 +201,53 @@ export default function UserManagement() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsInviteOpen(false)}>ยกเลิก</Button>
-                        <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleInvite} disabled={!inviteEmail}><Mail className="mr-2 h-4 w-4" />ส่งคำเชิญ</Button>
+                        <Button 
+                            className="bg-[#D97706] hover:bg-[#B45309]" 
+                            onClick={handleInvite} 
+                            disabled={!inviteEmail || inviteLoading}
+                        >
+                            <Mail className="mr-2 h-4 w-4" />
+                            {inviteLoading ? 'กำลังส่ง...' : 'ส่งคำเชิญ'}
+                        </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
-            {/* Add User Dialog */}
-            <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-                <DialogContent className="sm:max-w-[600px]">
+            {/* Edit User/Role Dialog */}
+            <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+                <DialogContent className="sm:max-w-[400px]">
                     <DialogHeader>
-                        <DialogTitle>เพิ่มผู้ใช้งานใหม่</DialogTitle>
-                        <DialogDescription>กรอกข้อมูลพนักงานเพื่อสร้างบัญชีผู้ใช้งาน</DialogDescription>
+                        <DialogTitle>จัดการสิทธิ์และสถานะการใช้งาน</DialogTitle>
+                        <DialogDescription>กำหนดสิทธิ์การเข้าถึงระบบและสถานะผู้ใช้งาน</DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2"><Label>ชื่อจริง</Label><Input value={newUser.firstName} onChange={(e) => setNewUser({ ...newUser, firstName: e.target.value })} placeholder="สมชาย" /></div>
-                            <div className="space-y-2"><Label>นามสกุล</Label><Input value={newUser.lastName} onChange={(e) => setNewUser({ ...newUser, lastName: e.target.value })} placeholder="ใจดี" /></div>
+                        <div className="space-y-2">
+                            <Label>บทบาท (System Role)</Label>
+                            <Select value={editUserData.role} onValueChange={(v) => setEditUserData({ ...editUserData, role: v })}>
+                                <SelectTrigger><SelectValue placeholder="เลือกบทบาท" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="EMPLOYEE">Employee (พนักงานทั่วไป)</SelectItem>
+                                    <SelectItem value="MANAGER">Manager (ผู้จัดการ)</SelectItem>
+                                    <SelectItem value="HR_ADMIN">HR Admin (ผู้ดูแลระบบ)</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2"><Label>อีเมล</Label><Input type="email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} placeholder="somchai@company.com" /></div>
-                            <div className="space-y-2"><Label>เบอร์โทรศัพท์</Label><Input value={newUser.phone} onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })} placeholder="0812345678" /></div>
+                        <div className="space-y-2">
+                            <Label>สถานะบัญชี (Account Status)</Label>
+                            <Select value={editUserData.status} onValueChange={(v) => setEditUserData({ ...editUserData, status: v })}>
+                                <SelectTrigger><SelectValue placeholder="เลือกสถานะ" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Active">Active (ใช้งานปกติ)</SelectItem>
+                                    <SelectItem value="Probation">Probation (ทดลองงาน)</SelectItem>
+                                    <SelectItem value="Resigned">Resigned (ลาออก - ปิดการใช้งาน)</SelectItem>
+                                    <SelectItem value="Locked">Locked (ระงับชั่วคราว)</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label>แผนก</Label>
-                                <Select value={newUser.departmentId} onValueChange={(v) => setNewUser({ ...newUser, departmentId: v })}>
-                                    <SelectTrigger><SelectValue placeholder="เลือกแผนก" /></SelectTrigger>
-                                    <SelectContent>{departments.map(d => <SelectItem key={d.id} value={String(d.id)}>{d.nameTh || d.name}</SelectItem>)}</SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label>ตำแหน่ง</Label>
-                                <Select value={newUser.positionId} onValueChange={(v) => setNewUser({ ...newUser, positionId: v })}>
-                                    <SelectTrigger><SelectValue placeholder="เลือกตำแหน่ง" /></SelectTrigger>
-                                    <SelectContent>{positions.filter(p => !newUser.departmentId || p.departmentId === parseInt(newUser.departmentId)).map(p => <SelectItem key={p.id} value={String(p.id)}>{p.nameTh || p.name}</SelectItem>)}</SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-                        <div className="space-y-2"><Label>วันที่เริ่มงาน</Label><Input type="date" value={newUser.startSafe} onChange={(e) => setNewUser({ ...newUser, startSafe: e.target.value })} /></div>
                     </div>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsAddOpen(false)}>ยกเลิก</Button>
-                        <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleAddUser}><UserPlus className="mr-2 h-4 w-4" />เพิ่มผู้ใช้งาน</Button>
+                        <Button variant="outline" onClick={() => setIsEditOpen(false)}>ยกเลิก</Button>
+                        <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleUpdateUser}><UserPlus className="mr-2 h-4 w-4" />บันทึก</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

@@ -31,6 +31,7 @@ import {
   History,
   UserPlus,
   LogOut,
+  Calendar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,11 @@ const navigation: NavItem[] = [
     key: "menu.companyNews",
     icon: Newspaper,
     href: "/news",
+  },
+  {
+    key: "menu.appointments",
+    icon: Calendar,
+    href: "/appointments",
   },
   {
     key: "menu.timeAttendance",
@@ -170,6 +176,11 @@ const navigation: NavItem[] = [
         key: "menu.organization",
         icon: Building,
         href: "/settings/organization",
+      },
+      {
+        key: "ตั้งค่าบริษัท",
+        icon: Building2,
+        href: "/settings/company",
       },
       {
         key: "menu.userManagement",

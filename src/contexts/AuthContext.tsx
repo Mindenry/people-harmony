@@ -5,9 +5,24 @@ interface User {
   id: string;
   firstName: string;
   lastName: string;
+  firstNameTh?: string;
+  lastNameTh?: string;
   email: string;
   role: "HR_ADMIN" | "EMPLOYEE" | "MANAGER";
-  department?: string;
+  department?: {
+    id: number;
+    name: string;
+    nameTh: string;
+  } | null;
+  position?: {
+    id: number;
+    name: string;
+    nameTh: string;
+  } | null;
+  profileImage?: string | null;
+  companyName?: string;
+  employeeId?: string;
+  phone?: string;
 }
 
 interface AuthContextType {

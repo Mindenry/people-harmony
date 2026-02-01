@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import api from "@/services/api";
 
 export default function InviteMembers() {
   const [emails, setEmails] = useState([""]);
+  const [loading, setLoading] = useState(false);
 
   const addEmail = () => setEmails([...emails, ""]);
 
@@ -22,14 +24,54 @@ export default function InviteMembers() {
     setEmails(newEmails);
   };
 
-  const handleInvite = () => {
+  const handleInvite = async () => {
     const validEmails = emails.filter((e) => e.trim() !== "");
     if (validEmails.length === 0) {
       toast.error("กรุณากรอกอีเมลอย่างน้อย 1 รายการ");
       return;
     }
-    toast.success(`ส่งคำเชิญเรียบร้อย ${validEmails.length} รายการ`);
-    setEmails([""]);
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const invalidEmails = validEmails.filter((e) => !emailRegex.test(e.trim()));
+    if (invalidEmails.length > 0) {
+      toast.error(`อีเมลไม่ถูกต้อง: ${invalidEmails.join(", ")}`);
+      return;
+    }
+
+    setLoading(true);
+    let successCount = 0;
+    let errorCount = 0;
+
+    try {
+      // Send invitations one by one
+      for (const email of validEmails) {
+        try {
+          const response = await api.post('/auth/invite', { email: email.trim() });
+          if (response.data.success) {
+            successCount++;
+          } else {
+            errorCount++;
+            console.error(`Failed to invite ${email}:`, response.data.message);
+          }
+        } catch (error: any) {
+          errorCount++;
+          console.error(`Error inviting ${email}:`, error);
+        }
+      }
+
+      if (successCount > 0) {
+        toast.success(`ส่งคำเชิญเรียบร้อย ${successCount} รายการ${errorCount > 0 ? ` (ล้มเหลว ${errorCount} รายการ)` : ''}`);
+        setEmails([""]);
+      } else {
+        toast.error(`ไม่สามารถส่งคำเชิญได้ (ล้มเหลวทั้งหมด ${errorCount} รายการ)`);
+      }
+    } catch (error) {
+      console.error('Invite error:', error);
+      toast.error('เกิดข้อผิดพลาดในการส่งคำเชิญ');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -106,12 +148,10 @@ export default function InviteMembers() {
             <Button
               className="w-full bg-[#C25E09] hover:bg-[#A04D07] text-white h-12 rounded-lg shadow-sm font-medium text-base"
               onClick={handleInvite}
+              disabled={loading || emails.filter((e) => e.trim()).length === 0}
             >
               <Send className="mr-2 h-4 w-4" />
-              ส่งคำเชิญ{" "}
-              {emails.filter((e) => e.trim()).length > 0
-                ? `(${emails.filter((e) => e.trim()).length} รายการ)`
-                : ""}
+              {loading ? 'กำลังส่ง...' : `ส่งคำเชิญ${emails.filter((e) => e.trim()).length > 0 ? ` (${emails.filter((e) => e.trim()).length} รายการ)` : ''}`}
             </Button>
 
             {/* Info Note */}

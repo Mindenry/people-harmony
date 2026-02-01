@@ -1,0 +1,380 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { toast } from "sonner";
+import api from "@/services/api";
+import { User, Camera, Save, Mail, Phone, Building2, Briefcase, Hash } from "lucide-react";
+import { uploadApi } from "@/services/apiService";
+
+export default function Profile() {
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [isEditing, setIsEditing] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+
+  // Fetch user profile
+  const { data: profileData, isLoading } = useQuery({
+    queryKey: ['user-profile'],
+    queryFn: async () => {
+      const res = await api.get('/auth/me');
+      return res.data;
+    },
+    enabled: !!user,
+  });
+
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    firstNameTh: "",
+    lastNameTh: "",
+    email: "",
+    phone: "",
+    employeeId: "",
+  });
+
+  useEffect(() => {
+    if (profileData) {
+      setFormData({
+        firstName: profileData.firstName || "",
+        lastName: profileData.lastName || "",
+        firstNameTh: profileData.firstNameTh || "",
+        lastNameTh: profileData.lastNameTh || "",
+        email: profileData.email || "",
+        phone: profileData.phone || "",
+        employeeId: profileData.employeeId || "",
+      });
+    }
+  }, [profileData]);
+
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await api.put(`/users/${user?.id}`, data);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+      toast.success(t('profile.updateSuccess') || 'อัปเดตโปรไฟล์สำเร็จ');
+      setIsEditing(false);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || t('profile.updateFailed') || 'อัปเดตโปรไฟล์ไม่สำเร็จ');
+    },
+  });
+
+  // Upload profile image mutation
+  const uploadImageMutation = useMutation({
+    mutationFn: async (file: File) => {
+      setIsUploading(true);
+      try {
+        const imageUrl = await uploadApi.upload(file, 'image');
+        const res = await api.put(`/users/${user?.id}`, { profileImage: imageUrl.replace('http://localhost:5001', '') });
+        return res.data;
+      } finally {
+        setIsUploading(false);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+      toast.success(t('profile.imageUploadSuccess') || 'อัปโหลดรูปภาพสำเร็จ');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || t('profile.imageUploadFailed') || 'อัปโหลดรูปภาพไม่สำเร็จ');
+    },
+  });
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSave = () => {
+    updateProfileMutation.mutate(formData);
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error(t('profile.imageTooLarge') || 'รูปภาพต้องมีขนาดไม่เกิน 5MB');
+        return;
+      }
+      if (!file.type.startsWith('image/')) {
+        toast.error(t('profile.invalidImageType') || 'กรุณาเลือกรูปภาพ');
+        return;
+      }
+      uploadImageMutation.mutate(file);
+    }
+  };
+
+  const getDisplayName = () => {
+    if (!profileData) return "";
+    if (i18n.language === "th" && profileData.firstNameTh && profileData.lastNameTh) {
+      return `${profileData.firstNameTh} ${profileData.lastNameTh}`;
+    }
+    return `${profileData.firstName || ""} ${profileData.lastName || ""}`.trim();
+  };
+
+  const getInitials = () => {
+    if (!profileData) return "U";
+    const first = profileData.firstName?.[0] || profileData.firstNameTh?.[0] || "";
+    const last = profileData.lastName?.[0] || profileData.lastNameTh?.[0] || "";
+    return (first + last).toUpperCase() || profileData.email?.[0]?.toUpperCase() || "U";
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-gray-500">{t('loading') || 'กำลังโหลด...'}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Page Header */}
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+            <User className="h-6 w-6 text-white" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-800">
+            {t('myProfile') || 'โปรไฟล์ของฉัน'}
+          </h1>
+        </div>
+
+        {/* Profile Card */}
+        <Card className="border-orange-200/50 shadow-sm bg-gradient-to-br from-white to-orange-50/30">
+          <CardHeader className="pb-4">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xl text-gray-800">
+                {t('personalInfo') || 'ข้อมูลส่วนตัว'}
+              </CardTitle>
+              {!isEditing && (
+                <Button
+                  variant="outline"
+                  onClick={() => setIsEditing(true)}
+                  className="border-orange-200 text-orange-600 hover:bg-orange-50"
+                >
+                  {t('edit') || 'แก้ไข'}
+                </Button>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Profile Image */}
+            <div className="flex flex-col items-center gap-4 pb-6 border-b border-orange-100">
+              <div className="relative">
+                <Avatar className="h-24 w-24 border-4 border-orange-200 shadow-lg">
+                  <AvatarImage
+                    src={profileData?.profileImage || undefined}
+                    alt={getDisplayName()}
+                    className="object-cover"
+                  />
+                  <AvatarFallback className="bg-orange-100 text-orange-600 text-2xl font-bold">
+                    {getInitials()}
+                  </AvatarFallback>
+                </Avatar>
+                {isEditing && (
+                  <label className="absolute bottom-0 right-0 p-2 bg-orange-600 text-white rounded-full cursor-pointer hover:bg-orange-700 shadow-lg transition-colors">
+                    <Camera className="h-4 w-4" />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                      disabled={isUploading}
+                    />
+                  </label>
+                )}
+              </div>
+              <div className="text-center">
+                <h2 className="text-xl font-bold text-gray-800">{getDisplayName()}</h2>
+                <p className="text-sm text-gray-500 mt-1">{profileData?.email}</p>
+                {profileData?.employeeId && (
+                  <p className="text-xs text-gray-400 mt-1 font-mono">{profileData.employeeId}</p>
+                )}
+              </div>
+            </div>
+
+            {/* Form Fields */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* First Name (EN) */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700">
+                  {t('firstName') || 'ชื่อ (อังกฤษ)'}
+                </Label>
+                <Input
+                  value={formData.firstName}
+                  onChange={(e) => handleInputChange('firstName', e.target.value)}
+                  disabled={!isEditing}
+                  className="bg-white border-gray-200"
+                />
+              </div>
+
+              {/* Last Name (EN) */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700">
+                  {t('lastName') || 'นามสกุล (อังกฤษ)'}
+                </Label>
+                <Input
+                  value={formData.lastName}
+                  onChange={(e) => handleInputChange('lastName', e.target.value)}
+                  disabled={!isEditing}
+                  className="bg-white border-gray-200"
+                />
+              </div>
+
+              {/* First Name (TH) */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700">
+                  {t('firstNameThai') || 'ชื่อ (ไทย)'}
+                </Label>
+                <Input
+                  value={formData.firstNameTh}
+                  onChange={(e) => handleInputChange('firstNameTh', e.target.value)}
+                  disabled={!isEditing}
+                  className="bg-white border-gray-200"
+                />
+              </div>
+
+              {/* Last Name (TH) */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700">
+                  {t('lastNameThai') || 'นามสกุล (ไทย)'}
+                </Label>
+                <Input
+                  value={formData.lastNameTh}
+                  onChange={(e) => handleInputChange('lastNameTh', e.target.value)}
+                  disabled={!isEditing}
+                  className="bg-white border-gray-200"
+                />
+              </div>
+
+              {/* Email */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <Mail className="h-4 w-4 text-gray-400" />
+                  {t('email') || 'อีเมล'}
+                </Label>
+                <Input
+                  value={formData.email}
+                  disabled
+                  className="bg-gray-50 border-gray-200 text-gray-500"
+                />
+                <p className="text-xs text-gray-400">ไม่สามารถแก้ไขอีเมลได้</p>
+              </div>
+
+              {/* Phone */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <Phone className="h-4 w-4 text-gray-400" />
+                  {t('phoneNumber') || 'เบอร์โทรศัพท์'}
+                </Label>
+                <Input
+                  value={formData.phone}
+                  onChange={(e) => handleInputChange('phone', e.target.value)}
+                  disabled={!isEditing}
+                  className="bg-white border-gray-200"
+                  placeholder="08X-XXX-XXXX"
+                />
+              </div>
+
+              {/* Employee ID */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <Hash className="h-4 w-4 text-gray-400" />
+                  {t('employeeId') || 'รหัสพนักงาน'}
+                </Label>
+                <Input
+                  value={formData.employeeId}
+                  disabled
+                  className="bg-gray-50 border-gray-200 text-gray-500 font-mono"
+                />
+                <p className="text-xs text-gray-400">ไม่สามารถแก้ไขรหัสพนักงานได้</p>
+              </div>
+
+              {/* Department */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <Building2 className="h-4 w-4 text-gray-400" />
+                  {t('department') || 'แผนก'}
+                </Label>
+                <Input
+                  value={
+                    i18n.language === "th"
+                      ? profileData?.department?.nameTh || profileData?.department?.name || "-"
+                      : profileData?.department?.name || "-"
+                  }
+                  disabled
+                  className="bg-gray-50 border-gray-200 text-gray-500"
+                />
+              </div>
+
+              {/* Position */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <Briefcase className="h-4 w-4 text-gray-400" />
+                  {t('position') || 'ตำแหน่ง'}
+                </Label>
+                <Input
+                  value={
+                    i18n.language === "th"
+                      ? profileData?.position?.nameTh || profileData?.position?.name || "-"
+                      : profileData?.position?.name || "-"
+                  }
+                  disabled
+                  className="bg-gray-50 border-gray-200 text-gray-500"
+                />
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            {isEditing && (
+              <div className="flex justify-end gap-3 pt-4 border-t border-orange-100">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsEditing(false);
+                    // Reset form data
+                    if (profileData) {
+                      setFormData({
+                        firstName: profileData.firstName || "",
+                        lastName: profileData.lastName || "",
+                        firstNameTh: profileData.firstNameTh || "",
+                        lastNameTh: profileData.lastNameTh || "",
+                        email: profileData.email || "",
+                        phone: profileData.phone || "",
+                        employeeId: profileData.employeeId || "",
+                      });
+                    }
+                  }}
+                  className="border-gray-200"
+                >
+                  {t('cancel') || 'ยกเลิก'}
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  disabled={updateProfileMutation.isPending}
+                  className="bg-[#D97706] hover:bg-[#B45309] text-white"
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {updateProfileMutation.isPending
+                    ? t('loading') || 'กำลังบันทึก...'
+                    : t('save') || 'บันทึก'}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+

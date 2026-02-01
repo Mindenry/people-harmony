@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,14 +11,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { organizationApi, Organization } from "@/services/apiService";
 
 export default function OrganizationSettings() {
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    companyName: "บริษัท เทเลคอร์ป จำกัด",
-    currency: "USD",
-    businessType: "ธุรกิจเทคโนโลยีสารสนเทศและการสื่อสาร",
-    businessSize: "30-60 คน",
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formData, setFormData] = useState<Organization>({
+    companyName: "",
+    currency: "THB",
+    businessType: "",
+    businessSize: "",
     taxPayerName: "",
     businessCode: "",
     taxIdNumber: "",
@@ -29,9 +32,49 @@ export default function OrganizationSettings() {
     branchOrderSocialSecurity: "",
   });
 
-  const handleSave = () => {
-    toast.success("บันทึกข้อมูลสำเร็จ");
-    setIsEditing(false);
+  // Load organization data on mount
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setIsLoading(true);
+        const data = await organizationApi.get();
+        setFormData({
+          companyName: data.companyName || "",
+          currency: data.currency || "THB",
+          businessType: data.businessType || "",
+          businessSize: data.businessSize || "",
+          taxPayerName: data.taxPayerName || "",
+          businessCode: data.businessCode || "",
+          taxIdNumber: data.taxIdNumber || "",
+          fax: data.fax || "",
+          taxPayerContact: data.taxPayerContact || "",
+          branch: data.branch || "",
+          employerAccountSocialSecurity: data.employerAccountSocialSecurity || "",
+          branchOrderSocialSecurity: data.branchOrderSocialSecurity || "",
+        });
+      } catch (error: any) {
+        console.error("Error loading organization data:", error);
+        toast.error("ไม่สามารถโหลดข้อมูลได้");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
+  const handleSave = async () => {
+    try {
+      setIsSaving(true);
+      await organizationApi.update(formData);
+      toast.success("บันทึกข้อมูลสำเร็จ");
+      setIsEditing(false);
+    } catch (error: any) {
+      console.error("Error saving organization data:", error);
+      toast.error("ไม่สามารถบันทึกข้อมูลได้");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -59,14 +102,21 @@ export default function OrganizationSettings() {
               <h2 className="text-lg font-semibold text-gray-800">ข้อมูลพื้นฐาน</h2>
               <Button
                 onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
-                className="bg-[#C25E09] hover:bg-[#A04D07] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
+                disabled={isLoading || isSaving}
+                className="bg-[#C25E09] hover:bg-[#A04D07] text-white h-10 px-6 rounded-lg shadow-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isEditing ? "บันทึก" : "แก้ไข"}
+                {isSaving ? "กำลังบันทึก..." : isEditing ? "บันทึก" : "แก้ไข"}
               </Button>
             </div>
 
-            {/* Form Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Loading State */}
+            {isLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="text-gray-500">กำลังโหลดข้อมูล...</div>
+              </div>
+            ) : (
+              /* Form Grid */
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* ชื่อองค์กร */}
               <div className="space-y-2">
                 <Label
@@ -323,6 +373,7 @@ export default function OrganizationSettings() {
                 />
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>

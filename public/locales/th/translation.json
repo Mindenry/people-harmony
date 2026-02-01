@@ -84,6 +84,7 @@
         "probationManagement": "การจัดการพนักงานทดลองงาน",
         "resignationManagement": "การจัดการการลาออก",
         "companyNews": "ข่าวสารบริษัท",
+        "appointments": "จัดการนัดหมาย",
         "timeAttendance": "การจัดการเวลาเข้าออก",
         "dailyOperations": "ข้อมูลการลงเวลาวันนี้",
         "attendanceList": "รายการลงเวลา",
@@ -163,6 +164,8 @@
         "addEmployee": "เพิ่มพนักงาน",
         "inviteMember": "เชิญสมาชิก",
         "transferDepartment": "โอนย้ายแผนก",
+        "selectOneToTransfer": "กรุณาเลือกพนักงานที่ต้องการโอนย้ายแผนก",
+        "transferSuccess": "โอนย้ายแผนกเรียบร้อยแล้ว",
         "download": "ดาวน์โหลด",
         "table": {
             "order": "ลำดับ",
@@ -194,7 +197,9 @@
                 "cancel": "ยกเลิก",
                 "confirm": "ยืนยัน",
                 "save": "บันทึก",
-                "submit": "ส่งข้อมูล"
+                "submit": "ส่งข้อมูล",
+                "close": "ปิด",
+                "edit": "แก้ไข"
             }
         },
         "form": {
@@ -208,8 +213,13 @@
             "selectDepartment": "เลือกแผนก",
             "position": "ตำแหน่ง",
             "selectPosition": "เลือกตำแหน่ง",
-            "salary": "เงินเดือน"
-        }
+            "salary": "เงินเดือน",
+            "tabs": {
+                "personal": "ข้อมูลส่วนตัว",
+                "employment": "ข้อมูลการจ้างงาน"
+            }
+        },
+        "editEmployee": "แก้ไขพนักงาน"
     },
     "departments": {
         "title": "การจัดการองค์กร",
@@ -292,6 +302,7 @@
                 "position": "ตำแหน่ง",
                 "checkIn": "เข้างาน",
                 "checkOut": "ออกงาน",
+                "workHours": "ชั่วโมงทำงาน",
                 "status": "สถานะ"
             },
             "status": {

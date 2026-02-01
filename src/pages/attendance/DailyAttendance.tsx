@@ -28,10 +28,13 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { useData, Attendance } from "@/contexts/DataContext";
 import { useTranslation } from "react-i18next";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { attendanceApi } from "@/services/apiService";
 
 export default function DailyAttendance() {
     const { t, i18n } = useTranslation();
-    const { attendances, employees, clockIn, clockOut } = useData();
+    const { employees, clockIn, clockOut } = useData();
+    const queryClient = useQueryClient();
     const [searchTerm, setSearchTerm] = useState("");
     const [itemsPerPage, setItemsPerPage] = useState("20");
     const [currentPage, setCurrentPage] = useState(1);
@@ -42,8 +45,22 @@ export default function DailyAttendance() {
     const [clockOutDialogOpen, setClockOutDialogOpen] = useState(false);
     const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null);
 
+    // Fetch attendance data from API for selected date
+    const { data: attendanceData = [], isLoading } = useQuery({
+        queryKey: ['attendance-daily', selectedDate],
+        queryFn: async () => {
+            try {
+                return await attendanceApi.getAll({ date: selectedDate });
+            } catch (error) {
+                console.error('Error fetching daily attendance:', error);
+                return [];
+            }
+        },
+        staleTime: 30000, // Cache for 30 seconds
+    });
+
     // Get today's attendance with employee info
-    const todayAttendance = attendances.filter((a) => a.date === selectedDate);
+    const todayAttendance = attendanceData.filter((a) => a.date === selectedDate);
 
     // Create enriched records with employee info
     const enrichedRecords = employees.map((emp) => {
@@ -113,19 +130,33 @@ export default function DailyAttendance() {
         }
     };
 
-    const handleClockIn = () => {
+    const handleClockIn = async () => {
         if (selectedEmployeeId) {
-            clockIn(selectedEmployeeId);
-            setClockInDialogOpen(false);
-            setSelectedEmployeeId(null);
+            try {
+                await clockIn(selectedEmployeeId);
+                setClockInDialogOpen(false);
+                setSelectedEmployeeId(null);
+                // Refresh attendance data
+                queryClient.invalidateQueries({ queryKey: ['attendance-daily'] });
+                queryClient.invalidateQueries({ queryKey: ['attendance-records'] });
+            } catch (error) {
+                console.error('Error clocking in:', error);
+            }
         }
     };
 
-    const handleClockOut = () => {
+    const handleClockOut = async () => {
         if (selectedEmployeeId) {
-            clockOut(selectedEmployeeId);
-            setClockOutDialogOpen(false);
-            setSelectedEmployeeId(null);
+            try {
+                await clockOut(selectedEmployeeId);
+                setClockOutDialogOpen(false);
+                setSelectedEmployeeId(null);
+                // Refresh attendance data
+                queryClient.invalidateQueries({ queryKey: ['attendance-daily'] });
+                queryClient.invalidateQueries({ queryKey: ['attendance-records'] });
+            } catch (error) {
+                console.error('Error clocking out:', error);
+            }
         }
     };
 
@@ -329,42 +360,49 @@ export default function DailyAttendance() {
                             </Select>
                             <span className="text-gray-400">({t('employees.totalItems', { count: filteredRecords.length })})</span>
                         </div>
-
-                        <div className="flex items-center gap-1">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-gray-400"
-                                disabled={currentPage === 1}
-                                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                            >
-                                <ChevronLeft className="h-4 w-4" />
-                            </Button>
-                            {Array.from({ length: Math.min(5, totalPages || 1) }, (_, i) => i + 1).map(
-                                (page) => (
-                                    <Button
-                                        key={page}
-                                        variant={currentPage === page ? "default" : "ghost"}
-                                        className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                                            ? "bg-[#D97706] hover:bg-[#B45309] text-white"
-                                            : "text-gray-600 hover:bg-orange-50"
-                                            }`}
-                                        onClick={() => setCurrentPage(page)}
-                                    >
-                                        {page}
-                                    </Button>
-                                )
-                            )}
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-orange-600"
-                                disabled={currentPage === totalPages || totalPages === 0}
-                                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                            >
-                                <ChevronRight className="h-4 w-4" />
-                            </Button>
-                        </div>
+                        {/* Pagination Controls */}
+                        {totalPages > 1 && (
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm text-gray-600">
+                                    {t('employees.rowsPerPage')} {((currentPage - 1) * perPage) + 1}-{Math.min(currentPage * perPage, filteredRecords.length)} of {filteredRecords.length}
+                                </span>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                    disabled={currentPage === 1}
+                                >
+                                    <ChevronLeft className="h-4 w-4" />
+                                </Button>
+                                <div className="flex items-center gap-1">
+                                    {Array.from({ length: Math.min(5, totalPages || 1) }, (_, i) => i + 1).map(
+                                        (page) => (
+                                            <Button
+                                                key={page}
+                                                variant={currentPage === page ? "default" : "ghost"}
+                                                className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
+                                                    ? "bg-[#D97706] hover:bg-[#B45309] text-white"
+                                                    : "text-gray-600 hover:bg-orange-50"
+                                                    }`}
+                                                onClick={() => setCurrentPage(page)}
+                                            >
+                                                {page}
+                                            </Button>
+                                        )
+                                    )}
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-8 w-8"
+                                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                                    disabled={currentPage === totalPages}
+                                >
+                                    <ChevronRight className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

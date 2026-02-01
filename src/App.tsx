@@ -56,13 +56,16 @@ import GovernmentDocs from "@/pages/documents/GovernmentDocs";
 import Certificates from "@/pages/documents/Certificates";
 import FormSettings from "@/pages/documents/FormSettings";
 import OrganizationSettings from "@/pages/settings/OrganizationSettings";
+import CompanySettings from "@/pages/settings/CompanySettings";
 import InviteMembers from "@/pages/settings/InviteMembers";
-import OperationHistory from "@/pages/settings/OperationHistory";
 import PrivacyPolicy from "@/pages/settings/PrivacyPolicy";
 import UserManagement from "@/pages/settings/UserManagement";
+import Profile from "@/pages/Profile";
+
 import Departments from "@/pages/Departments";
 import Positions from "@/pages/Positions";
 import CompanyNews from "@/pages/CompanyNews";
+import Appointments from "@/pages/Appointments";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -76,6 +79,7 @@ const pageTitles: Record<string, string> = {
   "/organization/departments": "menu.departmentStructure",
   "/organization/positions": "menu.positionManagement",
   "/news": "menu.companyNews",
+  "/appointments": "menu.appointments",
   "/attendance/settings": "menu.timeAttendance",
   "/attendance/shifts": "menu.shiftManagement",
   "/attendance/daily": "menu.dailyOperations",
@@ -93,8 +97,8 @@ const pageTitles: Record<string, string> = {
   "/documents/certificates": "menu.certificates",
   "/documents/settings": "menu.formSettings",
   "/settings/organization": "menu.organizationManagement",
+  "/settings/company": "ตั้งค่าบริษัท",
   "/settings/privacy": "menu.privacyPolicy",
-  "/settings/history": "menu.operationHistory",
   "/settings/invite": "menu.inviteMembers",
   "/settings/users": "menu.userManagement",
   "/leave/request": "menu.leaveRequest",
@@ -179,6 +183,7 @@ const App = () => (
                 <Route path="/organization/departments" element={<Departments />} />
                 <Route path="/organization/positions" element={<Positions />} />
                 <Route path="/news" element={<CompanyNews />} />
+                <Route path="/appointments" element={<Appointments />} />
 
                 {/* Attendance */}
                 <Route path="/attendance/daily" element={<DailyAttendance />} />
@@ -220,10 +225,14 @@ const App = () => (
                 <Route path="/documents/certificates" element={<Certificates />} />
                 <Route path="/documents/settings" element={<FormSettings />} />
 
+                {/* Profile */}
+                <Route path="/profile" element={<Profile />} />
+
                 {/* Settings */}
+
                 <Route path="/settings/organization" element={<OrganizationSettings />} />
+                <Route path="/settings/company" element={<CompanySettings />} />
                 <Route path="/settings/privacy" element={<PrivacyPolicy />} />
-                <Route path="/settings/history" element={<OperationHistory />} />
                 <Route path="/settings/invite" element={<InviteMembers />} />
                 <Route path="/settings/users" element={<UserManagement />} />
 

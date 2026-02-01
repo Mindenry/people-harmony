@@ -12,6 +12,7 @@ import {
   Users,
   LogOut,
   X,
+  ArrowRightLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,11 +47,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { userApi, departmentApi, positionApi, Employee } from "@/services/apiService";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import api from "@/services/api";
 
 type DialogMode = "add" | "edit" | "view" | null;
 
@@ -113,6 +116,11 @@ export default function Employees() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(null);
 
+  // Invite Dialog State
+  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteLoading, setInviteLoading] = useState(false);
+
   // Form state
   const [formData, setFormData] = useState({
     employeeCode: "",
@@ -156,35 +164,22 @@ export default function Employees() {
     );
   };
 
-  const openAddDialog = () => {
-    setFormData({
-      employeeCode: `EMP${String(employees.length + 1).padStart(3, "0")}`,
-      name: "",
-      nameTh: "",
-      email: "",
-      phone: "",
-      departmentId: departments[0]?.id || 0,
-      positionId: positions[0]?.id || 0,
-      salary: 30000,
-      status: "Active",
-      joinDate: new Date().toISOString().split("T")[0],
-    });
-    setDialogMode("add");
-  };
+  // Removed openAddDialog as per new workflow (Invite Only)
 
   const openEditDialog = (employee: Employee) => {
+    console.log("Opening edit dialog for:", employee);
     setSelectedEmployee(employee);
     setFormData({
       employeeCode: employee.employeeCode,
       name: employee.name,
-      nameTh: employee.nameTh,
-      email: employee.email,
-      phone: employee.phone,
-      departmentId: employee.departmentId,
-      positionId: employee.positionId,
-      salary: employee.salary,
-      status: employee.status,
-      joinDate: employee.joinDate,
+      nameTh: employee.nameTh || "",
+      email: employee.email || "",
+      phone: employee.phone || "",
+      departmentId: employee.departmentId || 0,
+      positionId: employee.positionId || 0,
+      salary: employee.salary || 0,
+      status: employee.status || "Active",
+      joinDate: employee.joinDate || new Date().toISOString().split("T")[0],
     });
     setDialogMode("edit");
   };
@@ -203,36 +198,35 @@ export default function Employees() {
     const dept = departments.find((d) => d.id === formData.departmentId);
     const pos = positions.find((p) => p.id === formData.positionId);
 
+    // Split names
+    const [firstName, ...lastNameParts] = formData.name.trim().split(' ');
+    const lastName = lastNameParts.join(' ');
+
+    const [firstNameTh, ...lastNameThParts] = formData.nameTh.trim().split(' ');
+    const lastNameTh = lastNameThParts.join(' ');
+
+    const payload = {
+      employeeId: formData.employeeCode,
+      firstName,
+      lastName: lastName || "",
+      firstNameTh,
+      lastNameTh: lastNameTh || "",
+      email: formData.email,
+      phone: formData.phone,
+      departmentId: formData.departmentId,
+      department: dept?.name || "",
+      positionId: formData.positionId,
+      position: pos?.name || "",
+      baseSalary: formData.salary,
+      role: "EMPLOYEE",   // Default
+      startDate: formData.joinDate,
+      status: formData.status
+    };
+
     if (dialogMode === "add") {
-      addEmployee({
-        employeeCode: formData.employeeCode,
-        name: formData.name,
-        nameTh: formData.nameTh,
-        email: formData.email,
-        phone: formData.phone,
-        departmentId: formData.departmentId,
-        department: dept?.name || "",
-        positionId: formData.positionId,
-        position: pos?.name || "",
-        salary: formData.salary,
-        status: formData.status,
-        joinDate: formData.joinDate,
-      });
+      addEmployee({ ...payload, password: 'password123' }); // Default password for new users
     } else if (dialogMode === "edit" && selectedEmployee) {
-      updateEmployee(selectedEmployee.id, {
-        employeeCode: formData.employeeCode,
-        name: formData.name,
-        nameTh: formData.nameTh,
-        email: formData.email,
-        phone: formData.phone,
-        departmentId: formData.departmentId,
-        department: dept?.name || "",
-        positionId: formData.positionId,
-        position: pos?.name || "",
-        salary: formData.salary,
-        status: formData.status,
-        joinDate: formData.joinDate,
-      });
+      updateEmployee(selectedEmployee.id, payload);
     }
 
     setDialogMode(null);
@@ -250,6 +244,63 @@ export default function Employees() {
   const openDeleteDialog = (employee: Employee) => {
     setEmployeeToDelete(employee);
     setDeleteDialogOpen(true);
+  };
+
+  const handleInvite = async () => {
+    if (!inviteEmail) {
+      toast.error('กรุณากรอกอีเมล');
+      return;
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(inviteEmail)) {
+      toast.error('กรุณากรอกอีเมลให้ถูกต้อง');
+      return;
+    }
+
+    setInviteLoading(true);
+    try {
+      // Check if user is authenticated
+      const token = localStorage.getItem('tako_token');
+      if (!token) {
+        toast.error('กรุณาเข้าสู่ระบบก่อน');
+        setInviteLoading(false);
+        return;
+      }
+
+      console.log('Sending invite request to:', '/auth/invite');
+      console.log('Email:', inviteEmail.trim());
+      console.log('Token exists:', !!token);
+
+      const response = await api.post('/auth/invite', { email: inviteEmail.trim() });
+      console.log('Invite response:', response.data);
+      
+      if (response.data.success) {
+        toast.success(`ส่งคำเชิญไปยัง ${inviteEmail} เรียบร้อยแล้ว`);
+        setInviteDialogOpen(false);
+        setInviteEmail("");
+        queryClient.invalidateQueries({ queryKey: ['employees'] });
+      } else {
+        toast.error(response.data.message || 'เกิดข้อผิดพลาดในการส่งคำเชิญ');
+      }
+    } catch (error: any) {
+      console.error('Invite error:', error);
+      console.error('Error response:', error.response);
+      
+      if (error.response?.status === 404) {
+        toast.error('ไม่พบ API endpoint กรุณาตรวจสอบว่า backend server ทำงานอยู่');
+      } else if (error.response?.status === 401) {
+        toast.error('กรุณาเข้าสู่ระบบใหม่');
+      } else if (error.response?.status === 403) {
+        toast.error('คุณไม่มีสิทธิ์ในการเชิญสมาชิก');
+      } else {
+        const errorMessage = error.response?.data?.message || error.message || 'เกิดข้อผิดพลาดในการส่งคำเชิญ';
+        toast.error(errorMessage);
+      }
+    } finally {
+      setInviteLoading(false);
+    }
   };
 
   const getStatusBadge = (status: Employee["status"]) => {
@@ -299,26 +350,14 @@ export default function Employees() {
             {/* Buttons Row */}
             <div className="flex flex-wrap items-center gap-3">
               <Button
-                onClick={openAddDialog}
+                onClick={() => setInviteDialogOpen(true)}
                 className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
               >
                 <Plus className="h-4 w-4 mr-2" />
-                {t('employees.addEmployee')}
-              </Button>
-
-              <Button
-                variant="outline"
-                className="h-10 px-6 rounded-lg border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-orange-600 font-medium"
-              >
                 {t('employees.inviteMember')}
               </Button>
 
-              <Button
-                variant="outline"
-                className="h-10 px-6 rounded-lg border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-orange-600 font-medium"
-              >
-                {t('employees.transferDepartment')}
-              </Button>
+
 
               <div className="flex-1"></div>
 
@@ -395,7 +434,10 @@ export default function Employees() {
                                 variant="outline"
                                 size="icon"
                                 className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
-                                onClick={() => openViewDialog(employee)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openViewDialog(employee);
+                                }}
                               >
                                 <Eye className="h-4 w-4" />
                               </Button>
@@ -411,7 +453,10 @@ export default function Employees() {
                                 variant="outline"
                                 size="icon"
                                 className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
-                                onClick={() => openEditDialog(employee)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openEditDialog(employee);
+                                }}
                               >
                                 <Edit className="h-4 w-4" />
                               </Button>
@@ -427,7 +472,10 @@ export default function Employees() {
                                 variant="outline"
                                 size="icon"
                                 className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50"
-                                onClick={() => openDeleteDialog(employee)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openDeleteDialog(employee);
+                                }}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
@@ -513,143 +561,139 @@ export default function Employees() {
               {dialogMode === "add" ? t('employees.dialog.addTitle') : t('employees.dialog.editTitle')}
             </DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-4 py-4">
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.code')}</Label>
-              <Input
-                value={formData.employeeCode}
-                onChange={(e) =>
-                  setFormData({ ...formData, employeeCode: e.target.value })
-                }
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.joinDate')}</Label>
-              <Input
-                type="date"
-                value={formData.joinDate}
-                onChange={(e) =>
-                  setFormData({ ...formData, joinDate: e.target.value })
-                }
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.nameEn')}</Label>
-              <Input
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
-                placeholder="First Last"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.nameTh')}</Label>
-              <Input
-                value={formData.nameTh}
-                onChange={(e) =>
-                  setFormData({ ...formData, nameTh: e.target.value })
-                }
-                placeholder="ชื่อ นามสกุล"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.email')}</Label>
-              <Input
-                type="email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-                placeholder="email@company.com"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.phone')}</Label>
-              <Input
-                value={formData.phone}
-                onChange={(e) =>
-                  setFormData({ ...formData, phone: e.target.value })
-                }
-                placeholder="08X-XXX-XXXX"
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.department')}</Label>
-              <Select
-                value={String(formData.departmentId)}
-                onValueChange={(v) =>
-                  setFormData({ ...formData, departmentId: parseInt(v) })
-                }
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder={t('employees.form.selectDepartment')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {departments.map((dept) => (
-                    <SelectItem key={dept.id} value={String(dept.id)}>
-                      {dept.nameTh}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.position')}</Label>
-              <Select
-                value={String(formData.positionId)}
-                onValueChange={(v) =>
-                  setFormData({ ...formData, positionId: parseInt(v) })
-                }
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder={t('employees.form.selectPosition')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {positions.map((pos) => (
-                    <SelectItem key={pos.id} value={String(pos.id)}>
-                      {pos.nameTh}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.form.salary')}</Label>
-              <Input
-                type="number"
-                value={formData.salary}
-                onChange={(e) =>
-                  setFormData({ ...formData, salary: parseInt(e.target.value) || 0 })
-                }
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">{t('employees.table.status')}</Label>
-              <Select
-                value={formData.status}
-                onValueChange={(v) =>
-                  setFormData({ ...formData, status: v as Employee["status"] })
-                }
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Active">{t('employees.status.active')}</SelectItem>
-                  <SelectItem value="Probation">{t('employees.status.probation')}</SelectItem>
-                  <SelectItem value="On Leave">{t('employees.status.onLeave')}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+          <Tabs defaultValue="personal" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsTrigger value="personal">{t('employees.form.tabs.personal')}</TabsTrigger>
+              <TabsTrigger value="employment">{t('employees.form.tabs.employment')}</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="personal" className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm text-gray-600">{t('employees.form.code')}</Label>
+                  <Input
+                    value={formData.employeeCode}
+                    onChange={(e) => setFormData({ ...formData, employeeCode: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm text-gray-600">{t('employees.form.phone')}</Label>
+                  <Input
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    placeholder="08X-XXX-XXXX"
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label className="text-sm text-gray-600">{t('employees.form.nameEn')}</Label>
+                <Input
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="First Last"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label className="text-sm text-gray-600">{t('employees.form.nameTh')}</Label>
+                <Input
+                  value={formData.nameTh}
+                  onChange={(e) => setFormData({ ...formData, nameTh: e.target.value })}
+                  placeholder="ชื่อ นามสกุล"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label className="text-sm text-gray-600">{t('employees.form.email')}</Label>
+                <Input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="email@company.com"
+                  className="mt-1"
+                />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="employment" className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm text-gray-600">{t('employees.form.joinDate')}</Label>
+                  <Input
+                    type="date"
+                    value={formData.joinDate}
+                    onChange={(e) => setFormData({ ...formData, joinDate: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm text-gray-600">{t('employees.table.status')}</Label>
+                  <Select
+                    value={formData.status}
+                    onValueChange={(v) => setFormData({ ...formData, status: v as Employee["status"] })}
+                  >
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Active">{t('employees.status.active')}</SelectItem>
+                      <SelectItem value="Probation">{t('employees.status.probation')}</SelectItem>
+                      <SelectItem value="On Leave">{t('employees.status.onLeave')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm text-gray-600">{t('employees.form.department')}</Label>
+                  <Select
+                    value={formData.departmentId ? String(formData.departmentId) : undefined}
+                    onValueChange={(v) => setFormData({ ...formData, departmentId: parseInt(v) })}
+                  >
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder={t('employees.form.selectDepartment')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {departments.map((d) => (
+                        <SelectItem key={d.id} value={String(d.id)}>{d.nameTh || d.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-sm text-gray-600">{t('employees.form.position')}</Label>
+                  <Select
+                    value={formData.positionId ? String(formData.positionId) : undefined}
+                    onValueChange={(v) => setFormData({ ...formData, positionId: parseInt(v) })}
+                  >
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder={t('employees.form.selectPosition')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {positions
+                        .filter((p) => !formData.departmentId || p.departmentId === formData.departmentId)
+                        .map((p) => (
+                          <SelectItem key={p.id} value={String(p.id)}>{p.nameTh || p.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-sm text-gray-600">{t('employees.form.salary')}</Label>
+                <Input
+                  type="number"
+                  value={formData.salary}
+                  onChange={(e) => setFormData({ ...formData, salary: parseFloat(e.target.value) })}
+                  className="mt-1"
+                />
+              </div>
+            </TabsContent>
+          </Tabs>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
               {t('employees.dialog.actions.cancel')}
@@ -744,22 +788,59 @@ export default function Employees() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
+
+
+      {/* Invite Dialog */}
+      <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{t('employees.inviteMember')}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="invite-email">{t('employees.form.email')}</Label>
+              <Input
+                id="invite-email"
+                type="email"
+                placeholder="example@company.com"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setInviteDialogOpen(false)}>
+              {t('employees.dialog.actions.cancel')}
+            </Button>
+            <Button 
+              className="bg-[#D97706] hover:bg-[#B45309]" 
+              onClick={handleInvite} 
+              disabled={!inviteEmail || inviteLoading}
+            >
+              {inviteLoading ? 'กำลังส่ง...' : t('employees.inviteMember')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Alert Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('employees.dialog.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              <span dangerouslySetInnerHTML={{ __html: t('employees.dialog.deleteDesc', { name: employeeToDelete?.nameTh }) }} />
+              {t('employees.dialog.deleteConfirm', { name: employeeToDelete?.name })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t('employees.dialog.actions.cancel')}</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setDeleteDialogOpen(false)}>
+              {t('employees.dialog.actions.cancel')}
+            </AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600 hover:bg-red-700"
               onClick={handleDelete}
             >
-              {t('employees.dialog.deleteConfirm')}
+              {t('employees.dialog.actions.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

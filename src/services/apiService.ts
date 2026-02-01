@@ -17,6 +17,7 @@ export interface Employee {
   salary: number;
   bankAccount?: string;
   profileImage?: string;
+  role: string;
 }
 
 export interface Department {
@@ -196,7 +197,8 @@ export const userApi = {
       email: u.email,
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
-      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
+      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+      role: u.role || "EMPLOYEE"
     }));
   },
   getById: async (id: number): Promise<Employee> => {
@@ -216,7 +218,8 @@ export const userApi = {
       email: u.email,
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
-      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
+      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+      role: u.role || "EMPLOYEE"
     };
   },
   create: async (data: any): Promise<Employee> => {
@@ -236,7 +239,8 @@ export const userApi = {
       email: u.email,
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
-      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
+      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+      role: u.role || "EMPLOYEE"
     };
   },
   update: async (id: number, data: any): Promise<Employee> => {
@@ -256,7 +260,8 @@ export const userApi = {
       email: u.email,
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
-      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
+      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+      role: u.role || "EMPLOYEE"
     };
   },
   delete: async (id: number): Promise<void> => {
@@ -414,6 +419,69 @@ export const newsApi = {
   }
 };
 
+// Appointments
+export interface Appointment {
+  id: number;
+  title: string;
+  titleTh?: string;
+  description?: string;
+  location?: string;
+  startDate: string;
+  endDate: string;
+  createdBy: number;
+  creator: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    firstNameTh?: string;
+    lastNameTh?: string;
+    email: string;
+  };
+  participants: Array<{
+    id: number;
+    userId: number;
+    status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+    user: {
+      id: number;
+      firstName: string;
+      lastName: string;
+      firstNameTh?: string;
+      lastNameTh?: string;
+      email: string;
+    };
+  }>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const appointmentApi = {
+  getAll: async (): Promise<Appointment[]> => {
+    try {
+      const res = await api.get('/appointments/all');
+      return res.data || [];
+    } catch (error: any) {
+      console.error('Error fetching appointments:', error);
+      // Return empty array on error to prevent crash
+      return [];
+    }
+  },
+  getMy: async (): Promise<Appointment[]> => {
+    const res = await api.get('/appointments/my');
+    return res.data;
+  },
+  create: async (data: any): Promise<Appointment> => {
+    const res = await api.post('/appointments', data);
+    return res.data;
+  },
+  update: async (id: number, data: any): Promise<Appointment> => {
+    const res = await api.put(`/appointments/${id}`, data);
+    return res.data;
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/appointments/${id}`);
+  }
+};
+
 // Leave Types
 export const leaveTypeApi = {
   getAll: async (): Promise<LeaveType[]> => {
@@ -513,19 +581,89 @@ export const leaveApi = {
 
 // Attendance
 export const attendanceApi = {
-  getAll: async (): Promise<Attendance[]> => {
-    const res = await api.get('/attendance');
-    return res.data.map((a: any) => ({
-      id: a.id,
-      employeeId: a.userId,
-      employeeName: a.user ? `${a.user.firstName} ${a.user.lastName}` : "Unknown",
-      date: a.date ? a.date.split('T')[0] : "",
-      checkIn: a.clockIn ? new Date(a.clockIn).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
-      checkOut: a.clockOut ? new Date(a.clockOut).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
-      status: a.status === 'LATE' ? 'Late' : (a.status === 'PRESENT' ? 'Present' : 'Absent') as any,
-      workHours: a.workHours || 0,
-      overtime: 0
-    }));
+  getAll: async (params?: { date?: string; startDate?: string; endDate?: string; userId?: number }): Promise<Attendance[]> => {
+    try {
+      const queryParams = new URLSearchParams();
+      if (params?.date) queryParams.append('date', params.date);
+      if (params?.startDate) queryParams.append('startDate', params.startDate);
+      if (params?.endDate) queryParams.append('endDate', params.endDate);
+      if (params?.userId) queryParams.append('userId', params.userId.toString());
+      
+      const url = `/attendance${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const res = await api.get(url);
+      
+      if (!res.data || !Array.isArray(res.data)) {
+        console.warn('Invalid attendance data format:', res.data);
+        return [];
+      }
+
+      return res.data.map((a: any) => {
+        const userName = a.user 
+          ? (a.user.firstNameTh && a.user.lastNameTh 
+              ? `${a.user.firstNameTh} ${a.user.lastNameTh}` 
+              : `${a.user.firstName || ''} ${a.user.lastName || ''}`.trim())
+          : "Unknown";
+        
+        // Format time
+        const formatTime = (dateStr: string | Date | null) => {
+          if (!dateStr) return null;
+          try {
+            const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
+            return date.toLocaleTimeString('th-TH', { 
+              hour: '2-digit', 
+              minute: '2-digit',
+              hour12: false 
+            });
+          } catch {
+            return null;
+          }
+        };
+
+        // Calculate work hours
+        let workHours = 0;
+        if (a.clockIn && a.clockOut) {
+          try {
+            const inTime = new Date(a.clockIn);
+            const outTime = new Date(a.clockOut);
+            workHours = (outTime.getTime() - inTime.getTime()) / (1000 * 60 * 60); // Convert to hours
+          } catch {
+            workHours = a.workHours || 0;
+          }
+        } else {
+          workHours = a.workHours || 0;
+        }
+
+        // Format date
+        let formattedDate = "";
+        if (a.date) {
+          try {
+            if (typeof a.date === 'string') {
+              formattedDate = a.date.split('T')[0];
+            } else {
+              formattedDate = new Date(a.date).toISOString().split('T')[0];
+            }
+          } catch {
+            formattedDate = "";
+          }
+        }
+
+        return {
+          id: a.id,
+          employeeId: a.userId,
+          employeeName: userName,
+          date: formattedDate,
+          checkIn: formatTime(a.clockIn),
+          checkOut: formatTime(a.clockOut),
+          status: a.status === 'LATE' ? 'Late' : (a.status === 'PRESENT' ? 'Present' : (a.status === 'ABSENT' ? 'Absent' : (a.status === 'LEAVE' ? 'Leave' : 'Present'))) as any,
+          workHours: workHours > 0 ? parseFloat(workHours.toFixed(2)) : 0,
+          overtime: a.overtime || 0,
+          note: a.note || undefined
+        };
+      });
+    } catch (error: any) {
+      console.error('Error fetching attendance:', error);
+      return [];
+    }
   },
   clockIn: async (data: any): Promise<Attendance> => {
     const res = await api.post('/attendance/clock-in', data);
@@ -796,6 +934,64 @@ export const payrollApi = {
       calculatedAt: res.data.calculatedAt ? res.data.calculatedAt.split('T')[0] : undefined,
       paidAt: res.data.paidAt ? res.data.paidAt.split('T')[0] : undefined
     };
+  }
+};
+
+// Organization/Company Settings
+export interface Organization {
+  id?: number;
+  companyName: string;
+  currency: string;
+  businessType?: string | null;
+  businessSize?: string | null;
+  taxPayerName?: string | null;
+  businessCode?: string | null;
+  taxIdNumber?: string | null;
+  fax?: string | null;
+  taxPayerContact?: string | null;
+  branch?: string | null;
+  employerAccountSocialSecurity?: string | null;
+  branchOrderSocialSecurity?: string | null;
+}
+
+export const organizationApi = {
+  get: async (): Promise<Organization> => {
+    const res = await api.get('/organization');
+    return res.data;
+  },
+  update: async (data: Partial<Organization>): Promise<Organization> => {
+    const res = await api.put('/organization', data);
+    return res.data;
+  }
+};
+
+// Company Config (for attendance settings)
+export interface CompanyConfig {
+  id: number;
+  name: string;
+  location?: {
+    lat: number;
+    lng: number;
+    address: string;
+    radius: number;
+  };
+  workingHours?: {
+    start: string;
+    end: string;
+  };
+  timezone?: string;
+  faceVerificationEnabled?: boolean;
+  locationVerificationEnabled?: boolean;
+}
+
+export const companyApi = {
+  getConfig: async (): Promise<CompanyConfig> => {
+    const res = await api.get('/company/config');
+    return res.data;
+  },
+  updateConfig: async (data: Partial<CompanyConfig>): Promise<CompanyConfig> => {
+    const res = await api.put('/company/config', data);
+    return res.data;
   }
 };
 

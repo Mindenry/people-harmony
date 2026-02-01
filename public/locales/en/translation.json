@@ -84,6 +84,7 @@
         "probationManagement": "Probation Management",
         "resignationManagement": "Resignation Management",
         "companyNews": "Company News",
+        "appointments": "Appointments",
         "timeAttendance": "Time & Attendance",
         "dailyOperations": "Daily Operations",
         "attendanceList": "Attendance List",
@@ -208,7 +209,11 @@
             "selectDepartment": "Select Department",
             "position": "Position",
             "selectPosition": "Select Position",
-            "salary": "Salary"
+            "salary": "Salary",
+            "tabs": {
+                "personal": "Personal Info",
+                "employment": "Employment Info"
+            }
         }
     },
     "departments": {
@@ -292,6 +297,7 @@
                 "position": "Position",
                 "checkIn": "Check In",
                 "checkOut": "Check Out",
+                "workHours": "Work Hours",
                 "status": "Status"
             },
             "status": {

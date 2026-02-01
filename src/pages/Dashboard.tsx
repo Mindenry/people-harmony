@@ -41,6 +41,7 @@ import { useTranslation } from "react-i18next";
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const [calendarMonth, setCalendarMonth] = useState<Date>(new Date());
 
   // Fetch data using React Query
   const { data: employees = [] } = useQuery({ queryKey: ['employees'], queryFn: userApi.getAll });
@@ -103,7 +104,24 @@ export default function Dashboard() {
     relatedId: l.id
   }));
 
-  const currentMonth = date?.toLocaleDateString(i18n.language === 'th' ? "th-TH" : "en-US", { month: "long", year: "numeric" });
+  const currentMonth = calendarMonth.toLocaleDateString(i18n.language === 'th' ? "th-TH" : "en-US", { month: "long", year: "numeric" });
+
+  // Calendar navigation handlers
+  const handlePreviousMonth = () => {
+    setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1));
+  };
+
+  // Handle date selection
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    setDate(selectedDate);
+    if (selectedDate) {
+      setCalendarMonth(selectedDate);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
@@ -117,18 +135,20 @@ export default function Dashboard() {
             <p className="text-gray-500 mt-1">{t('dashboard.subtitle')}</p>
           </div>
           <div className="hidden md:flex items-center gap-3">
-            <Button
-              variant="outline"
-              className="border-orange-200 text-orange-600 hover:bg-orange-50"
-            >
-              <Bell className="h-4 w-4 mr-2" />
-              {t('dashboard.notifications')}
-              {pendingApprovals > 0 && (
-                <span className="ml-2 px-2 py-0.5 bg-orange-500 text-white text-xs rounded-full">
-                  {pendingApprovals}
-                </span>
-              )}
-            </Button>
+            <Link to="/approvals">
+              <Button
+                variant="outline"
+                className="border-orange-200 text-orange-600 hover:bg-orange-50"
+              >
+                <Bell className="h-4 w-4 mr-2" />
+                {t('dashboard.notifications')}
+                {pendingApprovals > 0 && (
+                  <span className="ml-2 px-2 py-0.5 bg-orange-500 text-white text-xs rounded-full">
+                    {pendingApprovals}
+                  </span>
+                )}
+              </Button>
+            </Link>
           </div>
         </div>
 
@@ -220,13 +240,23 @@ export default function Dashboard() {
                     {t('dashboard.calendar')}
                   </CardTitle>
                   <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-orange-600 hover:bg-orange-50">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-7 w-7 text-orange-600 hover:bg-orange-50"
+                      onClick={handlePreviousMonth}
+                    >
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
                     <span className="text-sm font-medium text-gray-600 min-w-[120px] text-center">
                       {currentMonth}
                     </span>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-orange-600 hover:bg-orange-50">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-7 w-7 text-orange-600 hover:bg-orange-50"
+                      onClick={handleNextMonth}
+                    >
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
@@ -236,14 +266,18 @@ export default function Dashboard() {
                 <Calendar
                   mode="single"
                   selected={date}
-                  onSelect={setDate}
+                  onSelect={handleDateSelect}
+                  month={calendarMonth}
+                  onMonthChange={setCalendarMonth}
                   className="rounded-lg w-full"
                   classNames={{
                     head_cell: "text-gray-500 font-medium text-sm w-10",
                     cell: "text-center text-sm p-0 relative [&:has([aria-selected])]:bg-transparent",
-                    day: "h-9 w-9 p-0 font-normal hover:bg-orange-50 rounded-full transition-colors",
+                    day: "h-9 w-9 p-0 font-normal hover:bg-orange-50 rounded-full transition-colors cursor-pointer",
                     day_selected: "bg-[#D97706] text-white hover:bg-[#B45309] focus:bg-[#D97706]",
                     day_today: "bg-orange-100 text-orange-700 font-semibold",
+                    nav: "hidden",
+                    caption: "flex justify-center pt-1 relative items-center mb-4",
                   }}
                 />
               </CardContent>
@@ -273,9 +307,10 @@ export default function Dashboard() {
                 ) : (
                   <div className="space-y-3">
                     {recentApprovals.map((item) => (
-                      <div
+                      <Link
                         key={item.id}
-                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50/50 hover:bg-orange-50/50 transition-colors border border-transparent hover:border-orange-100"
+                        to={`/approvals?type=${item.type.toLowerCase()}&id=${item.id}`}
+                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50/50 hover:bg-orange-50/50 transition-colors border border-transparent hover:border-orange-100 cursor-pointer"
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center">
@@ -289,7 +324,7 @@ export default function Dashboard() {
                         <span className="px-2 py-1 text-xs font-medium rounded-full bg-orange-100 text-orange-700">
                           {item.type}
                         </span>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 )}
@@ -459,8 +494,9 @@ export default function Dashboard() {
                 <CardContent className="p-4">
                   <div className="grid md:grid-cols-3 gap-4">
                     {pinnedNews.map((item) => (
-                      <div
+                      <Link
                         key={item.id}
+                        to={`/news?id=${item.id}`}
                         className="group p-4 rounded-xl bg-gray-50/50 hover:bg-orange-50/50 border border-gray-100 hover:border-orange-200 transition-all cursor-pointer"
                       >
                         <div className="flex items-center gap-2 mb-3">
@@ -478,7 +514,7 @@ export default function Dashboard() {
                           {item.titleTh}
                         </h4>
                         <p className="text-sm text-gray-500 line-clamp-2">{item.content}</p>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </CardContent>

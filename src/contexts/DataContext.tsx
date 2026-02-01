@@ -23,6 +23,7 @@ export interface Employee {
     salary: number;
     bankAccount?: string;
     profileImage?: string;
+    role: string;
 }
 
 export interface Department {
@@ -205,6 +206,35 @@ export interface OTRequest {
     approvedAt?: string;
 }
 
+export interface OvertimeRule {
+    id: number;
+    title: string;
+    description: string;
+    type: string;
+}
+
+export interface RetroactivePolicy {
+    id: number;
+    isFrequencyLimitEnabled: boolean;
+    frequencyLimit: number;
+    isDaysLimitEnabled: boolean;
+    daysLimit: number;
+}
+
+export interface LeaveQuota {
+    id: number;
+    userId: number;
+    employeeName?: string;
+    employeeId?: string;
+    startDate?: string;
+    leaveTypeId: number;
+    leaveTypeName?: string;
+    year: number;
+    quota: number;
+    used: number;
+    remaining: number;
+}
+
 // ============================================================
 // CONTEXT TYPE
 // ============================================================
@@ -252,6 +282,8 @@ interface DataContextType {
     addLeaveRequest: (req: Omit<LeaveRequest, "id" | "status" | "createdAt">) => void;
     updateLeaveStatus: (id: number, status: "Approved" | "Rejected", approverId?: number) => void;
     addLeaveType: (type: Omit<LeaveType, "id">) => void;
+    updateLeaveType: (id: number, type: Partial<LeaveType>) => void;
+    deleteLeaveType: (id: number) => void;
 
     // Attendance Actions
     addAttendance: (att: Omit<Attendance, "id">) => void;
@@ -303,6 +335,20 @@ interface DataContextType {
     // OT Request Actions
     addOTRequest: (req: Omit<OTRequest, "id" | "status" | "createdAt">) => void;
     updateOTStatus: (id: number, status: "Approved" | "Rejected", approverId?: number) => void;
+
+    // Overtime Rules
+    overtimeRules: OvertimeRule[];
+    addOvertimeRule: (rule: Omit<OvertimeRule, "id">) => Promise<void>;
+    updateOvertimeRule: (id: number, rule: Partial<OvertimeRule>) => Promise<void>;
+    deleteOvertimeRule: (id: number) => Promise<void>;
+
+    // Retroactive Policy
+    retroactivePolicy: RetroactivePolicy | null;
+    updateRetroactivePolicy: (id: number, policy: Partial<RetroactivePolicy>) => Promise<void>;
+
+    // Leave Quotas
+    leaveQuotas: LeaveQuota[];
+    updateLeaveQuota: (data: any) => Promise<void>;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -327,6 +373,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [news, setNews] = useState<NewsItem[]>([]);
     const [payrollRecords, setPayrollRecords] = useState<PayrollRecord[]>([]);
     const [otRequests, setOTRequests] = useState<OTRequest[]>([]);
+    const [overtimeRules, setOvertimeRules] = useState<OvertimeRule[]>([]);
+    const [retroactivePolicy, setRetroactivePolicy] = useState<RetroactivePolicy | null>(null);
+    const [leaveQuotas, setLeaveQuotas] = useState<LeaveQuota[]>([]);
 
     const { isAuthenticated, token } = useAuth();
 
@@ -344,13 +393,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 api.get('/news').catch(() => ({ data: [] })),
                 api.get('/leave-types').catch(() => ({ data: [] })),
                 api.get('/leaves/all').catch(() => ({ data: [] })),
-                api.get('/attendance').catch(() => ({ data: [] })),
+                api.get('/attendance').catch((err) => {
+                    console.error('Failed to fetch attendance:', err);
+                    return { data: [] };
+                }),
                 api.get('/payroll-records').catch(() => ({ data: [] })),
                 api.get('/probations').catch(() => ({ data: [] })),
                 api.get('/resignations').catch(() => ({ data: [] })),
                 api.get('/shifts').catch(() => ({ data: [] })),
                 api.get('/time-groups').catch(() => ({ data: [] })),
-                api.get('/ot').catch(() => ({ data: [] }))
+                api.get('/ot/my').catch(() => ({ data: [] }))
             ]);
 
             // Users
@@ -369,7 +421,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 email: u.email,
                 phone: u.phone || "-",
                 salary: u.baseSalary || 0,
-                profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
+                profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+                role: u.role || "EMPLOYEE"
             }));
             setEmployees(mappedEmployees);
 
@@ -529,17 +582,71 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 })));
             }
             if (attRes.data && Array.isArray(attRes.data)) {
-                setAttendances(attRes.data.map((a: any) => ({
-                    id: a.id,
-                    employeeId: a.userId,
-                    employeeName: a.user ? `${a.user.firstName} ${a.user.lastName}` : "Unknown",
-                    date: a.date ? a.date.split('T')[0] : "",
-                    checkIn: a.clockIn ? new Date(a.clockIn).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
-                    checkOut: a.clockOut ? new Date(a.clockOut).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : null,
-                    status: a.status === 'LATE' ? 'Late' : (a.status === 'PRESENT' ? 'Present' : 'Absent') as any,
-                    workHours: a.workHours || 0,
-                    overtime: 0
-                })));
+                const mappedAttendances = attRes.data.map((a: any) => {
+                    const userName = a.user 
+                        ? (a.user.firstNameTh && a.user.lastNameTh 
+                            ? `${a.user.firstNameTh} ${a.user.lastNameTh}` 
+                            : `${a.user.firstName || ''} ${a.user.lastName || ''}`.trim())
+                        : "Unknown";
+                    
+                    // Format time
+                    const formatTime = (dateStr: string | null) => {
+                        if (!dateStr) return null;
+                        try {
+                            return new Date(dateStr).toLocaleTimeString('th-TH', { 
+                                hour: '2-digit', 
+                                minute: '2-digit',
+                                hour12: false 
+                            });
+                        } catch {
+                            return null;
+                        }
+                    };
+
+                    // Calculate work hours
+                    let workHours = 0;
+                    if (a.clockIn && a.clockOut) {
+                        try {
+                            const inTime = new Date(a.clockIn);
+                            const outTime = new Date(a.clockOut);
+                            workHours = (outTime.getTime() - inTime.getTime()) / (1000 * 60 * 60); // Convert to hours
+                        } catch {
+                            workHours = a.workHours || 0;
+                        }
+                    } else {
+                        workHours = a.workHours || 0;
+                    }
+
+                    // Format date
+                    let formattedDate = "";
+                    if (a.date) {
+                        try {
+                            if (typeof a.date === 'string') {
+                                formattedDate = a.date.split('T')[0];
+                            } else {
+                                formattedDate = new Date(a.date).toISOString().split('T')[0];
+                            }
+                        } catch {
+                            formattedDate = "";
+                        }
+                    }
+
+                    return {
+                        id: a.id,
+                        employeeId: a.userId,
+                        employeeName: userName,
+                        date: formattedDate,
+                        checkIn: formatTime(a.clockIn),
+                        checkOut: formatTime(a.clockOut),
+                        status: a.status === 'LATE' ? 'Late' : (a.status === 'PRESENT' ? 'Present' : (a.status === 'ABSENT' ? 'Absent' : (a.status === 'LEAVE' ? 'Leave' : 'Present'))) as any,
+                        workHours: workHours > 0 ? parseFloat(workHours.toFixed(2)) : 0,
+                        overtime: a.overtime || 0,
+                        note: a.note || undefined
+                    };
+                });
+                setAttendances(mappedAttendances);
+            } else {
+                setAttendances([]);
             }
             if (leaveTypesRes.data) {
                 setLeaveTypes(leaveTypesRes.data.map((l: any) => ({
@@ -555,7 +662,32 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     evaluationDate: p.evaluationDate ? p.evaluationDate.split('T')[0] : "",
                     status: p.status, evaluatorId: 0, evaluatorName: "Manager", score: p.score, notes: p.notes
                 })));
+                setProbations(probRes.data.map((p: any) => ({
+                    id: p.id, employeeId: p.userId, employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
+                    department: p.user?.department || "", position: p.user?.position || "",
+                    startDate: p.startDate.split('T')[0], endDate: p.endDate.split('T')[0],
+                    evaluationDate: p.evaluationDate ? p.evaluationDate.split('T')[0] : "",
+                    status: p.status, evaluatorId: 0, evaluatorName: "Manager", score: p.score, notes: p.notes
+                })));
             }
+
+            const otRuleRes = await api.get('/overtime-rules');
+            if (otRuleRes.data) setOvertimeRules(otRuleRes.data);
+
+            const retroRes = await api.get('/retroactive-policy');
+            if (retroRes.data) setRetroactivePolicy(retroRes.data);
+
+            const quotaRes = await api.get('/leave-quotas');
+            if (quotaRes.data) {
+                setLeaveQuotas(quotaRes.data.map((q: any) => ({
+                    id: q.id, userId: q.userId, leaveTypeId: q.leaveTypeId, year: q.year,
+                    quota: q.quota, used: q.used, remaining: q.remaining,
+                    employeeName: q.user ? `${q.user.firstName} ${q.user.lastName}` : "Unknown",
+                    employeeId: q.user?.employeeId, startDate: q.user?.startDate,
+                    leaveTypeName: q.leaveType?.name
+                })));
+            }
+
         } catch (error) {
             console.error("Failed to sync backend data", error);
             toast.error("ไม่สามารถดึงข้อมูลจาก Server ได้");
@@ -575,6 +707,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 lastName: emp.name.split(' ').slice(1).join(' '),
                 email: emp.email,
                 phone: emp.phone,
+                employeeId: emp.employeeCode,
+                department: emp.department,
+                position: emp.position,
                 departmentId: emp.departmentId,
                 positionId: emp.positionId,
             });
@@ -585,17 +720,32 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const updateEmployee = async (id: number, data: Partial<Employee>) => {
         try {
-            await api.put(`/users/${id}`, {
+            const updatePayload: any = {
                 firstName: data.name?.split(' ')[0],
                 lastName: data.name?.split(' ').slice(1).join(' '),
                 phone: data.phone,
                 departmentId: data.departmentId,
                 positionId: data.positionId,
                 baseSalary: data.salary
-            });
+            };
+            
+            // Add role if provided
+            if (data.role) {
+                updatePayload.role = data.role;
+            }
+            
+            // Add status if provided
+            if (data.status) {
+                updatePayload.status = data.status;
+            }
+            
+            await api.put(`/users/${id}`, updatePayload);
             toast.success("อัปเดตข้อมูลพนักงานเรียบร้อย");
             fetchData();
-        } catch (e: any) { toast.error("อัปเดตไม่สำเร็จ"); }
+        } catch (e: any) { 
+            console.error("Update employee error:", e);
+            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ"); 
+        }
     };
 
     const deleteEmployee = async (id: number) => {
@@ -677,17 +827,49 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try { await api.put(`/leaves/${id}/status`, { status }); fetchData(); toast.success(`Updated status to ${status}`); } catch (e) { toast.error("Failed"); }
     };
     const addLeaveType = async (type: Omit<LeaveType, "id">) => {
-        try { await api.post('/leave-types', type); fetchData(); } catch (e) { toast.error("Failed"); }
+        try { await api.post('/leave-types', type); fetchData(); toast.success("Leave type added"); } catch (e) { toast.error("Failed to add leave type"); }
+    };
+    const updateLeaveType = async (id: number, type: Partial<LeaveType>) => {
+        try { await api.put(`/leave-types/${id}`, type); fetchData(); toast.success("Leave type updated"); } catch (e) { toast.error("Failed to update leave type"); }
+    };
+    const deleteLeaveType = async (id: number) => {
+        try { await api.delete(`/leave-types/${id}`); fetchData(); toast.success("Leave type deleted"); } catch (e) { toast.error("Failed to delete leave type"); }
     };
 
     // Attendance
     const addAttendance = () => { };
     const updateAttendance = () => { };
     const clockIn = async (employeeId: number) => {
-        try { await api.post('/attendance/clock-in', { lat: 0, lng: 0, address: "Office" }); fetchData(); toast.success("Clocked In"); } catch (e: any) { toast.error(e.response?.data?.message || "Failed"); }
+        try {
+            // Note: clock-in endpoint uses authenticated user's ID, not employeeId parameter
+            // For HR to clock in for others, we'd need a separate endpoint
+            await api.post('/attendance/clock-in', { 
+                lat: 0, 
+                lng: 0, 
+                address: "Office",
+                photoUrl: null
+            }); 
+            await fetchData(); 
+            toast.success("Clocked In"); 
+        } catch (e: any) { 
+            toast.error(e.response?.data?.message || "Failed to clock in"); 
+        }
     };
     const clockOut = async (employeeId: number) => {
-        try { await api.post('/attendance/clock-out'); fetchData(); toast.success("Clocked Out"); } catch (e: any) { toast.error(e.response?.data?.message || "Failed"); }
+        try {
+            // Note: clock-out endpoint uses authenticated user's ID, not employeeId parameter
+            // For HR to clock out for others, we'd need a separate endpoint
+            await api.post('/attendance/clock-out', {
+                lat: 0,
+                lng: 0,
+                address: "Office",
+                photoUrl: null
+            }); 
+            await fetchData(); 
+            toast.success("Clocked Out"); 
+        } catch (e: any) { 
+            toast.error(e.response?.data?.message || "Failed to clock out"); 
+        }
     };
 
     // Shifts
@@ -765,20 +947,38 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const approvePayroll = () => { };
     const markPayrollPaid = () => { };
 
+    // Overtime Rules
+    const addOvertimeRule = async (rule: Omit<OvertimeRule, "id">) => {
+        try { await api.post('/overtime-rules', rule); fetchData(); toast.success("Added OT Rule"); } catch (e) { toast.error("Failed"); }
+    };
+    const updateOvertimeRule = async (id: number, rule: Partial<OvertimeRule>) => {
+        try { await api.put(`/overtime-rules/${id}`, rule); fetchData(); toast.success("Updated OT Rule"); } catch (e) { toast.error("Failed"); }
+    };
+    const deleteOvertimeRule = async (id: number) => {
+        try { await api.delete(`/overtime-rules/${id}`); fetchData(); toast.success("Deleted OT Rule"); } catch (e) { toast.error("Failed"); }
+    };
+
+    // Retroactive
+    const updateRetroactivePolicy = async (id: number, policy: Partial<RetroactivePolicy>) => {
+        try { await api.put(`/retroactive-policy/${id}`, policy); fetchData(); toast.success("Updated Policy"); } catch (e) { toast.error("Failed"); }
+    };
+
+    // Leave Quota
+    const updateLeaveQuota = async (data: any) => {
+        try { await api.put('/leave-quotas', data); fetchData(); toast.success("Updated Quota"); } catch (e) { toast.error("Failed"); }
+    };
+
     return (
         <DataContext.Provider value={{
-            employees, users: employees, departments, positions, leaveTypes, leaveRequests, attendances, shifts, timeGroups,
-            approvals, probations, resignations, news, payrollRecords, otRequests,
+            employees, users: employees, departments, positions, levels, leaveTypes, leaveRequests, attendances, shifts, timeGroups, approvals, probations, resignations, news, payrollRecords, otRequests,
+            overtimeRules, retroactivePolicy, leaveQuotas,
             addEmployee, updateEmployee, deleteEmployee,
             addDepartment, updateDepartment, deleteDepartment,
-            addPosition,
-            updatePosition,
-            deletePosition,
-            levels,
+            addPosition, updatePosition, deletePosition,
             addLevel,
             updateLevel,
             deleteLevel,
-            addLeaveRequest, updateLeaveStatus, addLeaveType,
+            addLeaveRequest, updateLeaveStatus, addLeaveType, updateLeaveType, deleteLeaveType,
             addAttendance, updateAttendance, clockIn, clockOut,
             addShift, updateShift, deleteShift,
             addTimeGroup, updateTimeGroup, deleteTimeGroup,
@@ -787,7 +987,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             addResignation, updateResignation, deleteResignation, updateResignationStatus, updateResignationChecklist,
             addNews, updateNews, deleteNews, toggleNewsPinned,
             addPayrollRecord, updatePayrollRecord, calculatePayroll, approvePayroll, markPayrollPaid,
-            addOTRequest, updateOTStatus
+            addOTRequest, updateOTStatus,
+            addOvertimeRule, updateOvertimeRule, deleteOvertimeRule,
+            updateRetroactivePolicy,
+            updateLeaveQuota
         }}>
             {children}
         </DataContext.Provider>
@@ -796,8 +999,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export const useData = () => {
     const context = useContext(DataContext);
-    if (!context) {
+    if (context === undefined) {
         throw new Error("useData must be used within a DataProvider");
-    }
+    };
     return context;
 };

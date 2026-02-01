@@ -304,6 +304,12 @@ export default function Positions() {
                         </div>
                       </div>
                     </td>
+                    <td className="px-6 py-4 text-center">
+                      <div className="flex items-center justify-center gap-1 text-gray-500 text-sm">
+                        <Users className="h-3.5 w-3.5" />
+                        <span>{pos.employeeCount || 0} คน</span>
+                      </div>
+                    </td>
                     <td className="px-6 py-4">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
                         {pos.departmentName || "-"}
@@ -315,12 +321,7 @@ export default function Positions() {
                         <span className="text-sm text-gray-600">Level {pos.level}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-1 text-gray-500 text-sm">
-                        <Users className="h-3.5 w-3.5" />
-                        <span>{pos.employeeCount || 0} คน</span>
-                      </div>
-                    </td>
+                    <td className="px-6 py-4 text-center text-gray-500 text-sm">-</td>
                     <td className="px-6 py-4 text-gray-500 text-sm truncate max-w-[150px]">-</td>
                     <td className="px-6 py-4 text-center">
                       <div className="flex items-center justify-center gap-1 opacity-100">
