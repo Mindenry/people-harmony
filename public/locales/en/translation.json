@@ -230,6 +230,7 @@
         "deleteConfirm": "Confirm",
         "form": {
             "name": "Department Name",
+            "head": "Manager / Head",
             "headId": "Head Employee ID",
             "headName": "Head Name"
         },

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'http://localhost:5000/api', // Web can access localhost
+    baseURL: 'http://localhost:5001/api', // Web can access localhost
     headers: {
         'Content-Type': 'application/json',
     },

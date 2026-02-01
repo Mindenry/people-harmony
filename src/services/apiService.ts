@@ -25,6 +25,8 @@ export interface Department {
   nameTh: string;
   parentId: number | null;
   managerId: number | null;
+  managerName?: string;
+  managerImage?: string;
   employeeCount: number;
   createdAt: string;
 }
@@ -193,8 +195,8 @@ export const userApi = {
       joinDate: u.startDate ? u.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
       email: u.email,
       phone: u.phone || "-",
-      salary: 0,
-      profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+      salary: u.baseSalary || 0,
+      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
     }));
   },
   getById: async (id: number): Promise<Employee> => {
@@ -213,8 +215,8 @@ export const userApi = {
       joinDate: u.startDate ? u.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
       email: u.email,
       phone: u.phone || "-",
-      salary: 0,
-      profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+      salary: u.baseSalary || 0,
+      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
     };
   },
   create: async (data: any): Promise<Employee> => {
@@ -233,8 +235,8 @@ export const userApi = {
       joinDate: u.startDate ? u.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
       email: u.email,
       phone: u.phone || "-",
-      salary: 0,
-      profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+      salary: u.baseSalary || 0,
+      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
     };
   },
   update: async (id: number, data: any): Promise<Employee> => {
@@ -253,8 +255,8 @@ export const userApi = {
       joinDate: u.startDate ? u.startDate.split('T')[0] : new Date().toISOString().split('T')[0],
       email: u.email,
       phone: u.phone || "-",
-      salary: 0,
-      profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+      salary: u.baseSalary || 0,
+      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
     };
   },
   delete: async (id: number): Promise<void> => {
@@ -272,7 +274,9 @@ export const departmentApi = {
       nameTh: d.nameTh || d.name,
       parentId: null,
       managerId: d.managerId,
-      employeeCount: 0,
+      managerName: d.manager ? `${d.manager.firstName} ${d.manager.lastName}` : undefined,
+      managerImage: d.manager?.profileImage ? `http://localhost:5001${d.manager.profileImage}` : undefined,
+      employeeCount: d._count?.users || 0,
       createdAt: d.createdAt
     }));
   },
@@ -302,6 +306,19 @@ export const departmentApi = {
   },
   delete: async (id: number): Promise<void> => {
     await api.delete(`/departments/${id}`);
+  }
+};
+
+export const uploadApi = {
+  upload: async (file: File, type: 'file' | 'image' = 'file'): Promise<string> => {
+    const formData = new FormData();
+    formData.append(type === 'image' ? 'image' : 'file', file);
+    const res = await api.post(`/upload${type === 'image' ? '/image' : ''}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return `http://localhost:5001${res.data.url}`;
   }
 };
 

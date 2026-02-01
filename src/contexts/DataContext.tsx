@@ -31,6 +31,8 @@ export interface Department {
     nameTh: string;
     parentId: number | null;
     managerId: number | null;
+    managerName?: string;
+    managerImage?: string;
     employeeCount: number;
     createdAt: string;
 }
@@ -210,6 +212,7 @@ export interface OTRequest {
 interface DataContextType {
     // Data
     employees: Employee[];
+    users: Employee[]; // Alias for employees
     departments: Department[];
     positions: Position[];
     leaveTypes: LeaveType[];
@@ -365,8 +368,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 joinDate: u.startDate ? u.startDate.split('T')[0] : "",
                 email: u.email,
                 phone: u.phone || "-",
-                salary: 0,
-                profileImage: u.profileImage ? `http://localhost:5000${u.profileImage}` : undefined
+                salary: u.baseSalary || 0,
+                profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined
             }));
             setEmployees(mappedEmployees);
 
@@ -375,7 +378,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 setDepartments(deptRes.data.map((d: any) => ({
                     id: d.id, name: d.name, nameTh: d.nameTh || d.name,
                     parentId: null, managerId: d.managerId,
-                    employeeCount: backendUsers.filter((u: any) => u.departmentId === d.id).length,
+                    managerName: d.manager ? `${d.manager.firstName} ${d.manager.lastName}` : undefined,
+                    managerImage: d.manager?.profileImage ? `http://localhost:5001${d.manager.profileImage}` : undefined,
+                    employeeCount: d._count?.users || 0,
                     createdAt: d.createdAt
                 })));
             }
@@ -427,6 +432,25 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 approvedBy: ot.approverId
             }));
             setOTRequests(mappedOT);
+
+            // Payroll Records
+            if (payrollRes.data) {
+                setPayrollRecords(payrollRes.data.map((p: any) => ({
+                    id: p.id,
+                    employeeId: p.userId,
+                    employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
+                    period: p.period,
+                    baseSalary: p.baseSalary,
+                    allowances: p.allowances,
+                    deductions: p.deductions,
+                    overtime: p.overtime,
+                    bonus: p.bonus,
+                    netSalary: p.netSalary,
+                    status: p.status,
+                    calculatedAt: p.calculatedAt,
+                    paidAt: p.paidAt
+                })));
+            }
 
             // Resignations
             const mappedResig: Resignation[] = (resigRes.data || []).map((r: any) => ({
@@ -566,7 +590,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 lastName: data.name?.split(' ').slice(1).join(' '),
                 phone: data.phone,
                 departmentId: data.departmentId,
-                positionId: data.positionId
+                positionId: data.positionId,
+                baseSalary: data.salary
             });
             toast.success("อัปเดตข้อมูลพนักงานเรียบร้อย");
             fetchData();
@@ -715,13 +740,34 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updateResignationChecklist = () => { };
     const addPayrollRecord = () => { };
     const updatePayrollRecord = () => { };
-    const calculatePayroll = () => { };
+    const calculatePayroll = async (employeeId: number, period: string) => {
+        try {
+            const emp = employees.find(e => e.id === employeeId);
+            if (!emp) return;
+
+            await api.post('/payroll-records', {
+                userId: employeeId,
+                period: period,
+                baseSalary: emp.salary,
+                allowances: 0,
+                deductions: 0,
+                bonus: 0,
+                overtime: 0,
+                status: 'Draft'
+            });
+            fetchData();
+            toast.success(`Calculated payroll for ${emp.name}`);
+        } catch (e) {
+            console.error("Calculation failed", e);
+            toast.error("Failed to calculate payroll");
+        }
+    };
     const approvePayroll = () => { };
     const markPayrollPaid = () => { };
 
     return (
         <DataContext.Provider value={{
-            employees, departments, positions, leaveTypes, leaveRequests, attendances, shifts, timeGroups,
+            employees, users: employees, departments, positions, leaveTypes, leaveRequests, attendances, shifts, timeGroups,
             approvals, probations, resignations, news, payrollRecords, otRequests,
             addEmployee, updateEmployee, deleteEmployee,
             addDepartment, updateDepartment, deleteDepartment,

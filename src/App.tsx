@@ -46,6 +46,7 @@ import ResignationManagement from "@/pages/resignation/ResignationManagement";
 import ApprovalList from "@/pages/approvals/ApprovalList";
 import ApprovalSettings from "@/pages/approvals/ApprovalSettings";
 import PayrollList from "@/pages/payroll/PayrollList";
+import EmployeeSalary from "@/pages/payroll/EmployeeSalary";
 import PayrollItems from "@/pages/payroll/PayrollItems";
 import CalculationFormat from "@/pages/payroll/CalculationFormat";
 import Payslip from "@/pages/payroll/Payslip";

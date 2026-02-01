@@ -9,7 +9,16 @@ import {
   Layers,
   Database,
   MoreVertical,
+  User,
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,7 +51,7 @@ import { useData, Department as ContextDepartment } from "@/contexts/DataContext
 
 export default function Departments() {
   const { t } = useTranslation();
-  const { departments, addDepartment, updateDepartment, deleteDepartment } = useData(); // Ensure 'user' is from auth or context? useAuth is better for 'user' usually, but let's see imports.
+  const { departments, addDepartment, updateDepartment, deleteDepartment, users } = useData();
   // Actually useAuth is imported on line 32.
   // useData return departments, add/upd/del.
 
@@ -54,8 +63,7 @@ export default function Departments() {
   const [newDepartment, setNewDepartment] = useState({
     name: "",
     nameTh: "",
-    headId: "",
-    headName: "",
+    managerId: "0",
   });
 
   // const { user } = useAuth(); // Already imported
@@ -71,11 +79,10 @@ export default function Departments() {
       addDepartment({
         name: newDepartment.name,
         nameTh: newDepartment.nameTh || newDepartment.name,
-        managerId: null, // Placeholder or parse from headId? Backend expects managerId (number)
+        managerId: newDepartment.managerId && newDepartment.managerId !== "0" ? Number(newDepartment.managerId) : null,
         parentId: null,
-        // For simplicity, we just send name/nameTh. Manager linking might require employee lookup.
       });
-      setNewDepartment({ name: "", nameTh: "", headId: "", headName: "" });
+      setNewDepartment({ name: "", nameTh: "", managerId: "0" });
       setIsAddDialogOpen(false);
     }
   };
@@ -85,10 +92,10 @@ export default function Departments() {
       updateDepartment(selectedDepartment.id, {
         name: newDepartment.name,
         nameTh: newDepartment.nameTh,
-        // managerId handling omitted for now as it needs UI to select user
+        managerId: newDepartment.managerId && newDepartment.managerId !== "0" ? Number(newDepartment.managerId) : null,
       });
       setSelectedDepartment(null);
-      setNewDepartment({ name: "", nameTh: "", headId: "", headName: "" });
+      setNewDepartment({ name: "", nameTh: "", managerId: "0" });
       setIsEditDialogOpen(false);
     }
   };
@@ -104,10 +111,9 @@ export default function Departments() {
   const openEditDialog = (dept: ContextDepartment) => {
     setSelectedDepartment(dept);
     setNewDepartment({
-      name: dept.name,
-      nameTh: dept.nameTh || "",
-      headId: "", // Context dept doesn't have headId field directly displayed in simple type
-      headName: "",
+        name: dept.name,
+        nameTh: dept.nameTh || "",
+        managerId: dept.managerId ? String(dept.managerId) : "0",
     });
     setIsEditDialogOpen(true);
   };
@@ -228,7 +234,33 @@ export default function Departments() {
                         onChange={(e) => setNewDepartment({ ...newDepartment, nameTh: e.target.value })}
                       />
                     </div>
-                    {/* Head ID/Name fields hidden for now as they require complex selector */}
+                    <div className="space-y-2">
+                      <Label htmlFor="add-manager">{t('departments.form.head')}</Label>
+                      <Select
+                        value={newDepartment.managerId}
+                        onValueChange={(value) => setNewDepartment({ ...newDepartment, managerId: value })}
+                      >
+                        <SelectTrigger id="add-manager">
+                          <SelectValue placeholder="Select Manager" />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-[300px]">
+                          <SelectItem value="0" className="text-gray-400">None</SelectItem>
+                          {users
+                            .filter(u => u.status === 'Active')
+                            .map((user) => (
+                            <SelectItem key={user.id} value={String(user.id)}>
+                              <div className="flex items-center gap-2">
+                                <Avatar className="h-5 w-5">
+                                  <AvatarImage src={user.profileImage} />
+                                  <AvatarFallback className="text-[10px]">{user.name.substring(0,2)}</AvatarFallback>
+                                </Avatar>
+                                <span>{user.name}</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>{t('employees.dialog.actions.cancel')}</Button>
@@ -263,8 +295,32 @@ export default function Departments() {
                           <span className="font-medium text-gray-900">{dept.nameTh || dept.name}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-gray-600 font-medium">-</td>
-                      <td className="px-6 py-4 text-gray-600 font-medium">-</td>
+                      <td className="px-6 py-4">
+                        {dept.managerId ? (
+                           <div className="flex items-center gap-2">
+                            <span className="text-gray-500 font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">
+                              ID: {dept.managerId}
+                            </span>
+                           </div>
+                        ) : (
+                          <span className="text-gray-400 text-sm">-</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        {dept.managerName ? (
+                          <div className="flex items-center gap-2">
+                             <Avatar className="h-8 w-8 border border-orange-100">
+                                <AvatarImage src={dept.managerImage} alt={dept.managerName} className="object-cover" />
+                                <AvatarFallback className="bg-orange-100 text-orange-700 text-xs">
+                                  {dept.managerName.substring(0, 2).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <span className="font-medium text-gray-700">{dept.managerName}</span>
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-sm">-</span>
+                        )}
+                      </td>
                       <td className="px-6 py-4 text-center">
                         <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-sm font-medium bg-orange-50 text-orange-700 border border-orange-100">
                           {dept.employeeCount} คน
@@ -356,6 +412,33 @@ export default function Departments() {
                   value={newDepartment.nameTh}
                   onChange={(e) => setNewDepartment({ ...newDepartment, nameTh: e.target.value })}
                 />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-manager">{t('departments.form.head')}</Label>
+                <Select
+                  value={newDepartment.managerId}
+                  onValueChange={(value) => setNewDepartment({ ...newDepartment, managerId: value })}
+                >
+                  <SelectTrigger id="edit-manager">
+                    <SelectValue placeholder="Select Manager" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    <SelectItem value="0" className="text-gray-400">None</SelectItem>
+                    {users
+                      .filter(u => u.status === 'Active')
+                      .map((user) => (
+                      <SelectItem key={user.id} value={String(user.id)}>
+                        <div className="flex items-center gap-2">
+                          <Avatar className="h-5 w-5">
+                            <AvatarImage src={user.profileImage} />
+                            <AvatarFallback className="text-[10px]">{user.name.substring(0,2)}</AvatarFallback>
+                          </Avatar>
+                          <span>{user.name}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <DialogFooter>

@@ -35,7 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
-import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
+
 
 interface NavItem {
   key: string;
@@ -331,7 +331,7 @@ export function AppSidebar({
 
       {/* Footer */}
       <div className="p-4 border-t border-[#FED7AA] bg-[#FFF7ED]">
-        <LanguageSwitcher />
+
       </div>
     </aside>
   );

@@ -46,10 +46,13 @@ import {
     ChevronLeft,
     ChevronRight,
     Megaphone,
+    Image as ImageIcon,
+    Upload,
+    X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { newsApi, NewsItem } from "@/services/apiService";
+import { newsApi, uploadApi, NewsItem } from "@/services/apiService";
 import { toast } from "sonner";
 
 type DialogMode = "add" | "edit" | "view" | null;
@@ -100,6 +103,8 @@ export default function CompanyNews() {
         content: "",
         type: "General" as NewsItem["type"],
         isPublished: true,
+        image: undefined as File | undefined,
+        imageUrl: "",
     });
 
     if (isLoading) {
@@ -127,6 +132,8 @@ export default function CompanyNews() {
             content: "",
             type: activeTab,
             isPublished: true,
+            image: undefined,
+            imageUrl: "",
         });
         setDialogMode("add");
     };
@@ -137,7 +144,9 @@ export default function CompanyNews() {
             title: item.title,
             content: item.content,
             type: item.type,
-            isPublished: item.isPublished,
+            isPublished: true, // Mock value as backend doesn't have status
+            image: undefined,
+            imageUrl: item.imageUrl || "",
         });
         setDialogMode("edit");
     };
@@ -147,9 +156,19 @@ export default function CompanyNews() {
         setDialogMode("view");
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (!formData.title || !formData.content) {
             return;
+        }
+
+        let uploadedImageUrl = formData.imageUrl;
+        if (formData.image) {
+            try {
+                uploadedImageUrl = await uploadApi.upload(formData.image, "image");
+            } catch (error) {
+                toast.error("Upload failed");
+                return;
+            }
         }
 
         if (dialogMode === "add") {
@@ -159,6 +178,7 @@ export default function CompanyNews() {
                 content: formData.content,
                 type: formData.type,
                 pinned: false,
+                image: uploadedImageUrl,
             });
         } else if (dialogMode === "edit" && selectedNews) {
             updateMutation.mutate({
@@ -168,6 +188,7 @@ export default function CompanyNews() {
                     titleTh: formData.title,
                     content: formData.content,
                     type: formData.type,
+                    image: uploadedImageUrl,
                 }
             });
         }
@@ -301,7 +322,7 @@ export default function CompanyNews() {
                                     </td>
                                     <td className="px-6 py-4 text-gray-700 font-medium">
                                         <div className="flex items-center gap-2">
-                                            {item.isPinned && (
+                                            {item.pinned && (
                                                 <Pin className="h-4 w-4 text-orange-500" />
                                             )}
                                             {item.title}
@@ -311,26 +332,18 @@ export default function CompanyNews() {
                                         {item.content}
                                     </td>
                                     <td className="px-6 py-4 text-gray-600 text-sm">
-                                        {item.createdAt}
+                                        {item.date}
                                     </td>
                                     <td className="px-6 py-4 text-center">
                                         <button
                                             onClick={() => handleTogglePublish(item)}
                                             className="focus:outline-none"
                                         >
-                                            {item.isPublished ? (
-                                                <div className="flex justify-center">
-                                                    <div className="h-6 w-6 rounded-full border-2 border-green-500 flex items-center justify-center hover:bg-green-50 transition-colors">
-                                                        <CheckCircle2 className="h-4 w-4 text-green-500" />
-                                                    </div>
+                                           <div className="flex justify-center">
+                                                <div className="h-6 w-6 rounded-full border-2 border-green-500 flex items-center justify-center hover:bg-green-50 transition-colors">
+                                                    <CheckCircle2 className="h-4 w-4 text-green-500" />
                                                 </div>
-                                            ) : (
-                                                <div className="flex justify-center">
-                                                    <div className="h-6 w-6 rounded-full border-2 border-red-500 flex items-center justify-center hover:bg-red-50 transition-colors">
-                                                        <XCircle className="h-4 w-4 text-red-500" />
-                                                    </div>
-                                                </div>
-                                            )}
+                                            </div>
                                         </button>
                                     </td>
                                     <td className="px-6 py-4">
@@ -375,7 +388,7 @@ export default function CompanyNews() {
                                                             size="icon"
                                                             className={cn(
                                                                 "h-8 w-8 rounded-full",
-                                                                item.isPinned
+                                                                item.pinned
                                                                     ? "border-orange-400 bg-orange-50 text-orange-600"
                                                                     : "border-gray-200 text-gray-400 hover:bg-gray-50"
                                                             )}
@@ -385,7 +398,7 @@ export default function CompanyNews() {
                                                         </Button>
                                                     </TooltipTrigger>
                                                     <TooltipContent>
-                                                        {item.isPinned ? "ยกเลิกปักหมุด" : "ปักหมุด"}
+                                                        {item.pinned ? "ยกเลิกปักหมุด" : "ปักหมุด"}
                                                     </TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
@@ -506,6 +519,39 @@ export default function CompanyNews() {
                             />
                         </div>
                         <div className="space-y-2">
+                            <Label>รูปภาพปก</Label>
+                            <div className="flex flex-col gap-3">
+                                {(formData.imageUrl || formData.image) && (
+                                    <div className="relative w-full h-40 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                                         <img 
+                                            src={formData.image ? URL.createObjectURL(formData.image) : formData.imageUrl} 
+                                            alt="Preview" 
+                                            className="w-full h-full object-cover"
+                                         />
+                                         <button 
+                                            className="absolute top-2 right-2 p-1 bg-white/80 rounded-full hover:bg-white text-gray-600"
+                                            onClick={() => setFormData({...formData, image: undefined, imageUrl: ""})}
+                                         >
+                                            <X className="h-4 w-4" />
+                                         </button>
+                                    </div>
+                                )}
+                                <div className="flex items-center gap-2">
+                                    <Input
+                                        id="picture" 
+                                        type="file" 
+                                        accept="image/*"
+                                        className="cursor-pointer"
+                                        onChange={(e) => {
+                                            if (e.target.files && e.target.files[0]) {
+                                                setFormData({ ...formData, image: e.target.files[0] });
+                                            }
+                                        }} 
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="space-y-2">
                             <Label>
                                 เนื้อหา <span className="text-red-500">*</span>
                             </Label>
@@ -577,6 +623,11 @@ export default function CompanyNews() {
                     </DialogHeader>
                     {selectedNews && (
                         <div className="space-y-4 py-4">
+                            {selectedNews.imageUrl && (
+                                <div className="w-full h-48 bg-gray-100 rounded-lg overflow-hidden mb-4">
+                                    <img src={selectedNews.imageUrl} alt={selectedNews.title} className="w-full h-full object-cover" />
+                                </div>
+                            )}
                             <div>
                                 <Label className="text-gray-500 text-sm">หัวข้อ</Label>
                                 <p className="text-lg font-medium text-gray-800 mt-1">
@@ -598,16 +649,12 @@ export default function CompanyNews() {
                                 </div>
                                 <div>
                                     <Label className="text-gray-500">วันที่สร้าง</Label>
-                                    <p className="text-gray-800 mt-1">{selectedNews.createdAt}</p>
+                                    <p className="text-gray-800 mt-1">{selectedNews.date}</p>
                                 </div>
                                 <div>
                                     <Label className="text-gray-500">สถานะ</Label>
                                     <p className="mt-1">
-                                        {selectedNews.isPublished ? (
-                                            <span className="text-green-600">เผยแพร่</span>
-                                        ) : (
-                                            <span className="text-red-600">ไม่เผยแพร่</span>
-                                        )}
+                                        <span className="text-green-600">เผยแพร่</span>
                                     </p>
                                 </div>
                             </div>

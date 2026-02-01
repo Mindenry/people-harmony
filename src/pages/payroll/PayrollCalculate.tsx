@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
     Calculator,
     Search,
@@ -97,17 +97,78 @@ export default function PayrollCalculate() {
     const { employees, payrollRecords, calculatePayroll } = useData();
     const [searchTerm, setSearchTerm] = useState("");
     const [activeTab, setActiveTab] = useState<"leave" | "overtime">("leave");
-    const [periods, setPeriods] = useState<PayrollPeriod[]>(mockPayrollPeriods);
-    const [selectedItem, setSelectedItem] = useState<PayrollSubItem | null>(
-        periods[0]?.subItems[0] || null
-    );
-    const [detailDialogOpen, setDetailDialogOpen] = useState(false);
+    
+    // Group records by period to create "Periods" list dynamically
+    const periods: PayrollPeriod[] = useMemo(() => {
+        const groups: { [key: string]: PayrollSubItem } = {};
+        
+        payrollRecords.forEach(record => {
+            const periodKey = record.period; // e.g. "2025-02"
+            if (!groups[periodKey]) {
+                const [year, month] = periodKey.split('-').map(Number);
+                const date = new Date(year, month - 1);
+                const thaiMonth = date.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+                
+                groups[periodKey] = {
+                    id: parseInt(periodKey.replace('-', '')),
+                    name: thaiMonth,
+                    period: periodKey,
+                    paymentMethod: "โอนเข้าบัญชี",
+                    taxInfo: "ภาษีบุคคลธรรมดา",
+                    employeeCount: 0,
+                    totalSalary: 0,
+                    netSalary: 0,
+                    status: "calculated" as const // Default to calculated if records exist
+                };
+            }
+            
+            groups[periodKey].employeeCount++;
+            groups[periodKey].totalSalary += record.baseSalary;
+            groups[periodKey].netSalary += record.netSalary;
+        });
+
+        // Convert to array and group by year
+        const subItems = Object.values(groups).sort((a, b) => b.period.localeCompare(a.period));
+        
+        // Simple grouping by year for now
+        const yearGroups: { [key: string]: PayrollPeriod } = {};
+        subItems.forEach(item => {
+            const year = item.period.split('-')[0];
+            if (!yearGroups[year]) {
+                yearGroups[year] = {
+                    id: parseInt(year),
+                    name: year,
+                    isExpanded: true,
+                    subItems: []
+                };
+            }
+            yearGroups[year].subItems.push(item);
+        });
+
+        return Object.values(yearGroups).sort((a, b) => b.name.localeCompare(a.name));
+    }, [payrollRecords]);
+
+    const [expandedPeriodIds, setExpandedPeriodIds] = useState<number[]>([]);
+    
+    // Auto-expand all years initially
+    useEffect(() => {
+        setExpandedPeriodIds(periods.map(p => p.id));
+    }, [periods.length]);
+
+    const [selectedItem, setSelectedItem] = useState<PayrollSubItem | null>(null);
+
+    // Auto-select first item if available and nothing selected
+    useEffect(() => {
+        if (!selectedItem && periods.length > 0 && periods[0].subItems.length > 0) {
+            setSelectedItem(periods[0].subItems[0]);
+        }
+    }, [periods, selectedItem]);
 
     const toggleExpand = (periodId: number) => {
-        setPeriods(
-            periods.map((p) =>
-                p.id === periodId ? { ...p, isExpanded: !p.isExpanded } : p
-            )
+        setExpandedPeriodIds(prev => 
+            prev.includes(periodId) 
+                ? prev.filter(id => id !== periodId)
+                : [...prev, periodId]
         );
     };
 
@@ -117,30 +178,21 @@ export default function PayrollCalculate() {
 
     const handleRecalculate = () => {
         if (selectedItem) {
-            // Simulate recalculation
-            employees.forEach((emp) => {
+            // Recalculate for all active employees for this period
+             employees.forEach((emp) => {
                 if (emp.status === "Active") {
-                    calculatePayroll(emp.id, "2025-02");
+                    calculatePayroll(emp.id, selectedItem.period);
                 }
             });
-            toast.success("คำนวณเงินเดือนใหม่เรียบร้อย");
+            toast.success("กำลังคำนวณเงินเดือนใหม่...");
         }
     };
 
     const handleClosePeriod = () => {
-        if (selectedItem) {
-            setPeriods(
-                periods.map((p) => ({
-                    ...p,
-                    subItems: p.subItems.map((item) =>
-                        item.id === selectedItem.id ? { ...item, status: "closed" as const } : item
-                    ),
-                }))
-            );
-            setSelectedItem({ ...selectedItem, status: "closed" });
-            toast.success("ปิดรอบเงินเดือนเรียบร้อย");
-        }
+        toast.info("ฟังก์ชันปิดรอบยังไม่เปิดใช้งาน");
     };
+
+    const [detailDialogOpen, setDetailDialogOpen] = useState(false);
 
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat("th-TH", {
@@ -239,7 +291,7 @@ export default function PayrollCalculate() {
                                                 className="flex items-center gap-2 px-4 py-3 cursor-pointer hover:bg-gray-50 bg-gray-50/50"
                                                 onClick={() => toggleExpand(period.id)}
                                             >
-                                                {period.isExpanded ? (
+                                                {expandedPeriodIds.includes(period.id) ? (
                                                     <ChevronDown className="h-4 w-4 text-gray-400" />
                                                 ) : (
                                                     <ChevronRight className="h-4 w-4 text-gray-400" />
@@ -251,7 +303,7 @@ export default function PayrollCalculate() {
                                                     ({period.subItems.length})
                                                 </span>
                                             </div>
-                                            {period.isExpanded && (
+                                            {expandedPeriodIds.includes(period.id) && (
                                                 <div className="bg-white">
                                                     {period.subItems.map((item) => (
                                                         <div

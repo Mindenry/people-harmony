@@ -40,12 +40,16 @@ import { toast } from "sonner";
 type DialogMode = "view" | "edit" | null;
 
 export default function PayrollList() {
-  const { payrollRecords, employees, updatePayrollRecord, calculatePayroll } = useData();
+  const { payrollRecords, employees, updatePayrollRecord, calculatePayroll, updateEmployee } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [selectedPayroll, setSelectedPayroll] = useState<PayrollRecord | null>(null);
+
+  const [salaryDialog, setSalaryDialog] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState<{ id: number; name: string; salary: number; } | null>(null);
+  const [salaryInput, setSalaryInput] = useState("");
 
   // Form state for editing
   const [formData, setFormData] = useState({
@@ -131,6 +135,19 @@ export default function PayrollList() {
       style: "currency",
       currency: "THB",
     }).format(amount);
+  };
+
+  const handleEditSalary = (emp: any) => {
+    setEditingEmployee({ id: emp.id, name: emp.nameTh || emp.name, salary: emp.salary });
+    setSalaryInput(emp.salary.toString());
+  };
+
+  const saveBaseSalary = () => {
+    if (editingEmployee) {
+      updateEmployee(editingEmployee.id, { salary: parseFloat(salaryInput) });
+      setEditingEmployee(null);
+      toast.success("บันทึกเงินเดือนพื้นฐานเรียบร้อย");
+    }
   };
 
   return (
@@ -232,6 +249,14 @@ export default function PayrollList() {
               <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-4 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
                 ดาวน์โหลด
+              </Button>
+              <Button 
+                variant="outline" 
+                className="h-10 px-4 rounded-lg font-medium border-orange-300 text-orange-600 hover:bg-orange-50"
+                onClick={() => setSalaryDialog(true)}
+              >
+                <Edit className="h-4 w-4 mr-2" />
+                จัดการฐานเงินเดือน
               </Button>
             </div>
           </div>
@@ -509,6 +534,73 @@ export default function PayrollList() {
             <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleSave}>
               บันทึก
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* Manage Base Salary Dialog */}
+      <Dialog open={salaryDialog} onOpenChange={setSalaryDialog}>
+        <DialogContent className="max-w-4xl max-h-[80vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>จัดการฐานเงินเดือนพนักงาน</DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-auto py-4">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0">
+                <tr className="border-b border-orange-100">
+                  <th className="px-4 py-3">พนักงาน</th>
+                  <th className="px-4 py-3">ตำแหน่ง</th>
+                  <th className="px-4 py-3 text-right">เงินเดือนปัจจุบัน</th>
+                  <th className="px-4 py-3 text-center">แก้ไข</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {employees.filter(e => e.status === 'Active').map((emp) => (
+                  <tr key={emp.id} className="hover:bg-orange-50/30">
+                    <td className="px-4 py-3 font-medium">{emp.nameTh || emp.name}</td>
+                    <td className="px-4 py-3 text-gray-600">{emp.position}</td>
+                    <td className="px-4 py-3 text-right text-green-600 font-medium">
+                      {editingEmployee?.id === emp.id ? (
+                        <div className="flex items-center justify-end gap-2">
+                          <Input 
+                            type="number" 
+                            className="w-24 h-8 text-right"
+                            value={salaryInput}
+                            onChange={(e) => setSalaryInput(e.target.value)}
+                            autoFocus
+                          />
+                        </div>
+                      ) : (
+                        formatCurrency(emp.salary)
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      {editingEmployee?.id === emp.id ? (
+                        <div className="flex items-center justify-center gap-2">
+                           <Button size="sm" className="h-7 w-7 p-0 bg-green-600 hover:bg-green-700" onClick={saveBaseSalary}>
+                            <ChevronRight className="h-4 w-4 text-white" />
+                           </Button>
+                           <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => setEditingEmployee(null)}>
+                            <Plus className="h-4 w-4 rotate-45 text-gray-500" />
+                           </Button>
+                        </div>
+                      ) : (
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 text-gray-400 hover:text-orange-600"
+                          onClick={() => handleEditSalary(emp)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setSalaryDialog(false)}>ปิด</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
