@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -162,7 +162,7 @@ const navigation: NavItem[] = [
         href: "/payroll/employees",
       },
       {
-        key: "menu.userManagement",
+        key: "menu.payslip",
         icon: Receipt,
         href: "/payroll/payslip",
       }
@@ -178,7 +178,7 @@ const navigation: NavItem[] = [
         href: "/settings/organization",
       },
       {
-        key: "ตั้งค่าบริษัท",
+        key: "menu.companySettings",
         icon: Building2,
         href: "/settings/company",
       },
@@ -195,17 +195,14 @@ interface SidebarItemProps {
   item: NavItem;
   isCollapsed: boolean;
   onToggle: () => void;
+  isOpen: boolean;
+  onOpenChange: (key: string | null) => void;
+  itemKey: string;
 }
 
-function SidebarItem({ item, isCollapsed, onToggle }: SidebarItemProps) {
+function SidebarItem({ item, isCollapsed, onToggle, isOpen, onOpenChange, itemKey }: SidebarItemProps) {
   const location = useLocation();
   const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(() => {
-    if (item.children) {
-      return item.children.some((child) => child.href === location.pathname);
-    }
-    return false;
-  });
 
   const hasChildren = item.children && item.children.length > 0;
   const Icon = item.icon;
@@ -218,13 +215,14 @@ function SidebarItem({ item, isCollapsed, onToggle }: SidebarItemProps) {
           onClick={() => {
             if (isCollapsed) {
               onToggle(); // Auto-expand if collapsed
-              setIsOpen(true);
+              onOpenChange(itemKey);
             } else {
-              setIsOpen(!isOpen);
+              // Accordion behavior: close others when opening this one
+              onOpenChange(isOpen ? null : itemKey);
             }
           }}
           className={cn(
-            "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
+            "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ease-in-out",
             isOpen ? "text-[#C2410C] bg-orange-50" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
           )}
         >
@@ -232,24 +230,38 @@ function SidebarItem({ item, isCollapsed, onToggle }: SidebarItemProps) {
           {!isCollapsed && (
             <>
               <span className="flex-1 text-left truncate">{title}</span>
-              {isOpen ? (
-                <ChevronDown className="h-4 w-4 shrink-0 transition-transform" />
-              ) : (
-                <ChevronRight className="h-4 w-4 shrink-0 transition-transform" />
-              )}
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 shrink-0 transition-transform duration-300 ease-in-out",
+                  isOpen ? "rotate-0" : "-rotate-90"
+                )}
+              />
             </>
           )}
         </button>
-        {!isCollapsed && isOpen && (
-          <div className="mt-1 ml-4 pl-4 border-l-2 border-orange-100 space-y-1">
-            {item.children!.map((child) => (
-              <SidebarItem
-                key={child.href}
-                item={child}
-                isCollapsed={isCollapsed}
-                onToggle={onToggle}
-              />
-            ))}
+        {!isCollapsed && (
+          <div
+            className={cn(
+              "overflow-hidden transition-all duration-500 ease-in-out",
+              isOpen ? "max-h-[500px] opacity-100 mt-1" : "max-h-0 opacity-0 mt-0"
+            )}
+            style={{
+              transitionProperty: 'max-height, opacity, margin-top',
+            }}
+          >
+            <div className="ml-4 pl-4 border-l-2 border-orange-100 space-y-1">
+              {item.children!.map((child) => (
+                <SidebarItem
+                  key={child.href}
+                  item={child}
+                  isCollapsed={isCollapsed}
+                  onToggle={onToggle}
+                  isOpen={false}
+                  onOpenChange={onOpenChange}
+                  itemKey={child.href || ''}
+                />
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -304,6 +316,34 @@ export function AppSidebar({
   onToggle,
 }: AppSidebarProps) {
   const { t } = useTranslation();
+  const location = useLocation();
+  
+  // Find which menu should be open based on current pathname
+  const getInitialOpenKey = (): string | null => {
+    for (const item of navigation) {
+      if (item.children) {
+        const hasActiveChild = item.children.some((child) => {
+          if (!child.href) return false;
+          return location.pathname === child.href || location.pathname.startsWith(child.href + '/');
+        });
+        if (hasActiveChild) {
+          return item.key;
+        }
+      }
+    }
+    return null;
+  };
+  
+  const [openKey, setOpenKey] = useState<string | null>(getInitialOpenKey);
+  
+  // Update open key when location changes
+  useEffect(() => {
+    const newOpenKey = getInitialOpenKey();
+    if (newOpenKey !== openKey) {
+      setOpenKey(newOpenKey);
+    }
+  }, [location.pathname]);
+  
   return (
     <aside
       className={cn(
@@ -336,6 +376,9 @@ export function AppSidebar({
             item={item}
             isCollapsed={isCollapsed}
             onToggle={onToggle}
+            isOpen={openKey === item.key}
+            onOpenChange={setOpenKey}
+            itemKey={item.key}
           />
         ))}
       </nav>

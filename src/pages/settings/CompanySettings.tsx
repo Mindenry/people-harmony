@@ -6,8 +6,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { companyApi, CompanyConfig } from "@/services/apiService";
+import { useTranslation } from "react-i18next";
 
 export default function CompanySettings() {
+  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState<CompanyConfig>({
@@ -42,7 +44,7 @@ export default function CompanySettings() {
         });
       } catch (error: any) {
         console.error("Error loading company config:", error);
-        toast.error("ไม่สามารถโหลดข้อมูลได้");
+        toast.error(t("companySettings.loadError"));
       } finally {
         setIsLoading(false);
       }
@@ -57,30 +59,32 @@ export default function CompanySettings() {
 
       // Validation
       if (!formData.name.trim()) {
-        toast.error("กรุณากรอกชื่อบริษัท");
+        toast.error(t("companySettings.validation.companyNameRequired"));
         return;
       }
 
       if (formData.locationVerificationEnabled) {
         if (!formData.location?.lat || !formData.location?.lng) {
-          toast.error("กรุณากรอกตำแหน่งที่ตั้ง (Latitude และ Longitude)");
+          toast.error(t("companySettings.validation.locationLatLngRequired"));
           return;
         }
         if (!formData.location?.address) {
-          toast.error("กรุณากรอกที่อยู่");
+          toast.error(t("companySettings.validation.addressRequired"));
           return;
         }
         if (!formData.location?.radius || formData.location.radius <= 0) {
-          toast.error("กรุณากรอกรัศมีที่อนุญาต (เป็นเมตร)");
+          toast.error(t("companySettings.validation.radiusRequired"));
           return;
         }
       }
 
       await companyApi.updateConfig(formData);
-      toast.success("บันทึกการตั้งค่าสำเร็จ");
+      toast.success(t("companySettings.saveSuccess"));
     } catch (error: any) {
       console.error("Error saving company config:", error);
-      toast.error(error.response?.data?.message || "ไม่สามารถบันทึกข้อมูลได้");
+      toast.error(
+        error.response?.data?.message || t("companySettings.saveError")
+      );
     } finally {
       setIsSaving(false);
     }
@@ -107,7 +111,9 @@ export default function CompanySettings() {
       <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">กำลังโหลดข้อมูล...</p>
+          <p className="text-gray-600">
+            {t("companySettings.loading") || t("loading")}
+          </p>
         </div>
       </div>
     );
@@ -122,7 +128,9 @@ export default function CompanySettings() {
             <Building2 className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-800">
-            ตั้งค่าบริษัท <span className="text-gray-400 mx-2">/</span> การตั้งค่าการเข้างาน
+            {t("companySettings.title")}{" "}
+            <span className="text-gray-400 mx-2">/</span>{" "}
+            {t("companySettings.subtitle")}
           </h1>
         </div>
 
@@ -132,13 +140,13 @@ export default function CompanySettings() {
             {/* Company Name */}
             <div className="space-y-2">
               <Label htmlFor="name" className="text-base font-semibold text-gray-700">
-                ชื่อบริษัท
+                {t("companySettings.companyName")}
               </Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
-                placeholder="กรอกชื่อบริษัท"
+                placeholder={t("companySettings.companyNamePlaceholder")}
                 className="text-base"
               />
             </div>
@@ -149,10 +157,10 @@ export default function CompanySettings() {
                 <Shield className="h-5 w-5 text-orange-500" />
                 <div>
                   <Label className="text-base font-semibold text-gray-700">
-                    ยืนยันตัวตนด้วยใบหน้า
+                    {t("companySettings.faceVerification")}
                   </Label>
                   <p className="text-sm text-gray-500 mt-1">
-                    เปิดใช้งานการสแกนใบหน้าเพื่อยืนยันตัวตนในการเข้างาน
+                    {t("companySettings.faceVerificationDesc")}
                   </p>
                 </div>
               </div>
@@ -170,10 +178,10 @@ export default function CompanySettings() {
                 <MapPin className="h-5 w-5 text-orange-500" />
                 <div>
                   <Label className="text-base font-semibold text-gray-700">
-                    ตรวจสอบตำแหน่ง
+                    {t("companySettings.locationVerification")}
                   </Label>
                   <p className="text-sm text-gray-500 mt-1">
-                    เปิดใช้งานการตรวจสอบตำแหน่งที่ตั้งในการเข้างาน
+                    {t("companySettings.locationVerificationDesc")}
                   </p>
                 </div>
               </div>
@@ -191,7 +199,7 @@ export default function CompanySettings() {
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="h-5 w-5 text-orange-600" />
                   <h3 className="text-lg font-semibold text-gray-800">
-                    ตำแหน่งที่ตั้งบริษัท
+                    {t("companySettings.locationSectionTitle")}
                   </h3>
                 </div>
 
@@ -244,7 +252,7 @@ export default function CompanySettings() {
 
                 <div className="space-y-2">
                   <Label htmlFor="address" className="text-sm font-medium text-gray-700">
-                    ที่อยู่
+                    {t("companySettings.addressLabel")}
                   </Label>
                   <Input
                     id="address"
@@ -258,14 +266,14 @@ export default function CompanySettings() {
                         radius: formData.location?.radius || 100,
                       })
                     }
-                    placeholder="กรอกที่อยู่บริษัท"
+                    placeholder={t("companySettings.addressPlaceholder")}
                     className="text-base"
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="radius" className="text-sm font-medium text-gray-700">
-                    รัศมีที่อนุญาต (เมตร)
+                    {t("companySettings.radiusLabel")}
                   </Label>
                   <Input
                     id="radius"
@@ -284,7 +292,7 @@ export default function CompanySettings() {
                     className="text-base"
                   />
                   <p className="text-xs text-gray-500">
-                    พนักงานต้องอยู่ภายในรัศมีนี้เพื่อลงเวลาได้
+                    {t("companySettings.radiusHelper")}
                   </p>
                 </div>
               </div>
@@ -294,13 +302,15 @@ export default function CompanySettings() {
             <div className="space-y-4 p-4 bg-blue-50/50 rounded-lg border border-blue-200">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="h-5 w-5 text-blue-600" />
-                <h3 className="text-lg font-semibold text-gray-800">เวลาทำงาน</h3>
+                <h3 className="text-lg font-semibold text-gray-800">
+                  {t("companySettings.workingHoursSectionTitle")}
+                </h3>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="start" className="text-sm font-medium text-gray-700">
-                    เวลาเริ่มงาน
+                    {t("companySettings.workStartLabel")}
                   </Label>
                   <Input
                     id="start"
@@ -318,7 +328,7 @@ export default function CompanySettings() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="end" className="text-sm font-medium text-gray-700">
-                    เวลาสิ้นสุดงาน
+                    {t("companySettings.workEndLabel")}
                   </Label>
                   <Input
                     id="end"
@@ -344,7 +354,9 @@ export default function CompanySettings() {
                 disabled={isSaving}
                 className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-8 py-2.5 text-base font-semibold shadow-md"
               >
-                {isSaving ? "กำลังบันทึก..." : "บันทึกการตั้งค่า"}
+                {isSaving
+                  ? t("companySettings.saving")
+                  : t("companySettings.save")}
               </Button>
             </div>
           </div>

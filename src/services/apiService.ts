@@ -995,3 +995,230 @@ export const companyApi = {
   }
 };
 
+// Payslip Types
+export interface Payslip {
+  id: number;
+  userId: number;
+  user?: {
+    firstName: string;
+    lastName: string;
+    firstNameTh?: string;
+    lastNameTh?: string;
+    employeeId: string;
+  };
+  period: string;
+  month: number;
+  year: number;
+  fileName: string;
+  fileUrl: string;
+  documentType: 'PAYSLIP' | 'TAX' | 'BONUS';
+  generatedAt: string;
+  createdAt: string;
+}
+
+export interface PayslipFormTemplate {
+  id: string;
+  name: string;
+  type: string;
+  taxType: string;
+}
+
+// Payslip API
+export const payslipApi = {
+  // Get my payslips (for employees)
+  getMy: async (): Promise<Payslip[]> => {
+    const res = await api.get('/payroll/my');
+    return res.data.map((p: any) => ({
+      id: p.id,
+      userId: p.userId,
+      period: p.period,
+      month: p.month,
+      year: p.year,
+      fileName: p.fileName,
+      fileUrl: p.fileUrl.startsWith('http') ? p.fileUrl : `http://localhost:5001${p.fileUrl}`,
+      documentType: p.documentType,
+      generatedAt: p.generatedAt,
+      createdAt: p.createdAt
+    }));
+  },
+  
+  // Get all payslips (for HR Admin)
+  getAll: async (): Promise<Payslip[]> => {
+    const res = await api.get('/payroll');
+    return res.data.map((p: any) => ({
+      id: p.id,
+      userId: p.userId,
+      user: p.user ? {
+        firstName: p.user.firstName,
+        lastName: p.user.lastName,
+        firstNameTh: p.user.firstNameTh,
+        lastNameTh: p.user.lastNameTh,
+        employeeId: p.user.employeeId
+      } : undefined,
+      period: p.period,
+      month: p.month,
+      year: p.year,
+      fileName: p.fileName,
+      fileUrl: p.fileUrl.startsWith('http') ? p.fileUrl : `http://localhost:5001${p.fileUrl}`,
+      documentType: p.documentType,
+      generatedAt: p.generatedAt,
+      createdAt: p.createdAt
+    }));
+  },
+  
+  // Upload payslip
+  upload: async (file: File, data: {
+    userId: number;
+    period: string;
+    month: number;
+    year: number;
+    type?: 'PAYSLIP' | 'TAX' | 'BONUS';
+  }): Promise<Payslip> => {
+    const formData = new FormData();
+    formData.append('document', file);
+    formData.append('userId', data.userId.toString());
+    formData.append('period', data.period);
+    formData.append('month', data.month.toString());
+    formData.append('year', data.year.toString());
+    if (data.type) {
+      formData.append('type', data.type);
+    }
+    
+    const res = await api.post('/payroll/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    
+    return {
+      id: res.data.id,
+      userId: res.data.userId,
+      period: res.data.period,
+      month: res.data.month,
+      year: res.data.year,
+      fileName: res.data.fileName,
+      fileUrl: res.data.fileUrl.startsWith('http') ? res.data.fileUrl : `http://localhost:5001${res.data.fileUrl}`,
+      documentType: res.data.documentType,
+      generatedAt: res.data.generatedAt,
+      createdAt: res.data.createdAt
+    };
+  },
+  
+  // Download payslip
+  download: async (id: number): Promise<Blob> => {
+    const res = await api.get(`/payroll/${id}/download`, {
+      responseType: 'blob',
+      validateStatus: (status) => status < 500 // Don't throw on 4xx, we'll handle it
+    });
+    
+    // Check if response is an error (JSON blob)
+    if (res.status >= 400) {
+      try {
+        const text = await res.data.text();
+        const error = JSON.parse(text);
+        throw new Error(error.message || 'Download failed');
+      } catch (parseError) {
+        throw new Error('Download failed');
+      }
+    }
+    
+    // Return the blob
+    return res.data;
+  },
+  
+  // Generate payslip PDF from payroll record
+  generate: async (recordId: number): Promise<{ payroll: Payslip; downloadUrl: string }> => {
+    const res = await api.post('/payroll/generate', { recordId });
+    return {
+      payroll: {
+        id: res.data.payroll.id,
+        userId: res.data.payroll.userId,
+        period: res.data.payroll.period,
+        month: res.data.payroll.month,
+        year: res.data.payroll.year,
+        fileName: res.data.payroll.fileName,
+        fileUrl: res.data.payroll.fileUrl.startsWith('http') ? res.data.payroll.fileUrl : `http://localhost:5001${res.data.payroll.fileUrl}`,
+        documentType: res.data.payroll.documentType,
+        generatedAt: res.data.payroll.generatedAt,
+        createdAt: res.data.payroll.createdAt
+      },
+      downloadUrl: res.data.downloadUrl
+    };
+  },
+  
+  // Generate bulk payslips
+  generateBulk: async (recordIds: number[], period?: string): Promise<{
+    success: number;
+    failed: number;
+    results: Array<{ recordId: number; payrollId: number; employeeId: string; employeeName: string }>;
+    errors: Array<{ recordId: number; error: string }>;
+  }> => {
+    const res = await api.post('/payroll/generate/bulk', { recordIds, period });
+    return res.data;
+  },
+  
+  // Delete payslip
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/payroll/${id}`);
+  },
+  
+  // Send payslip to employee
+  send: async (id: number): Promise<Payslip> => {
+    const res = await api.post(`/payroll/${id}/send`);
+    return {
+      id: res.data.payroll.id,
+      userId: res.data.payroll.userId,
+      period: res.data.payroll.period,
+      month: res.data.payroll.month,
+      year: res.data.payroll.year,
+      fileName: res.data.payroll.fileName,
+      fileUrl: res.data.payroll.fileUrl.startsWith('http') ? res.data.payroll.fileUrl : `http://localhost:5001${res.data.payroll.fileUrl}`,
+      documentType: res.data.payroll.documentType,
+      generatedAt: res.data.payroll.generatedAt,
+      createdAt: res.data.payroll.createdAt
+    };
+  },
+  
+  // Send bulk payslips
+  sendBulk: async (payslipIds: number[]): Promise<{
+    success: number;
+    failed: number;
+    results: Array<{ payslipId: number; userId: number; employeeName: string }>;
+    errors: Array<{ payslipId: number; error: string }>;
+  }> => {
+    const res = await api.post('/payroll/send/bulk', { payslipIds });
+    return res.data;
+  }
+};
+
+// ==================== NOTIFICATION API ====================
+export interface Notification {
+  id: number;
+  userId: number;
+  title: string;
+  message: string;
+  type: 'info' | 'warning' | 'success' | 'error' | 'approval' | 'leave' | 'attendance' | 'news';
+  read: boolean;
+  relatedId?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const notificationApi = {
+  getAll: async (): Promise<Notification[]> => {
+    const res = await api.get('/notifications');
+    return res.data;
+  },
+  
+  markRead: async (id: number): Promise<Notification> => {
+    const res = await api.put(`/notifications/${id}/read`);
+    return res.data;
+  },
+  
+  markAllRead: async (): Promise<void> => {
+    // Mark each unread notification
+    const notifications = await notificationApi.getAll();
+    const unread = notifications.filter(n => !n.read);
+    await Promise.all(unread.map(n => notificationApi.markRead(n.id)));
+  }
+};

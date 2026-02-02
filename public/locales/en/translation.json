@@ -116,7 +116,8 @@
         "organizationManagement": "Organization Management",
         "privacyPolicy": "Privacy Policy",
         "operationHistory": "Operation History",
-        "inviteMembers": "Invite Members"
+        "inviteMembers": "Invite Members",
+        "companySettings": "Company Settings"
     },
     "dashboard": {
         "title": "System Overview",
@@ -382,6 +383,36 @@
                 "limitDays": "Limit retroactive period",
                 "limitDaysUnit": "Days"
             }
+        }
+    },
+    "companySettings": {
+        "title": "Company Settings",
+        "subtitle": "Attendance Settings",
+        "loadError": "Unable to load company settings",
+        "saveSuccess": "Settings saved successfully",
+        "saveError": "Unable to save company settings",
+        "loading": "Loading data...",
+        "saving": "Saving settings...",
+        "save": "Save Settings",
+        "companyName": "Company Name",
+        "companyNamePlaceholder": "Enter company name",
+        "faceVerification": "Face verification",
+        "faceVerificationDesc": "Enable face scan to verify identity when clocking in",
+        "locationVerification": "Location verification",
+        "locationVerificationDesc": "Enable location verification for clock-in",
+        "locationSectionTitle": "Company location",
+        "addressLabel": "Address",
+        "addressPlaceholder": "Enter company address",
+        "radiusLabel": "Allowed radius (meters)",
+        "radiusHelper": "Employees must be within this radius to clock in",
+        "workingHoursSectionTitle": "Working hours",
+        "workStartLabel": "Start time",
+        "workEndLabel": "End time",
+        "validation": {
+            "companyNameRequired": "Please enter company name",
+            "locationLatLngRequired": "Please enter latitude and longitude",
+            "addressRequired": "Please enter address",
+            "radiusRequired": "Please enter allowed radius (meters)"
         }
     }
 }

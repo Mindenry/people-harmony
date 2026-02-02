@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { userApi, leaveApi, attendanceApi, newsApi, departmentApi, probationApi, resignationApi } from "@/services/apiService";
+import { userApi, leaveApi, attendanceApi, newsApi, departmentApi, probationApi, resignationApi, notificationApi } from "@/services/apiService";
+import { Badge } from "@/components/ui/badge";
 import {
   BarChart,
   Bar,
@@ -35,13 +36,56 @@ import {
   AlertTriangle,
   ArrowUpRight,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { X } from "lucide-react";
+
+// Thai holidays data (similar to mobile)
+const yearlyHolidays = [
+  { date: '2026-01-01', key: "newYear", name: "วันขึ้นปีใหม่", nameEn: "New Year's Day" },
+  { date: '2026-02-17', key: 'makhaBucha', name: "วันมาฆบูชา", nameEn: "Makha Bucha Day" },
+  { date: '2026-04-06', key: 'chakri', name: "วันจักรี", nameEn: "Chakri Memorial Day" },
+  { date: '2026-04-13', key: 'songkran', name: "วันสงกรานต์", nameEn: "Songkran Festival" },
+  { date: '2026-04-14', key: 'songkran', name: "วันสงกรานต์", nameEn: "Songkran Festival" },
+  { date: '2026-04-15', key: 'songkran', name: "วันสงกรานต์", nameEn: "Songkran Festival" },
+  { date: '2026-05-01', key: 'laborDay', name: "วันแรงงาน", nameEn: "Labor Day" },
+  { date: '2026-05-04', key: 'coronationDay', name: "วันฉัตรมงคล", nameEn: "Coronation Day" },
+  { date: '2026-05-11', key: 'visakhaBucha', name: "วันวิสาขบูชา", nameEn: "Visakha Bucha Day" },
+  { date: '2026-06-03', key: "queensBirthday", name: "วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าสุทิดา", nameEn: "Queen's Birthday" },
+  { date: '2026-07-09', key: 'asanhaBucha', name: "วันอาสาฬหบูชา", nameEn: "Asanha Bucha Day" },
+  { date: '2026-07-10', key: 'buddhistLent', name: "วันเข้าพรรษา", nameEn: "Buddhist Lent Day" },
+  { date: '2026-07-28', key: "kingsBirthday", name: "วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระวชิรเกล้าเจ้าอยู่หัว", nameEn: "King's Birthday" },
+  { date: '2026-08-12', key: "mothersDay", name: "วันแม่", nameEn: "Mother's Day" },
+  { date: '2026-10-13', key: 'kingBhumibol', name: "วันคล้ายวันสวรรคตพระบาทสมเด็จพระบรมชนกาธิเบศร", nameEn: "King Bhumibol Memorial Day" },
+  { date: '2026-10-23', key: 'chulalongkorn', name: "วันปิยมหาราช", nameEn: "Chulalongkorn Day" },
+  { date: '2026-12-05', key: "fathersDay", name: "วันพ่อ", nameEn: "Father's Day" },
+  { date: '2026-12-10', key: 'constitution', name: "วันรัฐธรรมนูญ", nameEn: "Constitution Day" },
+  { date: '2026-12-31', key: "newYearsEve", name: "วันสิ้นปี", nameEn: "New Year's Eve" },
+];
+
+// Get current year holidays dynamically
+const getCurrentYearHolidays = () => {
+  const currentYear = new Date().getFullYear();
+  return yearlyHolidays.map(holiday => {
+    const date = new Date(holiday.date);
+    date.setFullYear(currentYear);
+    return {
+      ...holiday,
+      date: date.toISOString().split('T')[0],
+      dateObj: date
+    };
+  });
+};
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [calendarMonth, setCalendarMonth] = useState<Date>(new Date());
+  const [notificationOpen, setNotificationOpen] = useState(false);
 
   // Fetch data using React Query
   const { data: employees = [] } = useQuery({ queryKey: ['employees'], queryFn: userApi.getAll });
@@ -51,6 +95,52 @@ export default function Dashboard() {
   const { data: departments = [] } = useQuery({ queryKey: ['departments'], queryFn: departmentApi.getAll });
   const { data: probations = [] } = useQuery({ queryKey: ['probations'], queryFn: probationApi.getAll });
   const { data: resignations = [] } = useQuery({ queryKey: ['resignations'], queryFn: resignationApi.getAll });
+  
+  // Fetch notifications with real-time polling
+  const { data: notifications = [] } = useQuery({ 
+    queryKey: ['notifications'], 
+    queryFn: notificationApi.getAll,
+    refetchInterval: 30000, // Poll every 30 seconds for real-time updates
+  });
+  
+  // Get unread notifications count
+  const unreadCount = useMemo(() => {
+    return notifications.filter(n => !n.read).length;
+  }, [notifications]);
+  
+  // Get current year holidays
+  const currentYearHolidays = useMemo(() => getCurrentYearHolidays(), []);
+  
+  // Get holidays for current month
+  const monthHolidays = useMemo(() => {
+    return currentYearHolidays.filter(h => {
+      const holidayMonth = h.dateObj.getMonth();
+      const holidayYear = h.dateObj.getFullYear();
+      return holidayMonth === calendarMonth.getMonth() && holidayYear === calendarMonth.getFullYear();
+    });
+  }, [calendarMonth, currentYearHolidays]);
+  
+  // Get upcoming holidays (next 5)
+  const upcomingHolidays = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return currentYearHolidays
+      .filter(h => h.dateObj >= today)
+      .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime())
+      .slice(0, 5);
+  }, [currentYearHolidays]);
+  
+  // Check if a date is a holiday
+  const isHoliday = (date: Date): boolean => {
+    const dateStr = date.toISOString().split('T')[0];
+    return currentYearHolidays.some(h => h.date === dateStr);
+  };
+  
+  // Get holiday info for a date
+  const getHolidayInfo = (date: Date) => {
+    const dateStr = date.toISOString().split('T')[0];
+    return currentYearHolidays.find(h => h.date === dateStr);
+  };
 
   // Calculate real stats from data
   const activeEmployees = employees.filter((e) => e.status === "Active").length;
@@ -135,20 +225,125 @@ export default function Dashboard() {
             <p className="text-gray-500 mt-1">{t('dashboard.subtitle')}</p>
           </div>
           <div className="hidden md:flex items-center gap-3">
-            <Link to="/approvals">
-              <Button
-                variant="outline"
-                className="border-orange-200 text-orange-600 hover:bg-orange-50"
-              >
-                <Bell className="h-4 w-4 mr-2" />
-                {t('dashboard.notifications')}
-                {pendingApprovals > 0 && (
-                  <span className="ml-2 px-2 py-0.5 bg-orange-500 text-white text-xs rounded-full">
-                    {pendingApprovals}
-                  </span>
+            <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="border-orange-200 text-orange-600 hover:bg-orange-50 relative"
+                >
+                  <Bell className="h-4 w-4 mr-2" />
+                  {t('dashboard.notifications')}
+                  {unreadCount > 0 && (
+                    <Badge className="ml-2 bg-orange-500 text-white text-xs rounded-full min-w-[20px] h-5 flex items-center justify-center px-1.5">
+                      {unreadCount}
+                    </Badge>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-96 p-0" align="end">
+                <div className="flex items-center justify-between p-4 border-b">
+                  <h3 className="font-semibold text-gray-800">{t('dashboard.notifications')}</h3>
+                  {unreadCount > 0 && (
+                    <Badge variant="secondary" className="bg-orange-100 text-orange-700">
+                      {unreadCount} {i18n.language === 'th' ? 'รายการใหม่' : 'new'}
+                    </Badge>
+                  )}
+                </div>
+                <ScrollArea className="h-[400px]">
+                  <div className="p-2">
+                    {notifications.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+                        <Bell className="h-12 w-12 mb-3 opacity-30" />
+                        <p className="text-sm">{i18n.language === 'th' ? 'ไม่มีแจ้งเตือน' : 'No notifications'}</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        {notifications.map((notification) => (
+                          <div
+                            key={notification.id}
+                            className={`p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-all ${
+                              !notification.read ? 'bg-orange-50/50 border-l-4 border-orange-500' : 'bg-white'
+                            }`}
+                            onClick={async () => {
+                              // Mark as read
+                              if (!notification.read) {
+                                await notificationApi.markRead(notification.id);
+                                queryClient.invalidateQueries({ queryKey: ['notifications'] });
+                              }
+                              
+                              // Navigate based on notification type
+                              if (notification.type === 'approval' || notification.type === 'leave') {
+                                navigate('/approvals');
+                              } else if (notification.type === 'attendance') {
+                                navigate('/attendance/daily');
+                              } else if (notification.type === 'news') {
+                                navigate('/news');
+                              }
+                              
+                              setNotificationOpen(false);
+                            }}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${
+                                !notification.read ? 'bg-orange-500' : 'bg-transparent'
+                              }`} />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between gap-2 mb-1">
+                                  <p className={`text-sm font-medium text-gray-900 ${
+                                    !notification.read ? 'font-semibold' : 'font-normal'
+                                  }`}>
+                                    {notification.title}
+                                  </p>
+                                  <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap ${
+                                    notification.type === 'approval' || notification.type === 'leave'
+                                      ? 'bg-orange-100 text-orange-700'
+                                      : notification.type === 'attendance'
+                                      ? 'bg-blue-100 text-blue-700'
+                                      : notification.type === 'news'
+                                      ? 'bg-green-100 text-green-700'
+                                      : 'bg-gray-100 text-gray-700'
+                                  }`}>
+                                    {notification.type}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-gray-600 line-clamp-2 mb-2">
+                                  {notification.message}
+                                </p>
+                                <p className="text-xs text-gray-400">
+                                  {new Date(notification.createdAt).toLocaleString(
+                                    i18n.language === 'th' ? 'th-TH' : 'en-US',
+                                    {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    }
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </ScrollArea>
+                {notifications.length > 0 && (
+                  <div className="p-3 border-t bg-gray-50">
+                    <Link to="/approvals">
+                      <Button
+                        variant="ghost"
+                        className="w-full text-orange-600 hover:bg-orange-50"
+                        onClick={() => setNotificationOpen(false)}
+                      >
+                        {i18n.language === 'th' ? 'ดูทั้งหมด' : 'View All'}
+                        <ChevronRight className="h-4 w-4 ml-2" />
+                      </Button>
+                    </Link>
+                  </div>
                 )}
-              </Button>
-            </Link>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
 
@@ -270,6 +465,15 @@ export default function Dashboard() {
                   month={calendarMonth}
                   onMonthChange={setCalendarMonth}
                   className="rounded-lg w-full"
+                  modifiers={{
+                    holiday: (date) => {
+                      const dateStr = date.toISOString().split('T')[0];
+                      return currentYearHolidays.some(h => h.date === dateStr);
+                    }
+                  }}
+                  modifiersClassNames={{
+                    holiday: "bg-blue-100 text-blue-700 font-semibold hover:bg-blue-200"
+                  }}
                   classNames={{
                     head_cell: "text-gray-500 font-medium text-sm w-10",
                     cell: "text-center text-sm p-0 relative [&:has([aria-selected])]:bg-transparent",
@@ -280,6 +484,59 @@ export default function Dashboard() {
                     caption: "flex justify-center pt-1 relative items-center mb-4",
                   }}
                 />
+                
+                {/* Holiday Info for Selected Date */}
+                {date && (() => {
+                  const holiday = getHolidayInfo(date);
+                  if (holiday) {
+                    return (
+                      <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div className="flex items-center gap-2 mb-1">
+                          <CalendarIcon className="h-4 w-4 text-blue-600" />
+                          <span className="text-sm font-semibold text-blue-800">
+                            {i18n.language === 'th' ? holiday.name : holiday.nameEn}
+                          </span>
+                        </div>
+                        <p className="text-xs text-blue-600">
+                          {i18n.language === 'th' ? 'วันหยุดนักขัตฤกษ์' : 'Public Holiday'}
+                        </p>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
+                
+                {/* Upcoming Holidays List */}
+                {upcomingHolidays.length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-gray-200">
+                    <h4 className="text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">
+                      {i18n.language === 'th' ? 'วันหยุดที่จะมาถึง' : 'Upcoming Holidays'}
+                    </h4>
+                    <div className="space-y-2 max-h-32 overflow-y-auto">
+                      {upcomingHolidays.map((holiday, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center gap-2 text-xs cursor-pointer hover:bg-gray-50 p-1 rounded"
+                          onClick={() => {
+                            setDate(holiday.dateObj);
+                            setCalendarMonth(holiday.dateObj);
+                          }}
+                        >
+                          <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                          <span className="text-gray-500 flex-shrink-0">
+                            {holiday.dateObj.toLocaleDateString(i18n.language === 'th' ? 'th-TH' : 'en-US', { 
+                              day: 'numeric', 
+                              month: 'short' 
+                            })}
+                          </span>
+                          <span className="text-gray-700 truncate">
+                            {i18n.language === 'th' ? holiday.name : holiday.nameEn}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 

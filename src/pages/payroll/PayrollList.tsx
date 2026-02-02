@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Search,
   Download,
@@ -40,7 +40,7 @@ import { toast } from "sonner";
 type DialogMode = "view" | "edit" | null;
 
 export default function PayrollList() {
-  const { payrollRecords, employees, updatePayrollRecord, calculatePayroll, updateEmployee } = useData();
+  const { payrollRecords, employees, updatePayrollRecord, calculatePayroll, updateEmployee, fetchData } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
@@ -51,6 +51,29 @@ export default function PayrollList() {
   const [editingEmployee, setEditingEmployee] = useState<{ id: number; name: string; salary: number; } | null>(null);
   const [salaryInput, setSalaryInput] = useState("");
 
+  // Period Selection
+  const currentYear = new Date().getFullYear();
+  const currentMonth = new Date().getMonth() + 1;
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth.toString());
+  const [selectedYear, setSelectedYear] = useState(currentYear.toString());
+
+  const months = [
+    { value: "1", label: "มกราคม" },
+    { value: "2", label: "กุมภาพันธ์" },
+    { value: "3", label: "มีนาคม" },
+    { value: "4", label: "เมษายน" },
+    { value: "5", label: "พฤษภาคม" },
+    { value: "6", label: "มิถุนายน" },
+    { value: "7", label: "กรกฎาคม" },
+    { value: "8", label: "สิงหาคม" },
+    { value: "9", label: "กันยายน" },
+    { value: "10", label: "ตุลาคม" },
+    { value: "11", label: "พฤศจิกายน" },
+    { value: "12", label: "ธันวาคม" },
+  ];
+
+  const years = Array.from({ length: 5 }, (_, i) => (currentYear - 2 + i).toString());
+
   // Form state for editing
   const [formData, setFormData] = useState({
     baseSalary: 0,
@@ -59,24 +82,46 @@ export default function PayrollList() {
     bonus: 0,
   });
 
-  // Enrich payroll with employee info
-  const enrichedPayroll = payrollRecords.map((p) => {
-    const emp = employees.find((e) => e.id === p.employeeId);
-    return {
-      ...p,
-      employeeName: emp?.nameTh || emp?.name || "Unknown",
-      department: emp?.department || "",
-      position: emp?.position || "",
-      phone: emp?.phone || "",
-    };
-  });
+  // Enrich payroll with employee info and keep only latest record per employee per period
+  const enrichedPayroll = useMemo(() => {
+    // Group by employeeId and period, keep only the latest record (by ID)
+    const grouped = payrollRecords.reduce((acc, record) => {
+      const key = `${record.employeeId}-${record.period}`;
+      if (!acc[key] || record.id > acc[key].id) {
+        acc[key] = record;
+      }
+      return acc;
+    }, {} as Record<string, typeof payrollRecords[0]>);
+
+    // Convert to array and enrich with employee info
+    return Object.values(grouped).map((p) => {
+      const emp = employees.find((e) => e.id === p.employeeId);
+      return {
+        ...p,
+        employeeName: emp?.nameTh || emp?.name || "Unknown",
+        department: emp?.department || "",
+        position: emp?.position || "",
+        phone: emp?.phone || "",
+      };
+    });
+  }, [payrollRecords, employees]);
 
   // Filter
   const filteredPayroll = enrichedPayroll.filter(
-    (p) =>
-      p.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.position.toLowerCase().includes(searchTerm.toLowerCase())
+    (p) => {
+      const matchesSearch = p.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.position?.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const recordDate = new Date(p.period + "-01"); // period is usually "YYYY-MM"
+      // Handle loose period matching if format varies, but assuming YYYY-MM
+      // If p.period is "2024-06"
+      const [pYear, pMonth] = p.period.split('-');
+      
+      const matchesPeriod = parseInt(pMonth) === parseInt(selectedMonth) && parseInt(pYear) === parseInt(selectedYear);
+      
+      return matchesSearch && matchesPeriod;
+    }
   );
 
   const perPage = parseInt(itemsPerPage);
@@ -88,9 +133,10 @@ export default function PayrollList() {
 
   // Stats
   const totalEmployees = employees.filter((e) => e.status === "Active").length;
-  const totalBaseSalary = payrollRecords.reduce((sum, p) => sum + p.baseSalary, 0);
-  const totalNetSalary = payrollRecords.reduce((sum, p) => sum + p.netSalary, 0);
-  const avgSalary = payrollRecords.length > 0 ? totalNetSalary / payrollRecords.length : 0;
+  // Use filteredPayroll to calculate stats based on the selected period
+  const totalBaseSalary = filteredPayroll.reduce((sum, p) => sum + p.baseSalary, 0);
+  const totalNetSalary = filteredPayroll.reduce((sum, p) => sum + p.netSalary, 0);
+  const avgSalary = filteredPayroll.length > 0 ? totalNetSalary / filteredPayroll.length : 0;
 
   const openViewDialog = (item: PayrollRecord) => {
     setSelectedPayroll(item);
@@ -108,26 +154,60 @@ export default function PayrollList() {
     setDialogMode("edit");
   };
 
-  const handleSave = () => {
-    if (selectedPayroll) {
-      updatePayrollRecord(selectedPayroll.id, {
+  const handleSave = async () => {
+    if (!selectedPayroll) return;
+
+    // Validate inputs
+    if (isNaN(formData.baseSalary) || formData.baseSalary < 0) {
+      toast.error("กรุณากรอกเงินเดือนพื้นฐานที่ถูกต้อง");
+      return;
+    }
+    if (isNaN(formData.allowances) || formData.allowances < 0) {
+      toast.error("กรุณากรอกค่าเบี้ยเลี้ยงที่ถูกต้อง");
+      return;
+    }
+    if (isNaN(formData.deductions) || formData.deductions < 0) {
+      toast.error("กรุณากรอกหักเงินที่ถูกต้อง");
+      return;
+    }
+    if (isNaN(formData.bonus) || formData.bonus < 0) {
+      toast.error("กรุณากรอกโบนัสที่ถูกต้อง");
+      return;
+    }
+
+    try {
+      await updatePayrollRecord(selectedPayroll.id, {
         baseSalary: formData.baseSalary,
         allowances: formData.allowances,
         deductions: formData.deductions,
         bonus: formData.bonus,
       });
+      // Refresh data to ensure UI is updated
+      await fetchData();
       setDialogMode(null);
       setSelectedPayroll(null);
+      toast.success("บันทึกข้อมูลเงินเดือนเรียบร้อย");
+    } catch (error) {
+      console.error("Error saving payroll record:", error);
+      toast.error("ไม่สามารถบันทึกข้อมูลได้");
     }
   };
 
-  const handleCalculateAll = () => {
-    // Calculate for all employees
-    employees.forEach((emp) => {
-      if (emp.status === "Active") {
-        calculatePayroll(emp.id, new Date().toISOString().slice(0, 7));
-      }
-    });
+  const handleCalculateAll = async () => {
+    const period = `${selectedYear}-${selectedMonth.padStart(2, '0')}`;
+    const activeEmployees = employees.filter(e => e.status === "Active");
+    
+    // Show loading state could be good here but keeping it simple
+    toast.info(`กำลังคำนวณเงินเดือนสำหรับ ${activeEmployees.length} คน...`);
+
+    // Use map to create array of promises
+    await Promise.all(activeEmployees.map(emp => 
+        calculatePayroll(emp.id, period, true) // Pass true to skip individual fetches
+    ));
+    
+    // Single fetch at the end
+    await fetchData(); 
+    toast.success("คำนวณเงินเดือนทั้งหมดเรียบร้อย");
   };
 
   const formatCurrency = (amount: number) => {
@@ -142,11 +222,24 @@ export default function PayrollList() {
     setSalaryInput(emp.salary.toString());
   };
 
-  const saveBaseSalary = () => {
-    if (editingEmployee) {
-      updateEmployee(editingEmployee.id, { salary: parseFloat(salaryInput) });
+  const saveBaseSalary = async () => {
+    if (!editingEmployee) return;
+
+    // Validate input
+    const salaryValue = parseFloat(salaryInput);
+    if (isNaN(salaryValue) || salaryValue < 0) {
+      toast.error("กรุณากรอกเงินเดือนที่ถูกต้อง");
+      return;
+    }
+
+    try {
+      await updateEmployee(editingEmployee.id, { salary: salaryValue });
       setEditingEmployee(null);
+      setSalaryInput("");
       toast.success("บันทึกเงินเดือนพื้นฐานเรียบร้อย");
+    } catch (error) {
+      console.error("Error updating salary:", error);
+      toast.error("ไม่สามารถบันทึกเงินเดือนได้");
     }
   };
 
@@ -162,6 +255,31 @@ export default function PayrollList() {
             คำนวณเงินเดือน{" "}
             <span className="text-gray-400 mx-2">/</span> ข้อมูลเงินเดือนพนักงาน
           </h1>
+        </div>
+
+        {/* Period Selector */}
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
+             <span className="text-sm font-medium text-gray-700">เลือกงวดเดือน:</span>
+             <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+               <SelectTrigger className="w-[140px]">
+                 <SelectValue />
+               </SelectTrigger>
+               <SelectContent>
+                 {months.map((m) => (
+                   <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
+                 ))}
+               </SelectContent>
+             </Select>
+             <Select value={selectedYear} onValueChange={setSelectedYear}>
+               <SelectTrigger className="w-[100px]">
+                 <SelectValue />
+               </SelectTrigger>
+               <SelectContent>
+                 {years.map((y) => (
+                   <SelectItem key={y} value={y}>{y}</SelectItem>
+                 ))}
+               </SelectContent>
+             </Select>
         </div>
 
         {/* Stats Cards */}
@@ -244,7 +362,7 @@ export default function PayrollList() {
                 onClick={handleCalculateAll}
               >
                 <Calculator className="h-4 w-4 mr-2" />
-                คำนวณเงินเดือนทั้งหมด
+                คำนวณเงินเดือน ({months.find(m => m.value === selectedMonth)?.label} {selectedYear})
               </Button>
               <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-4 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
@@ -264,7 +382,7 @@ export default function PayrollList() {
           {/* Table */}
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10 text-sm">
+              <thead className="bg-[#EBCFB2] text-gray-800 font-semibold sticky top-0 z-10 text-sm">
                 <tr className="h-12 border-b border-orange-100">
                   <th className="px-4 py-3 w-[5%]">#</th>
                   <th className="px-4 py-3 w-[18%]">ชื่อนามสกุล</th>
@@ -345,7 +463,8 @@ export default function PayrollList() {
                     <td colSpan={9} className="px-6 py-12 text-center text-gray-500">
                       <div className="flex flex-col items-center gap-2">
                         <DollarSign className="h-12 w-12 text-gray-300" />
-                        <p className="font-medium">ไม่พบข้อมูลเงินเดือน</p>
+                        <p className="font-medium">ไม่พบข้อมูลเงินเดือนสำหรับงวดนี้</p>
+                        <p className="text-sm text-gray-500">กดปุ่ม "คำนวณเงินเดือน" เพื่อสร้างข้อมูล</p>
                       </div>
                     </td>
                   </tr>

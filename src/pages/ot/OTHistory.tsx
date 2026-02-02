@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 export default function OTHistory() {
     const { t } = useTranslation();
-    const { otRequests } = useData();
+    const { otRequests, isLoading } = useData();
     const [searchTerm, setSearchTerm] = useState("");
     const [itemsPerPage, setItemsPerPage] = useState("10");
     const [currentPage, setCurrentPage] = useState(1);
@@ -60,21 +60,31 @@ export default function OTHistory() {
                     </div>
 
                     <div className="flex-1 w-full overflow-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
-                                <tr className="h-12 border-b border-orange-100">
-                                    <th className="px-6 py-3 w-[5%] text-sm">#</th>
-                                    <th className="px-6 py-3 w-[18%] text-sm">ชื่อพนักงาน</th>
-                                    <th className="px-6 py-3 w-[12%] text-sm">วันที่ทำ OT</th>
-                                    <th className="px-6 py-3 w-[12%] text-sm">เวลา</th>
-                                    <th className="px-6 py-3 w-[10%] text-sm">ชั่วโมง</th>
-                                    <th className="px-6 py-3 w-[18%] text-sm">เหตุผล</th>
-                                    <th className="px-6 py-3 w-[10%] text-sm">สถานะ</th>
-                                    <th className="px-6 py-3 w-[15%] text-sm text-center">ดำเนินการ</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100 bg-white">
-                                {paginatedRequests.map((item, index) => (
+                        {/* Loading State */}
+                        {isLoading && (
+                            <div className="py-16 text-center text-gray-500">
+                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
+                                <p className="font-medium">กำลังโหลดข้อมูล...</p>
+                            </div>
+                        )}
+
+                        {/* Table Content */}
+                        {!isLoading && (
+                            <table className="w-full text-left border-collapse">
+                                <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+                                    <tr className="h-12 border-b border-orange-100">
+                                        <th className="px-6 py-3 w-[5%] text-sm">#</th>
+                                        <th className="px-6 py-3 w-[18%] text-sm">ชื่อพนักงาน</th>
+                                        <th className="px-6 py-3 w-[12%] text-sm">วันที่ทำ OT</th>
+                                        <th className="px-6 py-3 w-[12%] text-sm">เวลา</th>
+                                        <th className="px-6 py-3 w-[10%] text-sm">ชั่วโมง</th>
+                                        <th className="px-6 py-3 w-[18%] text-sm">เหตุผล</th>
+                                        <th className="px-6 py-3 w-[10%] text-sm">สถานะ</th>
+                                        <th className="px-6 py-3 w-[15%] text-sm text-center">ดำเนินการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 bg-white">
+                                    {paginatedRequests.map((item, index) => (
                                     <tr key={item.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
                                         <td className="px-6 py-3 text-gray-500">{(currentPage - 1) * perPage + index + 1}</td>
                                         <td className="px-6 py-3 font-medium text-gray-800">{item.employeeName}</td>
@@ -90,9 +100,10 @@ export default function OTHistory() {
                                         </td>
                                     </tr>
                                 ))}
-                                {paginatedRequests.length === 0 && (<tr><td colSpan={8} className="px-6 py-12 text-center text-gray-500"><div className="flex flex-col items-center gap-2"><History className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่มีประวัติ OT</p></div></td></tr>)}
-                            </tbody>
-                        </table>
+                                    {paginatedRequests.length === 0 && (<tr><td colSpan={8} className="px-6 py-12 text-center text-gray-500"><div className="flex flex-col items-center gap-2"><History className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่มีประวัติ OT</p></div></td></tr>)}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
 
                     <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">

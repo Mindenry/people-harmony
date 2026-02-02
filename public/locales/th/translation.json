@@ -116,7 +116,8 @@
         "organizationManagement": "การจัดการองค์กร",
         "privacyPolicy": "นโยบายความเป็นส่วนตัว",
         "operationHistory": "ประวัติการใช้งาน",
-        "inviteMembers": "เชิญสมาชิก"
+        "inviteMembers": "เชิญสมาชิก",
+        "companySettings": "ตั้งค่าบริษัท"
     },
     "dashboard": {
         "title": "ภาพรวมระบบ",
@@ -387,6 +388,36 @@
                 "limitDays": "กำหนดระยะเวลาลงชื่อย้อนหลัง",
                 "limitDaysUnit": "วัน"
             }
+        }
+    },
+    "companySettings": {
+        "title": "ตั้งค่าบริษัท",
+        "subtitle": "การตั้งค่าการเข้างาน",
+        "loadError": "ไม่สามารถโหลดการตั้งค่าบริษัทได้",
+        "saveSuccess": "บันทึกการตั้งค่าสำเร็จ",
+        "saveError": "ไม่สามารถบันทึกการตั้งค่าบริษัทได้",
+        "loading": "กำลังโหลดข้อมูล...",
+        "saving": "กำลังบันทึกการตั้งค่า...",
+        "save": "บันทึกการตั้งค่า",
+        "companyName": "ชื่อบริษัท",
+        "companyNamePlaceholder": "กรอกชื่อบริษัท",
+        "faceVerification": "ยืนยันตัวตนด้วยใบหน้า",
+        "faceVerificationDesc": "เปิดใช้งานการสแกนใบหน้าเพื่อยืนยันตัวตนในการเข้างาน",
+        "locationVerification": "ตรวจสอบตำแหน่ง",
+        "locationVerificationDesc": "เปิดใช้งานการตรวจสอบตำแหน่งที่ตั้งในการเข้างาน",
+        "locationSectionTitle": "ตำแหน่งที่ตั้งบริษัท",
+        "addressLabel": "ที่อยู่",
+        "addressPlaceholder": "กรอกที่อยู่บริษัท",
+        "radiusLabel": "รัศมีที่อนุญาต (เมตร)",
+        "radiusHelper": "พนักงานต้องอยู่ภายในรัศมีนี้เพื่อลงเวลาได้",
+        "workingHoursSectionTitle": "เวลาทำงาน",
+        "workStartLabel": "เวลาเริ่มงาน",
+        "workEndLabel": "เวลาสิ้นสุดงาน",
+        "validation": {
+            "companyNameRequired": "กรุณากรอกชื่อบริษัท",
+            "locationLatLngRequired": "กรุณากรอกตำแหน่งที่ตั้ง (Latitude และ Longitude)",
+            "addressRequired": "กรุณากรอกที่อยู่",
+            "radiusRequired": "กรุณากรอกรัศมีที่อนุญาต (เป็นเมตร)"
         }
     }
 }

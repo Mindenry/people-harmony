@@ -25,9 +25,10 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useData, Employee } from "@/contexts/DataContext";
+import { toast } from "sonner";
 
 export default function EmployeeSalary() {
-  const { employees, updateEmployee } = useData();
+  const { employees, updateEmployee, fetchData } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
@@ -59,10 +60,26 @@ export default function EmployeeSalary() {
     setSalaryInput(emp.salary.toString());
   };
 
-  const handleSave = () => {
-    if (editingEmployee) {
-      updateEmployee(editingEmployee.id, { salary: parseFloat(salaryInput) });
+  const handleSave = async () => {
+    if (!editingEmployee) return;
+
+    // Validate input
+    const salaryValue = parseFloat(salaryInput);
+    if (isNaN(salaryValue) || salaryValue < 0) {
+      toast.error("กรุณากรอกเงินเดือนที่ถูกต้อง");
+      return;
+    }
+
+    try {
+      await updateEmployee(editingEmployee.id, { salary: salaryValue });
+      // Refresh data to ensure UI is updated
+      await fetchData();
       setEditingEmployee(null);
+      setSalaryInput("");
+      toast.success("บันทึกเงินเดือนเรียบร้อย");
+    } catch (error) {
+      console.error("Error updating salary:", error);
+      toast.error("ไม่สามารถบันทึกเงินเดือนได้");
     }
   };
 

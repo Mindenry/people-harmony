@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { useAuth } from "./AuthContext";
 import api from "@/services/api";
@@ -256,6 +256,7 @@ interface DataContextType {
     news: NewsItem[];
     payrollRecords: PayrollRecord[];
     otRequests: OTRequest[];
+    isLoading: boolean;
 
     // Employee Actions
     addEmployee: (emp: Omit<Employee, "id">) => void;
@@ -328,7 +329,7 @@ interface DataContextType {
     // Payroll Actions
     addPayrollRecord: (record: Omit<PayrollRecord, "id">) => void;
     updatePayrollRecord: (id: number, data: Partial<PayrollRecord>) => void;
-    calculatePayroll: (employeeId: number, period: string) => void;
+    calculatePayroll: (employeeId: number, period: string, skipFetch?: boolean) => void;
     approvePayroll: (id: number) => void;
     markPayrollPaid: (id: number) => void;
 
@@ -349,6 +350,7 @@ interface DataContextType {
     // Leave Quotas
     leaveQuotas: LeaveQuota[];
     updateLeaveQuota: (data: any) => Promise<void>;
+    fetchData: () => Promise<void>;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -376,12 +378,31 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [overtimeRules, setOvertimeRules] = useState<OvertimeRule[]>([]);
     const [retroactivePolicy, setRetroactivePolicy] = useState<RetroactivePolicy | null>(null);
     const [leaveQuotas, setLeaveQuotas] = useState<LeaveQuota[]>([]);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const fetchingRef = useRef(false);
 
-    const { isAuthenticated, token } = useAuth();
+    const { isAuthenticated, token, user } = useAuth();
+    const userRole = user?.role;
 
-    const fetchData = async () => {
-        if (!isAuthenticated || !token) return;
+    const fetchData = useCallback(async () => {
+        if (!isAuthenticated || !token) {
+            setIsLoading(false);
+            return;
+        }
+        
+        // Prevent duplicate calls
+        if (fetchingRef.current) {
+            return;
+        }
+        
         try {
+            fetchingRef.current = true;
+            setIsLoading(true);
+            // Determine OT endpoint based on user role
+            const otEndpoint = userRole === 'HR_ADMIN' || userRole === 'MANAGER' 
+                ? '/ot/all' 
+                : '/ot/my';
+
             const [
                 usersRes, deptRes, posRes, levelRes, newsRes, leaveTypesRes, leavesRes, attRes,
                 payrollRes, probRes, resigRes, shiftRes, tgRes, otRes
@@ -402,7 +423,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 api.get('/resignations').catch(() => ({ data: [] })),
                 api.get('/shifts').catch(() => ({ data: [] })),
                 api.get('/time-groups').catch(() => ({ data: [] })),
-                api.get('/ot/my').catch(() => ({ data: [] }))
+                api.get(otEndpoint).catch(() => ({ data: [] }))
             ]);
 
             // Users
@@ -471,19 +492,26 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setLeaveRequests(mappedLeaves);
 
             // OT Requests
-            const mappedOT: OTRequest[] = (otRes.data || []).map((ot: any) => ({
-                id: ot.id,
-                employeeId: ot.userId,
-                employeeName: ot.user ? `${ot.user.firstName} ${ot.user.lastName}` : "Unknown",
-                date: ot.date ? ot.date.split('T')[0] : "",
-                startTime: ot.startTime,
-                endTime: ot.endTime,
-                hours: ot.hours,
-                reason: ot.reason,
-                status: ot.status.charAt(0).toUpperCase() + ot.status.slice(1).toLowerCase() as any,
-                createdAt: ot.createdAt ? ot.createdAt.split('T')[0] : "",
-                approvedBy: ot.approverId
-            }));
+            const mappedOT: OTRequest[] = (otRes.data || []).map((ot: any) => {
+                // Handle both user object and direct user fields
+                const userName = ot.user 
+                    ? `${ot.user.firstName || ''} ${ot.user.lastName || ''}`.trim()
+                    : `${ot.firstName || ''} ${ot.lastName || ''}`.trim() || "Unknown";
+                
+                return {
+                    id: ot.id,
+                    employeeId: ot.userId,
+                    employeeName: userName,
+                    date: ot.date ? (typeof ot.date === 'string' ? ot.date.split('T')[0] : new Date(ot.date).toISOString().split('T')[0]) : "",
+                    startTime: ot.startTime || "",
+                    endTime: ot.endTime || "",
+                    hours: ot.hours || 0,
+                    reason: ot.reason || "",
+                    status: ot.status ? (ot.status.charAt(0).toUpperCase() + ot.status.slice(1).toLowerCase()) as any : "Pending",
+                    createdAt: ot.createdAt ? (typeof ot.createdAt === 'string' ? ot.createdAt.split('T')[0] : new Date(ot.createdAt).toISOString().split('T')[0]) : "",
+                    approvedBy: ot.approverId
+                };
+            });
             setOTRequests(mappedOT);
 
             // Payroll Records
@@ -691,12 +719,15 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch (error) {
             console.error("Failed to sync backend data", error);
             toast.error("ไม่สามารถดึงข้อมูลจาก Server ได้");
+        } finally {
+            setIsLoading(false);
+            fetchingRef.current = false;
         }
-    };
+    }, [isAuthenticated, token, userRole]);
 
     useEffect(() => {
         fetchData();
-    }, [isAuthenticated, token]);
+    }, [fetchData]);
 
     // WRAPPERS FOR API CALLS
 
@@ -720,22 +751,38 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const updateEmployee = async (id: number, data: Partial<Employee>) => {
         try {
-            const updatePayload: any = {
-                firstName: data.name?.split(' ')[0],
-                lastName: data.name?.split(' ').slice(1).join(' '),
-                phone: data.phone,
-                departmentId: data.departmentId,
-                positionId: data.positionId,
-                baseSalary: data.salary
-            };
+            const updatePayload: any = {};
+            
+            // Only include fields that are actually provided
+            if (data.name !== undefined) {
+                const nameParts = data.name.split(' ');
+                updatePayload.firstName = nameParts[0];
+                updatePayload.lastName = nameParts.slice(1).join(' ') || '';
+            }
+            
+            if (data.phone !== undefined) {
+                updatePayload.phone = data.phone;
+            }
+            
+            if (data.departmentId !== undefined) {
+                updatePayload.departmentId = data.departmentId;
+            }
+            
+            if (data.positionId !== undefined) {
+                updatePayload.positionId = data.positionId;
+            }
+            
+            if (data.salary !== undefined) {
+                updatePayload.baseSalary = data.salary;
+            }
             
             // Add role if provided
-            if (data.role) {
+            if (data.role !== undefined) {
                 updatePayload.role = data.role;
             }
             
             // Add status if provided
-            if (data.status) {
+            if (data.status !== undefined) {
                 updatePayload.status = data.status;
             }
             
@@ -908,7 +955,18 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // OT
     const addOTRequest = async (req: Omit<OTRequest, "id" | "status" | "createdAt">) => { try { await api.post('/ot', req); fetchData(); } catch (e) { } };
-    const updateOTStatus = async (id: number, status: "Approved" | "Rejected", approverId?: number) => { try { await api.put(`/ot/${id}/status`, { status }); fetchData(); } catch (e) { } };
+    const updateOTStatus = async (id: number, status: "Approved" | "Rejected", approverId?: number) => {
+        try {
+            // Convert status to uppercase for backend
+            const backendStatus = status.toUpperCase();
+            await api.put(`/ot/${id}/status`, { status: backendStatus });
+            toast.success(status === "Approved" ? "อนุมัติคำขอ OT สำเร็จ" : "ปฏิเสธคำขอ OT สำเร็จ");
+            await fetchData();
+        } catch (e: any) {
+            console.error('Error updating OT status:', e);
+            toast.error(e.response?.data?.message || `ไม่สามารถ${status === "Approved" ? "อนุมัติ" : "ปฏิเสธ"}คำขอ OT ได้`);
+        }
+    };
 
     // Placeholders
     const addProbation = () => { };
@@ -921,27 +979,78 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updateResignationStatus = (id: number, status: string) => { };
     const updateResignationChecklist = () => { };
     const addPayrollRecord = () => { };
-    const updatePayrollRecord = () => { };
-    const calculatePayroll = async (employeeId: number, period: string) => {
+    const updatePayrollRecord = async (id: number, data: Partial<PayrollRecord>) => {
+        try {
+            // Calculate netSalary if needed
+            const baseSalary = data.baseSalary ?? 0;
+            const allowances = data.allowances ?? 0;
+            const deductions = data.deductions ?? 0;
+            const overtime = data.overtime ?? 0;
+            const bonus = data.bonus ?? 0;
+            const netSalary = baseSalary + allowances + overtime + bonus - deductions;
+
+            const updateData: any = {};
+            if (data.baseSalary !== undefined) updateData.baseSalary = data.baseSalary;
+            if (data.allowances !== undefined) updateData.allowances = data.allowances;
+            if (data.deductions !== undefined) updateData.deductions = data.deductions;
+            if (data.overtime !== undefined) updateData.overtime = data.overtime;
+            if (data.bonus !== undefined) updateData.bonus = data.bonus;
+            if (data.status !== undefined) updateData.status = data.status;
+            
+            // Always update netSalary when other fields change
+            updateData.netSalary = netSalary;
+
+            await api.put(`/payroll-records/${id}`, updateData);
+            toast.success("อัปเดตข้อมูลเงินเดือนเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Update payroll record error:", e);
+            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
+        }
+    };
+    const calculatePayroll = async (employeeId: number, period: string, skipFetch = false) => {
         try {
             const emp = employees.find(e => e.id === employeeId);
             if (!emp) return;
 
-            await api.post('/payroll-records', {
-                userId: employeeId,
-                period: period,
-                baseSalary: emp.salary,
-                allowances: 0,
-                deductions: 0,
-                bonus: 0,
-                overtime: 0,
-                status: 'Draft'
-            });
-            fetchData();
-            toast.success(`Calculated payroll for ${emp.name}`);
+            // Check if payroll record already exists for this period
+            const existingRecord = payrollRecords.find(
+                record => record.employeeId === employeeId && record.period === period
+            );
+
+            // If record exists, preserve the manually edited values
+            // Only update if it's a new record or if we want to recalculate from base
+            if (existingRecord) {
+                // Update existing record but preserve manually edited baseSalary
+                await api.put(`/payroll-records/${existingRecord.id}`, {
+                    baseSalary: existingRecord.baseSalary, // Keep existing baseSalary
+                    allowances: existingRecord.allowances,
+                    deductions: existingRecord.deductions,
+                    bonus: existingRecord.bonus,
+                    overtime: existingRecord.overtime,
+                    status: existingRecord.status || 'Draft'
+                });
+            } else {
+                // Create new record with employee's base salary
+                await api.post('/payroll-records', {
+                    userId: employeeId,
+                    period: period,
+                    baseSalary: emp.salary,
+                    allowances: 0,
+                    deductions: 0,
+                    bonus: 0,
+                    overtime: 0,
+                    status: 'Draft'
+                });
+            }
+            
+            if (!skipFetch) {
+                fetchData();
+                toast.success(`Calculated payroll for ${emp.name}`);
+            }
         } catch (e) {
             console.error("Calculation failed", e);
-            toast.error("Failed to calculate payroll");
+            if (!skipFetch) toast.error("Failed to calculate payroll");
         }
     };
     const approvePayroll = () => { };
@@ -971,7 +1080,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return (
         <DataContext.Provider value={{
             employees, users: employees, departments, positions, levels, leaveTypes, leaveRequests, attendances, shifts, timeGroups, approvals, probations, resignations, news, payrollRecords, otRequests,
-            overtimeRules, retroactivePolicy, leaveQuotas,
+            overtimeRules, retroactivePolicy, leaveQuotas, isLoading,
             addEmployee, updateEmployee, deleteEmployee,
             addDepartment, updateDepartment, deleteDepartment,
             addPosition, updatePosition, deletePosition,
@@ -990,7 +1099,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             addOTRequest, updateOTStatus,
             addOvertimeRule, updateOvertimeRule, deleteOvertimeRule,
             updateRetroactivePolicy,
-            updateLeaveQuota
+            updateLeaveQuota,
+            fetchData // Expose for manual refresh
         }}>
             {children}
         </DataContext.Provider>

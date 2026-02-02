@@ -97,7 +97,7 @@ const pageTitles: Record<string, string> = {
   "/documents/certificates": "menu.certificates",
   "/documents/settings": "menu.formSettings",
   "/settings/organization": "menu.organizationManagement",
-  "/settings/company": "ตั้งค่าบริษัท",
+  "/settings/company": "menu.companySettings",
   "/settings/privacy": "menu.privacyPolicy",
   "/settings/invite": "menu.inviteMembers",
   "/settings/users": "menu.userManagement",
