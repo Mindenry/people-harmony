@@ -94,7 +94,7 @@ const mockPayrollPeriods: PayrollPeriod[] = [
 ];
 
 export default function PayrollCalculate() {
-    const { employees, payrollRecords, calculatePayroll } = useData();
+    const { employees, payrollRecords, calculatePayroll, fetchData } = useData();
     const [searchTerm, setSearchTerm] = useState("");
     const [activeTab, setActiveTab] = useState<"leave" | "overtime">("leave");
     
@@ -176,15 +176,21 @@ export default function PayrollCalculate() {
         setSelectedItem(item);
     };
 
-    const handleRecalculate = () => {
+    const handleRecalculate = async () => {
         if (selectedItem) {
-            // Recalculate for all active employees for this period
-             employees.forEach((emp) => {
-                if (emp.status === "Active") {
-                    calculatePayroll(emp.id, selectedItem.period);
-                }
-            });
-            toast.success("กำลังคำนวณเงินเดือนใหม่...");
+            const activeEmployees = employees.filter((emp) => emp.status === "Active");
+            toast.info(`กำลังคำนวณเงินเดือนใหม่สำหรับ ${activeEmployees.length} คน...`);
+            
+            // Calculate for all active employees
+            await Promise.all(
+                activeEmployees.map((emp) => 
+                    calculatePayroll(emp.id, selectedItem.period, true)
+                )
+            );
+            
+            // Refresh data
+            await fetchData();
+            toast.success("คำนวณเงินเดือนใหม่เรียบร้อย");
         }
     };
 

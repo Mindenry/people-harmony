@@ -492,7 +492,7 @@ export default function ShiftSettings() {
                                                 {t('attendance.settings.retroactive.limitFrequency')}
                                             </label>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-sm text-gray-600">สามารถยื่นได้</span>
+                                                <span className="text-sm text-gray-600">{t('attendance.settings.retroactive.canSubmit')}</span>
                                                 <div className="w-20">
                                                     <Input
                                                         type="number"
@@ -519,7 +519,7 @@ export default function ShiftSettings() {
                                                 {t('attendance.settings.retroactive.limitDays')}
                                             </label>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-sm text-gray-600">สามารถยื่นขอปฏิบัติย้อนหลังได้</span>
+                                                <span className="text-sm text-gray-600">{t('attendance.settings.retroactive.canSubmitRetroactive')}</span>
                                                 <div className="w-20">
                                                     <Input
                                                         type="number"
@@ -528,7 +528,7 @@ export default function ShiftSettings() {
                                                         onChange={(e) => handleRetroChange('daysLimit', parseInt(e.target.value))}
                                                     />
                                                 </div>
-                                                <span className="text-sm text-gray-600">{t('attendance.settings.retroactive.limitDaysUnit')} (หากระบุ 0 วัน จะสามารถยื่นย้อนหลังได้ภายในวันเท่านั้น)</span>
+                                                <span className="text-sm text-gray-600">{t('attendance.settings.retroactive.limitDaysUnit')} {t('attendance.settings.retroactive.daysNote')}</span>
                                             </div>
                                         </div>
                                     </div>

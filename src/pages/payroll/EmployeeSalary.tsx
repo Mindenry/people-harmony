@@ -26,8 +26,10 @@ import {
 import { Label } from "@/components/ui/label";
 import { useData, Employee } from "@/contexts/DataContext";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 export default function EmployeeSalary() {
+  const { t } = useTranslation();
   const { employees, updateEmployee, fetchData } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState("10");
@@ -99,8 +101,7 @@ export default function EmployeeSalary() {
             <DollarSign className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-800">
-            เงินเดือนพนักงาน{" "}
-            <span className="text-gray-400 mx-2">/</span> จัดการฐานเงินเดือน
+            {t('payroll.employeeSalary.breadcrumb')}
           </h1>
         </div>
 

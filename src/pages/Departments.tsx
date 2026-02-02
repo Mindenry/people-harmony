@@ -68,11 +68,13 @@ export default function Departments() {
 
   // const { user } = useAuth(); // Already imported
 
-  const filteredDepartments = departments.filter(
-    (dept) =>
-      dept.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (dept.nameTh && dept.nameTh.includes(searchTerm))
-  );
+  const filteredDepartments = departments
+    .filter(
+      (dept) =>
+        dept.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (dept.nameTh && dept.nameTh.includes(searchTerm))
+    )
+    .sort((a, b) => a.id - b.id); // Sort by id for stable ordering
 
   const handleAddDepartment = () => {
     if (newDepartment.name.trim()) {

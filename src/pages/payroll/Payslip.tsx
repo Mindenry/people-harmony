@@ -36,6 +36,7 @@ import { toast } from "sonner";
 import { payslipApi, Payslip, PayrollRecord } from "@/services/apiService";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/DataContext";
+import { useTranslation } from "react-i18next";
 
 type TabType = "form" | "pending" | "sent";
 
@@ -86,9 +87,10 @@ const monthNames = [
 ];
 
 export default function Payslip() {
+    const { t } = useTranslation();
     const { user } = useAuth();
     const { employees, payrollRecords } = useData();
-    const [activeTab, setActiveTab] = useState<TabType>("sent");
+    const [activeTab, setActiveTab] = useState<TabType>("form");
     const [selectedYear, setSelectedYear] = useState(() => {
         const now = new Date();
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -120,9 +122,9 @@ export default function Payslip() {
     });
 
     const tabs: { key: TabType; label: string }[] = [
-        { key: "form", label: "ฟอร์มสลิปเงินเดือน" },
-        { key: "pending", label: "รอส่งสลิปเงินเดือน" },
-        { key: "sent", label: "สลิปเงินเดือนที่ส่งแล้ว" },
+        { key: "form", label: t('payroll.payslip.tabs.form') },
+        { key: "pending", label: t('payroll.payslip.tabs.pending') },
+        { key: "sent", label: t('payroll.payslip.tabs.sent') },
     ];
 
     // Fetch payslips
@@ -142,17 +144,19 @@ export default function Payslip() {
             setPayslips(data);
         } catch (error: any) {
             console.error("Error fetching payslips:", error);
-            toast.error("ไม่สามารถโหลดข้อมูลสลิปเงินเดือนได้");
+            toast.error(t('payroll.payslip.loadError'));
         } finally {
             setLoading(false);
         }
     };
 
-    // Filter payslips by selected period
-    const filteredPayslips = payslips.filter((p) => {
-        const [year, month] = selectedYear.split("-");
-        return p.year === parseInt(year) && p.month === parseInt(month);
-    });
+    // Filter payslips by selected period and sort
+    const filteredPayslips = payslips
+        .filter((p) => {
+            const [year, month] = selectedYear.split("-");
+            return p.year === parseInt(year) && p.month === parseInt(month);
+        })
+        .sort((a, b) => b.id - a.id); // Sort by id descending (newest first)
 
     // Separate payslips into pending and sent
     // Pending: payslips created in the last 7 days (considered as "pending send")
@@ -160,15 +164,19 @@ export default function Payslip() {
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     
-    const pendingPayslips = filteredPayslips.filter((p) => {
-        const generatedDate = new Date(p.generatedAt);
-        return generatedDate >= sevenDaysAgo;
-    });
+    const pendingPayslips = filteredPayslips
+        .filter((p) => {
+            const generatedDate = new Date(p.generatedAt);
+            return generatedDate >= sevenDaysAgo;
+        })
+        .sort((a, b) => b.id - a.id); // Sort by id descending
 
-    const sentPayslips = filteredPayslips.filter((p) => {
-        const generatedDate = new Date(p.generatedAt);
-        return generatedDate < sevenDaysAgo;
-    });
+    const sentPayslips = filteredPayslips
+        .filter((p) => {
+            const generatedDate = new Date(p.generatedAt);
+            return generatedDate < sevenDaysAgo;
+        })
+        .sort((a, b) => b.id - a.id); // Sort by id descending
 
     // Group payslips by period for "sent" tab
     const groupedPayslips = sentPayslips.reduce((acc, payslip) => {
@@ -228,16 +236,16 @@ export default function Payslip() {
             a.click();
             window.URL.revokeObjectURL(url);
             document.body.removeChild(a);
-            toast.success("ดาวน์โหลดสลิปเงินเดือนสำเร็จ");
+            toast.success(t('payroll.payslip.downloadSuccess'));
         } catch (error: any) {
             console.error("Error downloading payslip:", error);
-            toast.error("ไม่สามารถดาวน์โหลดสลิปเงินเดือนได้");
+            toast.error(t('payroll.payslip.downloadError'));
         }
     };
 
     const handleDownloadAll = async () => {
         if (filteredPayslips.length === 0) {
-            toast.info("ไม่มีสลิปเงินเดือนให้ดาวน์โหลด");
+            toast.info(t('payroll.payslip.noDownload'));
             return;
         }
 
@@ -247,7 +255,7 @@ export default function Payslip() {
                 // Add small delay to avoid overwhelming the server
                 await new Promise(resolve => setTimeout(resolve, 500));
             }
-            toast.success(`ดาวน์โหลดสลิปเงินเดือน ${filteredPayslips.length} ไฟล์สำเร็จ`);
+            toast.success(t('payroll.payslip.downloadAllSuccess', { count: filteredPayslips.length }));
         } catch (error: any) {
             console.error("Error downloading all payslips:", error);
             toast.error("เกิดข้อผิดพลาดในการดาวน์โหลด");
@@ -269,7 +277,7 @@ export default function Payslip() {
                 year: uploadForm.year,
                 type: uploadForm.type,
             });
-            toast.success("อัปโหลดสลิปเงินเดือนสำเร็จ");
+            toast.success(t('payroll.payslip.uploadSuccess'));
             setUploadDialogOpen(false);
             setUploadForm({
                 userId: "",
@@ -282,7 +290,7 @@ export default function Payslip() {
             fetchPayslips();
         } catch (error: any) {
             console.error("Error uploading payslip:", error);
-            toast.error("ไม่สามารถอัปโหลดสลิปเงินเดือนได้");
+            toast.error(t('payroll.payslip.uploadError'));
         } finally {
             setLoading(false);
         }
@@ -297,49 +305,14 @@ export default function Payslip() {
         try {
             setGenerating(true);
             const result = await payslipApi.generate(parseInt(selectedRecordId));
-            toast.success("สร้างสลิปเงินเดือน PDF สำเร็จ");
+            toast.success(t('payroll.payslip.generateSuccess'));
             setGenerateDialogOpen(false);
             setSelectedRecordId("");
             fetchPayslips();
-            
-            // Auto download the generated PDF with token in new tab
-            setTimeout(() => {
-                const token = localStorage.getItem('tako_token');
-                if (!result.downloadUrl) {
-                    console.error('No download URL returned');
-                    return;
-                }
-                
-                // Build full URL
-                let url: string;
-                if (result.downloadUrl.startsWith('http://') || result.downloadUrl.startsWith('https://')) {
-                    url = result.downloadUrl;
-                } else if (result.downloadUrl.startsWith('/api/')) {
-                    // Relative path starting with /api/
-                    url = `http://localhost:5001${result.downloadUrl}`;
-                } else if (result.downloadUrl.startsWith('/')) {
-                    // Relative path starting with /
-                    url = `http://localhost:5001${result.downloadUrl}`;
-                } else {
-                    // Just the path without leading slash
-                    url = `http://localhost:5001/api/${result.downloadUrl}`;
-                }
-                
-                // Add token as query parameter
-                if (token) {
-                    const separator = url.includes('?') ? '&' : '?';
-                    url = `${url}${separator}token=${encodeURIComponent(token)}`;
-                }
-                
-                // Open in new tab
-                const newWindow = window.open(url, '_blank');
-                if (!newWindow) {
-                    toast.error("กรุณาอนุญาตให้เปิดหน้าต่างใหม่เพื่อดูสลิปเงินเดือน");
-                }
-            }, 500);
+            // ไม่ auto download - ให้ผู้ใช้กดดาวน์โหลดเอง
         } catch (error: any) {
             console.error("Error generating payslip:", error);
-            toast.error(error.response?.data?.message || "ไม่สามารถสร้างสลิปเงินเดือนได้");
+            toast.error(error.response?.data?.message || t('payroll.payslip.generateError'));
         } finally {
             setGenerating(false);
         }
@@ -349,7 +322,7 @@ export default function Payslip() {
         try {
             setSending(true);
             await payslipApi.send(payslipId);
-            toast.success("ส่งสลิปเงินเดือนสำเร็จ");
+            toast.success(t('payroll.payslip.sendSuccess'));
             fetchPayslips();
         } catch (error: any) {
             console.error("Error sending payslip:", error);
@@ -361,7 +334,7 @@ export default function Payslip() {
 
     const handleSendBulk = async () => {
         if (selectedPayslipsForSend.length === 0) {
-            toast.error("กรุณาเลือกสลิปเงินเดือนที่ต้องการส่ง");
+            toast.error(t('payroll.payslip.selectToSend'));
             return;
         }
 
@@ -370,7 +343,7 @@ export default function Payslip() {
             const result = await payslipApi.sendBulk(selectedPayslipsForSend);
             
             if (result.success > 0) {
-                toast.success(`ส่งสลิปเงินเดือน ${result.success} ไฟล์สำเร็จ`);
+                toast.success(t('payroll.payslip.sendBulkSuccess', { count: result.success }));
             }
             if (result.failed > 0) {
                 toast.warning(`ส่งสำเร็จ ${result.success} ไฟล์, ล้มเหลว ${result.failed} ไฟล์`);
@@ -392,13 +365,13 @@ export default function Payslip() {
         try {
             setLoading(true);
             await payslipApi.delete(payslipToDelete.id);
-            toast.success("ลบสลิปเงินเดือนสำเร็จ");
+            toast.success(t('payroll.payslip.deleteSuccess'));
             setDeleteDialogOpen(false);
             setPayslipToDelete(null);
             fetchPayslips();
         } catch (error: any) {
             console.error("Error deleting payslip:", error);
-            toast.error(error.response?.data?.message || "ไม่สามารถลบสลิปเงินเดือนได้");
+            toast.error(error.response?.data?.message || t('payroll.payslip.deleteError'));
         } finally {
             setLoading(false);
         }
@@ -480,7 +453,7 @@ export default function Payslip() {
                         <Calculator className="h-6 w-6 text-white" />
                     </div>
                     <h1 className="text-2xl font-bold text-gray-800">
-                        คำนวณเงินเดือน/สลิปเงินเดือน
+                        {t('payroll.payslip.breadcrumb')}
                     </h1>
                 </div>
 
@@ -516,7 +489,7 @@ export default function Payslip() {
                                         onClick={() => setUploadDialogOpen(true)}
                                     >
                                         <Upload className="h-4 w-4 mr-1" />
-                                        อัปโหลดสลิป
+                                        {t('payroll.payslip.upload')}
                                     </Button>
                                 )}
                                 <Button 
@@ -540,11 +513,10 @@ export default function Payslip() {
                                             <div className="flex-1">
                                                 <h3 className="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2">
                                                     <FileText className="h-5 w-5 text-orange-600" />
-                                                    สร้างสลิปเงินเดือน PDF
+                                                    {t('payroll.payslip.generatePDF')}
                                                 </h3>
                                                 <p className="text-sm text-gray-600">
-                                                    สร้างสลิปเงินเดือนอัตโนมัติจากข้อมูลเงินเดือนที่คำนวณแล้ว
-                                                    ระบบจะสร้าง PDF ตามแบบฟอร์มมาตรฐาน
+                                                    {t('payroll.payslip.generatePDFAuto')}
                                                 </p>
                                             </div>
                                         </div>
@@ -554,14 +526,14 @@ export default function Payslip() {
                                             size="lg"
                                         >
                                             <FileText className="h-5 w-5 mr-2" />
-                                            สร้างสลิป PDF
+                                            {t('payroll.payslip.generatePDFButton')}
                                         </Button>
                                     </div>
                                 )}
 
                                 {/* Form Templates Info */}
                                 <div className="bg-white border border-gray-200 rounded-xl p-6">
-                                    <h3 className="text-base font-semibold text-gray-800 mb-4">แบบฟอร์มสลิปเงินเดือนมาตรฐาน</h3>
+                                    <h3 className="text-base font-semibold text-gray-800 mb-4">{t('payroll.payslip.standardForm')}</h3>
                                     <div className="space-y-3">
                                         {mockFormTemplates.map((form) => (
                                             <div
@@ -584,8 +556,7 @@ export default function Payslip() {
                                     </div>
                                     <div className="mt-4 p-3 bg-gray-50 rounded-lg">
                                         <p className="text-xs text-gray-600">
-                                            <strong>หมายเหตุ:</strong> ระบบจะใช้แบบฟอร์มเหล่านี้ในการสร้างสลิปเงินเดือนอัตโนมัติ
-                                            โดยดึงข้อมูลจากบันทึกเงินเดือนที่คำนวณแล้ว
+                                            <strong>{t('payroll.payslip.formNote').split(':')[0]}:</strong> {t('payroll.payslip.formNote').split(':')[1]}
                                         </p>
                                     </div>
                                 </div>
@@ -642,7 +613,7 @@ export default function Payslip() {
                                     <div className="py-16 text-center text-gray-500">
                                         <Calculator className="h-12 w-12 text-gray-300 mx-auto mb-3" />
                                         <p className="font-medium">ไม่พบข้อมูล</p>
-                                        <p className="text-sm mt-1">ยังไม่มีสลิปเงินเดือนที่รอส่ง</p>
+                                        <p className="text-sm mt-1">{t('payroll.payslip.noPending')}</p>
                                     </div>
                                 )}
 
@@ -712,7 +683,7 @@ export default function Payslip() {
                                     <div className="py-16 text-center text-gray-500">
                                         <Calculator className="h-12 w-12 text-gray-300 mx-auto mb-3" />
                                         <p className="font-medium">ไม่พบข้อมูล</p>
-                                        <p className="text-sm mt-1">ไม่มีสลิปเงินเดือนสำหรับช่วงเวลาที่เลือก</p>
+                                        <p className="text-sm mt-1">{t('payroll.payslip.noDataForPeriod')}</p>
                                     </div>
                                 )}
 
@@ -749,9 +720,9 @@ export default function Payslip() {
             <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
-                        <DialogTitle>อัปโหลดสลิปเงินเดือน</DialogTitle>
+                        <DialogTitle>{t('payroll.payslip.uploadTitle')}</DialogTitle>
                         <DialogDescription>
-                            กรุณากรอกข้อมูลและเลือกไฟล์สลิปเงินเดือน
+                            {t('payroll.payslip.uploadDesc')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
@@ -812,14 +783,14 @@ export default function Payslip() {
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="PAYSLIP">สลิปเงินเดือน</SelectItem>
-                                    <SelectItem value="TAX">ภาษี</SelectItem>
-                                    <SelectItem value="BONUS">โบนัส</SelectItem>
+                                    <SelectItem value="PAYSLIP">{t('payroll.payslip.documentType.payslip')}</SelectItem>
+                                    <SelectItem value="TAX">{t('payroll.payslip.documentType.tax')}</SelectItem>
+                                    <SelectItem value="BONUS">{t('payroll.payslip.documentType.bonus')}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div>
-                            <Label htmlFor="file">ไฟล์สลิปเงินเดือน</Label>
+                            <Label htmlFor="file">{t('payroll.payslip.fileLabel')}</Label>
                             <div className="mt-2">
                                 <Input
                                     id="file"
@@ -864,7 +835,7 @@ export default function Payslip() {
             <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle>รายละเอียดสลิปเงินเดือน</DialogTitle>
+                        <DialogTitle>{t('payroll.payslip.details')}</DialogTitle>
                     </DialogHeader>
                     {selectedPayslip && (
                         <div className="space-y-4 py-4">
@@ -884,8 +855,8 @@ export default function Payslip() {
                                 <div>
                                     <Label className="text-gray-500">ประเภท</Label>
                                     <p className="font-medium">
-                                        {selectedPayslip.documentType === "PAYSLIP" ? "สลิปเงินเดือน" :
-                                         selectedPayslip.documentType === "TAX" ? "ภาษี" : "โบนัส"}
+                                        {selectedPayslip.documentType === "PAYSLIP" ? t('payroll.payslip.documentType.payslip') :
+                                         selectedPayslip.documentType === "TAX" ? t('payroll.payslip.documentType.tax') : t('payroll.payslip.documentType.bonus')}
                                     </p>
                                 </div>
                                 {selectedPayslip.user && (
@@ -955,9 +926,9 @@ export default function Payslip() {
             <Dialog open={generateDialogOpen} onOpenChange={setGenerateDialogOpen}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
-                        <DialogTitle>สร้างสลิปเงินเดือน PDF</DialogTitle>
+                        <DialogTitle>{t('payroll.payslip.generatePDF')}</DialogTitle>
                         <DialogDescription>
-                            เลือกบันทึกเงินเดือนเพื่อสร้างสลิป PDF อัตโนมัติ
+                            {t('payroll.payslip.generatePDFDesc')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
@@ -1014,10 +985,9 @@ export default function Payslip() {
             <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
-                        <DialogTitle>ยืนยันการลบสลิปเงินเดือน</DialogTitle>
+                        <DialogTitle>{t('payroll.payslip.deleteTitle')}</DialogTitle>
                         <DialogDescription>
-                            คุณต้องการลบสลิปเงินเดือน "{payslipToDelete?.fileName}" หรือไม่?
-                            การกระทำนี้ไม่สามารถยกเลิกได้
+                            {t('payroll.payslip.deleteDesc', { name: payslipToDelete?.fileName })}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -1057,14 +1027,15 @@ interface PendingPayslipCardProps {
 }
 
 function PayslipCard({ payslip, onViewDetails, onDownload, onDelete }: PayslipCardProps) {
+    const { t } = useTranslation();
     const getDocumentTypeLabel = (type: string) => {
         switch (type) {
             case "PAYSLIP":
-                return "สลิปเงินเดือน";
+                return t('payroll.payslip.documentType.payslip');
             case "TAX":
-                return "ภาษี";
+                return t('payroll.payslip.documentType.tax');
             case "BONUS":
-                return "โบนัส";
+                return t('payroll.payslip.documentType.bonus');
             default:
                 return type;
         }
@@ -1145,14 +1116,15 @@ function PendingPayslipCard({
     onToggleSelect,
     isHRAdmin 
 }: PendingPayslipCardProps) {
+    const { t } = useTranslation();
     const getDocumentTypeLabel = (type: string) => {
         switch (type) {
             case "PAYSLIP":
-                return "สลิปเงินเดือน";
+                return t('payroll.payslip.documentType.payslip');
             case "TAX":
-                return "ภาษี";
+                return t('payroll.payslip.documentType.tax');
             case "BONUS":
-                return "โบนัส";
+                return t('payroll.payslip.documentType.bonus');
             default:
                 return type;
         }

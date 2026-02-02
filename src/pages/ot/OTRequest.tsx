@@ -25,11 +25,13 @@ export default function OTRequest() {
     const [selectedRequest, setSelectedRequest] = useState<OTRequestType | null>(null);
 
 
-    const filteredRequests = otRequests.filter((item) => {
-        const matchesSearch = item.employeeName.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesStatus = filterStatus === "all" || item.status.toLowerCase() === filterStatus.toLowerCase();
-        return matchesSearch && matchesStatus;
-    });
+    const filteredRequests = otRequests
+        .filter((item) => {
+            const matchesSearch = item.employeeName.toLowerCase().includes(searchTerm.toLowerCase());
+            const matchesStatus = filterStatus === "all" || item.status.toLowerCase() === filterStatus.toLowerCase();
+            return matchesSearch && matchesStatus;
+        })
+        .sort((a, b) => b.id - a.id); // Sort by id descending (newest first)
 
     const perPage = parseInt(itemsPerPage);
     const totalPages = Math.ceil(filteredRequests.length / perPage);

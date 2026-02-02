@@ -45,6 +45,7 @@ import { Badge } from "@/components/ui/badge";
 import { useData, LeaveType } from "@/contexts/DataContext";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 type DialogMode = "add" | "edit" | "view" | null;
 
@@ -142,9 +143,9 @@ export default function LeaveSettings() {
               <CalendarRange className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">ตั้งค่าประเภทการลา</h1>
+              <h1 className="text-2xl font-bold text-gray-800">{t('leaveSettings.title')}</h1>
               <p className="text-sm text-gray-500">
-                จัดการประเภทการลาและกฎเกณฑ์ต่างๆ
+                {t('leaveSettings.subtitle')}
               </p>
             </div>
           </div>
@@ -153,7 +154,7 @@ export default function LeaveSettings() {
             onClick={openAddDialog}
           >
             <Plus className="mr-2 h-4 w-4" />
-            เพิ่มประเภทการลา
+            {t('leaveSettings.addButton')}
           </Button>
         </div>
 
@@ -188,9 +189,9 @@ export default function LeaveSettings() {
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">จำนวนวัน/ปี</span>
+                    <span className="text-gray-600">{t('leaveSettings.table.daysPerYear')}</span>
                     <span className="font-semibold text-gray-800">
-                      {type.defaultDays > 0 ? `${type.defaultDays} วัน` : "ไม่จำกัด"}
+                      {type.defaultDays > 0 ? `${type.defaultDays} ${t('leaveRequest.dialog.daysUnit')}` : t('leaveSettings.table.unlimited')}
                     </span>
                   </div>
 
@@ -215,7 +216,7 @@ export default function LeaveSettings() {
                             <Eye className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>ดูรายละเอียด</TooltipContent>
+                        <TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
 
@@ -231,7 +232,7 @@ export default function LeaveSettings() {
                             <Edit className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>แก้ไข</TooltipContent>
+                        <TooltipContent>{t('employees.dialog.actions.edit')}</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
 
@@ -250,7 +251,7 @@ export default function LeaveSettings() {
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>ลบ</TooltipContent>
+                        <TooltipContent>{t('employees.dialog.actions.delete')}</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
                   </div>
@@ -262,8 +263,8 @@ export default function LeaveSettings() {
           {leaveTypes.length === 0 && (
             <div className="col-span-full text-center py-12 text-gray-500">
               <CalendarRange className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-              <p className="font-medium">ยังไม่มีประเภทการลา</p>
-              <p className="text-sm">คลิก "เพิ่มประเภทการลา" เพื่อเริ่มต้น</p>
+              <p className="font-medium">{t('leaveSettings.emptyState.title')}</p>
+              <p className="text-sm">{t('leaveSettings.emptyState.hint')}</p>
             </div>
           )}
         </div>
@@ -277,7 +278,7 @@ export default function LeaveSettings() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {dialogMode === "add" ? "เพิ่มประเภทการลา" : "แก้ไขประเภทการลา"}
+              {dialogMode === "add" ? t('leaveSettings.dialog.addTitle') : t('leaveSettings.dialog.editTitle')}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
@@ -298,7 +299,7 @@ export default function LeaveSettings() {
               />
             </div>
             <div className="space-y-2">
-              <Label>จำนวนวันต่อปี (0 = ไม่จำกัด)</Label>
+              <Label>{t('leaveSettings.dialog.daysPerYearLabel')}</Label>
               <Input
                 type="number"
                 value={formData.defaultDays}
@@ -328,10 +329,10 @@ export default function LeaveSettings() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
-              ยกเลิก
+              {t('employees.dialog.actions.cancel')}
             </Button>
             <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleSave}>
-              {dialogMode === "add" ? "เพิ่ม" : "บันทึก"}
+              {dialogMode === "add" ? t('employees.dialog.actions.save') : t('employees.dialog.actions.save')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -341,7 +342,7 @@ export default function LeaveSettings() {
       <Dialog open={dialogMode === "view"} onOpenChange={() => setDialogMode(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>รายละเอียดประเภทการลา</DialogTitle>
+            <DialogTitle>{t('leaveSettings.dialog.viewTitle')}</DialogTitle>
           </DialogHeader>
           {selectedType && (
             <div className="space-y-4 py-4">
@@ -359,11 +360,11 @@ export default function LeaveSettings() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">จำนวนวัน/ปี:</span>
+                  <span className="text-gray-500">{t('leaveSettings.dialog.daysPerYearValue')}:</span>
                   <span className="ml-2 text-gray-800">
                     {selectedType.defaultDays > 0
-                      ? `${selectedType.defaultDays} วัน`
-                      : "ไม่จำกัด"}
+                      ? `${selectedType.defaultDays} ${t('leaveRequest.dialog.daysUnit')}`
+                      : t('leaveSettings.table.unlimited')}
                   </span>
                 </div>
                 <div>
@@ -382,7 +383,7 @@ export default function LeaveSettings() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">สถานะ:</span>
+                  <span className="text-gray-500">{t('leaveSettings.dialog.statusLabel')}:</span>
                   <span className="ml-2">
                     <Badge
                       variant={selectedType.isActive ? "default" : "secondary"}
@@ -401,14 +402,14 @@ export default function LeaveSettings() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
-              ปิด
+              {t('employees.dialog.actions.close')}
             </Button>
             <Button
               className="bg-[#D97706] hover:bg-[#B45309]"
               onClick={() => selectedType && openEditDialog(selectedType)}
             >
               <Edit className="h-4 w-4 mr-2" />
-              แก้ไข
+              {t('employees.dialog.actions.edit')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -419,12 +420,10 @@ export default function LeaveSettings() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-red-600">
-              ยืนยันการลบประเภทการลา
+              {t('leaveSettings.dialog.deleteTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              คุณต้องการลบประเภทการลา "{typeToDelete?.nameTh}" หรือไม่?
-              <br />
-              การดำเนินการนี้ไม่สามารถย้อนกลับได้
+              {t('leaveSettings.dialog.deleteDesc', { name: typeToDelete?.nameTh })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

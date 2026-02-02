@@ -6,7 +6,6 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
-  Settings,
   Briefcase,
   Users,
   TrendingUp,
@@ -40,17 +39,14 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 
-import { useData, Position as ContextPosition, PositionLevel } from "@/contexts/DataContext";
+import { useData, Position as ContextPosition } from "@/contexts/DataContext";
 
 export default function Positions() {
   const { t } = useTranslation();
-  const { positions, addPosition, updatePosition, deletePosition, departments, levels, addLevel, updateLevel, deleteLevel } = useData();
+  const { positions, addPosition, updatePosition, deletePosition, departments } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
-
-  const [isManageLevelsOpen, setIsManageLevelsOpen] = useState(false);
-  const [newLevel, setNewLevel] = useState({ name: "", nameTh: "" });
 
   // Dialog States
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -119,11 +115,13 @@ export default function Positions() {
     setIsDeleteDialogOpen(true);
   };
 
-  const filtersPositions = positions.filter(
-    (pos) =>
-      pos.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      pos.nameTh.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filtersPositions = positions
+    .filter(
+      (pos) =>
+        pos.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        pos.nameTh.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .sort((a, b) => a.id - b.id); // Sort by id for stable ordering
 
   // Pagination Logic
   const totalPages = Math.ceil(filtersPositions.length / Number(itemsPerPage));
@@ -206,14 +204,6 @@ export default function Positions() {
 
               {/* Actions */}
               <div className="flex items-center gap-3">
-                <Button
-                  className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 h-11 px-4 rounded-lg shadow-sm font-medium flex items-center gap-2"
-                  onClick={() => setIsManageLevelsOpen(true)}
-                >
-                  <Settings className="h-5 w-5" />
-                  {t('positions.manageLevel')}
-                </Button>
-
                 <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                   <DialogTrigger asChild>
                     <Button
@@ -277,13 +267,10 @@ export default function Positions() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100">
-                  <th className="px-6 py-4 w-[25%]">{t('positions.table.name')}</th>
-                  <th className="px-6 py-4 text-center w-[15%]">{t('positions.table.employees')}</th>
-                  <th className="px-6 py-4 w-[15%]">{t('positions.table.type')}</th>
-                  <th className="px-6 py-4 w-[15%]">{t('positions.table.level')}</th>
-                  <th className="px-6 py-4 text-center w-[10%]">{t('positions.table.grade')}</th>
-                  <th className="px-6 py-4 w-[15%]">{t('positions.table.desc')}</th>
-                  <th className="px-6 py-4 text-center w-[5%]">{t('positions.table.manage')}</th>
+                  <th className="px-6 py-4 w-[30%]">{t('positions.table.name')}</th>
+                  <th className="px-6 py-4 text-center w-[20%]">{t('positions.table.employees')}</th>
+                  <th className="px-6 py-4 w-[30%]">{t('positions.table.type')}</th>
+                  <th className="px-6 py-4 text-center w-[20%]">{t('positions.table.manage')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 bg-white">
@@ -315,14 +302,6 @@ export default function Positions() {
                         {pos.departmentName || "-"}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
-                        <span className="text-sm text-gray-600">Level {pos.level}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-center text-gray-500 text-sm">-</td>
-                    <td className="px-6 py-4 text-gray-500 text-sm truncate max-w-[150px]">-</td>
                     <td className="px-6 py-4 text-center">
                       <div className="flex items-center justify-center gap-1 opacity-100">
                         <TooltipProvider>
@@ -362,7 +341,7 @@ export default function Positions() {
                 ))}
                 {filtersPositions.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan={4} className="px-6 py-12 text-center text-gray-500">
                       <div className="flex flex-col items-center gap-2">
                         <Search className="h-12 w-12 text-gray-300" />
                         <p className="font-medium">{t('positions.notFound')}</p>
@@ -511,100 +490,6 @@ export default function Positions() {
             >
               {t('delete', 'ลบ')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Manage Levels Dialog */}
-      <Dialog open={isManageLevelsOpen} onOpenChange={setIsManageLevelsOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold">จัดการระดับตำแหน่ง</DialogTitle>
-            <DialogDescription>จัดการระดับขั้นตำแหน่งและชื่อเรียก</DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            {/* Add New Level */}
-            <div className="flex gap-2 items-end p-4 bg-gray-50 rounded-lg border border-gray-200">
-              <div className="flex-1 space-y-1">
-                <Label className="text-xs">ชื่อระดับ (EN)</Label>
-                <Input
-                  value={newLevel.name}
-                  onChange={(e) => setNewLevel({ ...newLevel, name: e.target.value })}
-                  placeholder="Ex. Senior Manager"
-                  className="bg-white"
-                />
-              </div>
-              <div className="flex-1 space-y-1">
-                <Label className="text-xs">ชื่อระดับ (TH)</Label>
-                <Input
-                  value={newLevel.nameTh}
-                  onChange={(e) => setNewLevel({ ...newLevel, nameTh: e.target.value })}
-                  placeholder="Ex. ผู้จัดการอาวุโส"
-                  className="bg-white"
-                />
-              </div>
-              <Button
-                className="bg-orange-500 hover:bg-orange-600 text-white"
-                onClick={() => {
-                  if (newLevel.name) {
-                    addLevel({
-                      level: levels.length + 1,
-                      name: newLevel.name,
-                      nameTh: newLevel.nameTh || newLevel.name
-                    });
-                    setNewLevel({ name: "", nameTh: "" });
-                  }
-                }}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-
-            {/* List */}
-            <div className="border rounded-lg overflow-hidden max-h-[400px] overflow-y-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-100 text-gray-700 sticky top-0">
-                  <tr>
-                    <th className="px-4 py-2 text-left">Level</th>
-                    <th className="px-4 py-2 text-left">Name (EN)</th>
-                    <th className="px-4 py-2 text-left">Name (TH)</th>
-                    <th className="px-4 py-2 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y relative">
-                  {levels && levels.length > 0 ? (
-                    levels.sort((a, b) => a.level - b.level).map((lvl) => (
-                      <tr key={lvl.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-medium bg-gray-50/50">{lvl.level}</td>
-                        <td className="px-4 py-3">{lvl.name}</td>
-                        <td className="px-4 py-3 text-gray-600">{lvl.nameTh}</td>
-                        <td className="px-4 py-3 text-center">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50"
-                            onClick={() => deleteLevel(lvl.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
-                        No levels defined
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsManageLevelsOpen(false)}>ปิด</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

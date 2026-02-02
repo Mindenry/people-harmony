@@ -17,12 +17,44 @@
     "loading": "กำลังโหลด...",
     "success": "สำเร็จ",
     "error": "ข้อผิดพลาด",
-    "loginTitle": "เข้าสู่ระบบ",
-    "loginSubtitle": "ยินดีต้อนรับสู่ HR Platform",
-    "emailPlaceholder": "กรอกอีเมลของคุณ",
-    "passwordPlaceholder": "กรอกรหัสผ่านของคุณ",
-    "forgotPassword": "ลืมรหัสผ่าน?",
-    "loginButton": "เข้าสู่ระบบ",
+    "login": {
+        "title": "ลงชื่อเข้าใช้ TakoHR",
+        "subtitle": "ยินดีต้อนรับสู่ระบบจัดการทรัพยากรบุคคล",
+        "email": "อีเมล",
+        "password": "รหัสผ่าน",
+        "phone": "เบอร์โทรศัพท์",
+        "phoneShort": "โทรศัพท์",
+        "emailPlaceholder": "name@company.com",
+        "passwordPlaceholder": "••••••••",
+        "phonePlaceholder": "กรุณากรอกเบอร์โทรศัพท์",
+        "otp": "รหัส OTP",
+        "otpPlaceholder": "กรอกรหัส OTP (6 หลัก)",
+        "sendOtp": "ส่ง OTP",
+        "otpExpire": "รหัส OTP จะหมดอายุใน 5 นาที",
+        "rememberMe": "จดจำฉัน",
+        "loginButton": "เข้าสู่ระบบ",
+        "loggingIn": "กำลังเข้าสู่ระบบ...",
+        "loggingInShort": "กำลังเข้าสู่ระบบ",
+        "verifyViaSms": "ยืนยันตัวผ่าน SMS",
+        "errors": {
+            "phoneRequired": "กรุณากรอกเบอร์โทรศัพท์",
+            "phoneInvalid": "กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (อย่างน้อย 9 หลัก)",
+            "otpRequired": "กรุณากรอกรหัส OTP",
+            "otpInvalid": "รหัส OTP ต้องมี 6 หลัก",
+            "emailRequired": "กรุณากรอกอีเมล",
+            "emailInvalid": "รูปแบบอีเมลไม่ถูกต้อง",
+            "passwordRequired": "กรุณากรอกรหัสผ่าน",
+            "passwordMin": "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
+            "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+            "loginError": "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
+            "accessDenied": "ขออภัย เฉพาะ HR Admin เท่านั้นที่สามารถเข้าใช้งานระบบ Website ได้ กรุณาใช้งานผ่าน Mobile App",
+            "phoneNotAvailable": "การเข้าสู่ระบบด้วยเบอร์โทรศัพท์ยังไม่พร้อมใช้งาน กรุณาใช้ E-mail"
+        },
+        "success": {
+            "loginSuccess": "เข้าสู่ระบบสำเร็จ",
+            "otpSent": "ส่งรหัส OTP ไปยัง {{phone}} แล้ว"
+        }
+    },
     "home": "หน้าแรก",
     "leave": "ลางาน",
     "ot": "โอที",
@@ -200,7 +232,8 @@
                 "save": "บันทึก",
                 "submit": "ส่งข้อมูล",
                 "close": "ปิด",
-                "edit": "แก้ไข"
+                "edit": "แก้ไข",
+                "delete": "ลบ"
             }
         },
         "form": {
@@ -386,7 +419,10 @@
                 "limitFrequency": "กำหนดจำนวนครั้งที่สามารถลงชื่อย้อนหลังได้",
                 "limitFrequencyUnit": "ครั้ง/เดือน",
                 "limitDays": "กำหนดระยะเวลาลงชื่อย้อนหลัง",
-                "limitDaysUnit": "วัน"
+                "limitDaysUnit": "วัน",
+                "canSubmit": "Can submit",
+                "canSubmitRetroactive": "Can submit retroactive requests",
+                "daysNote": "(หากระบุ 0 วัน จะสามารถยื่นย้อนหลังได้ภายในวันเท่านั้น)"
             }
         }
     },
@@ -418,6 +454,397 @@
             "locationLatLngRequired": "กรุณากรอกตำแหน่งที่ตั้ง (Latitude และ Longitude)",
             "addressRequired": "กรุณากรอกที่อยู่",
             "radiusRequired": "กรุณากรอกรัศมีที่อนุญาต (เป็นเมตร)"
+        }
+    },
+    "probation": {
+        "title": "การจัดการพนักงาน",
+        "subtitle": "การจัดการพนักงานทดลองงาน",
+        "breadcrumb": "การจัดการพนักงาน / การจัดการพนักงานทดลองงาน",
+        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, แผนก, ตำแหน่ง",
+        "addButton": "เพิ่มพนักงานทดลองงาน",
+        "downloadButton": "ดาวน์โหลด",
+        "table": {
+            "name": "ชื่อ-นามสกุล",
+            "department": "แผนก",
+            "position": "ตำแหน่ง",
+            "startDate": "วันที่เริ่ม",
+            "endDate": "วันที่สิ้นสุด",
+            "status": "สถานะ",
+            "actions": "ดำเนินการ"
+        },
+        "status": {
+            "inProgress": "ทดลองงาน",
+            "passed": "ผ่านทดลองงาน",
+            "failed": "ไม่ผ่าน",
+            "extended": "ขยายเวลา"
+        },
+        "actions": {
+            "view": "ดูรายละเอียด",
+            "pass": "ผ่านทดลองงาน",
+            "edit": "แก้ไข",
+            "delete": "ลบ"
+        },
+        "pagination": {
+            "rowsPerPage": "แสดงผลทีละ",
+            "items": "รายการ"
+        },
+        "emptyState": "ไม่พบข้อมูลพนักงานทดลองงาน",
+        "dialog": {
+            "addTitle": "เพิ่มพนักงานทดลองงาน",
+            "editTitle": "แก้ไขข้อมูลทดลองงาน",
+            "viewTitle": "รายละเอียดการทดลองงาน",
+            "deleteTitle": "ยืนยันการลบ",
+            "deleteDesc": "คุณต้องการลบข้อมูลทดลองงานนี้หรือไม่?",
+            "startDateLabel": "วันที่เริ่มทดลองงาน",
+            "endDateLabel": "วันที่สิ้นสุดทดลองงาน",
+            "statusLabel": "สถานะ",
+            "notesLabel": "หมายเหตุ",
+            "employeeLabel": "พนักงาน",
+            "departmentLabel": "แผนก",
+            "positionLabel": "ตำแหน่ง",
+            "startDateValue": "วันที่เริ่ม",
+            "endDateValue": "วันที่สิ้นสุด",
+            "statusValue": "สถานะ",
+            "notesValue": "หมายเหตุ"
+        }
+    },
+    "resignation": {
+        "title": "การจัดการพนักงาน",
+        "subtitle": "การจัดการการลาออก",
+        "breadcrumb": "การจัดการพนักงาน / การจัดการการลาออก",
+        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, แผนก, ตำแหน่ง",
+        "addButton": "เพิ่มรายการลาออก",
+        "downloadButton": "ดาวน์โหลด",
+        "table": {
+            "name": "ชื่อ-นามสกุล",
+            "department": "แผนก",
+            "position": "ตำแหน่ง",
+            "startDate": "วันที่เริ่มงาน",
+            "submitDate": "วันที่ยื่นลาออก",
+            "lastWorkingDay": "วันที่ทำงานสุดท้าย",
+            "status": "สถานะ",
+            "actions": "ดำเนินการ"
+        },
+        "status": {
+            "pending": "รอดำเนินการ",
+            "approved": "อนุมัติแล้ว",
+            "rejected": "ไม่อนุมัติ",
+            "completed": "ออกจากงานแล้ว"
+        },
+        "actions": {
+            "view": "ดูรายละเอียด",
+            "approve": "อนุมัติ",
+            "edit": "แก้ไข",
+            "delete": "ลบ"
+        },
+        "pagination": {
+            "rowsPerPage": "แสดงผลทีละ",
+            "items": "รายการ"
+        },
+        "emptyState": "ไม่พบข้อมูลการลาออก",
+        "dialog": {
+            "addTitle": "เพิ่มรายการลาออก",
+            "editTitle": "แก้ไขข้อมูลการลาออก",
+            "viewTitle": "รายละเอียดการลาออก",
+            "deleteTitle": "ยืนยันการลบ",
+            "deleteDesc": "คุณต้องการลบข้อมูลการลาออกนี้หรือไม่?",
+            "employeeLabel": "พนักงาน",
+            "submitDateLabel": "วันที่ยื่นลาออก",
+            "lastWorkingDayLabel": "วันที่ทำงานสุดท้าย",
+            "statusLabel": "สถานะ",
+            "reasonLabel": "เหตุผลการลาออก",
+            "reasonPlaceholder": "ระบุเหตุผลการลาออก",
+            "departmentLabel": "แผนก",
+            "positionLabel": "ตำแหน่ง",
+            "startDateLabel": "วันที่เริ่มงาน",
+            "submitDateValue": "วันที่ยื่นลาออก",
+            "lastWorkingDayValue": "วันที่ทำงานสุดท้าย",
+            "statusValue": "สถานะ",
+            "reasonValue": "เหตุผล",
+            "saveButton": "บันทึก",
+            "addButton": "เพิ่ม"
+        }
+    },
+    "payroll": {
+        "title": "คำนวณเงินเดือน",
+        "subtitle": "ข้อมูลเงินเดือนพนักงาน",
+        "breadcrumb": "คำนวณเงินเดือน / ข้อมูลเงินเดือนพนักงาน",
+        "calculate": "คำนวณเงินเดือน",
+        "calculateAll": "คำนวณเงินเดือนทั้งหมด",
+        "calculating": "กำลังคำนวณเงินเดือน",
+        "calculatingFor": "กำลังคำนวณเงินเดือนสำหรับ {{count}} คน...",
+        "calculateSuccess": "คำนวณเงินเดือนทั้งหมดเรียบร้อย",
+        "calculateNew": "คำนวณเงินเดือนใหม่",
+        "calculatingNew": "กำลังคำนวณเงินเดือนใหม่สำหรับ {{count}} คน...",
+        "calculateNewSuccess": "คำนวณเงินเดือนใหม่เรียบร้อย",
+        "manageBaseSalary": "จัดการฐานเงินเดือน",
+        "manageBaseSalaryTitle": "จัดการฐานเงินเดือนพนักงาน",
+        "editPayroll": "แก้ไขข้อมูลเงินเดือน",
+        "noData": "ไม่พบข้อมูลเงินเดือนสำหรับงวดนี้",
+        "noDataHint": "กดปุ่ม \"คำนวณเงินเดือน\" เพื่อสร้างข้อมูล",
+        "selectPeriod": "เลือกงวดเดือน:",
+        "payslip": {
+            "title": "คำนวณเงินเดือน/สลิปเงินเดือน",
+            "breadcrumb": "คำนวณเงินเดือน/สลิปเงินเดือน",
+            "tabs": {
+                "form": "ฟอร์มสลิปเงินเดือน",
+                "pending": "รอส่งสลิปเงินเดือน",
+                "sent": "สลิปเงินเดือนที่ส่งแล้ว"
+            },
+            "upload": "อัปโหลดสลิป",
+            "uploadTitle": "อัปโหลดสลิปเงินเดือน",
+            "uploadDesc": "กรุณากรอกข้อมูลและเลือกไฟล์สลิปเงินเดือน",
+            "generatePDF": "สร้างสลิปเงินเดือน PDF",
+            "generatePDFDesc": "สร้างสลิปเงินเดือนอัตโนมัติจากข้อมูลเงินเดือนที่คำนวณแล้ว",
+            "generatePDFAuto": "สร้างสลิปเงินเดือนอัตโนมัติจากข้อมูลเงินเดือนที่คำนวณแล้ว ระบบจะสร้าง PDF ตามแบบฟอร์มมาตรฐาน",
+            "generatePDFButton": "สร้างสลิป PDF",
+            "standardForm": "แบบฟอร์มสลิปเงินเดือนมาตรฐาน",
+            "formNote": "หมายเหตุ: ระบบจะใช้แบบฟอร์มเหล่านี้ในการสร้างสลิปเงินเดือนอัตโนมัติ โดยดึงข้อมูลจากบันทึกเงินเดือนที่คำนวณแล้ว",
+            "noPending": "ยังไม่มีสลิปเงินเดือนที่รอส่ง",
+            "noDataForPeriod": "ไม่มีสลิปเงินเดือนสำหรับช่วงเวลาที่เลือก",
+            "details": "รายละเอียดสลิปเงินเดือน",
+            "deleteTitle": "ยืนยันการลบสลิปเงินเดือน",
+            "deleteDesc": "คุณต้องการลบสลิปเงินเดือน \"{{name}}\" หรือไม่? การกระทำนี้ไม่สามารถยกเลิกได้",
+            "loadError": "ไม่สามารถโหลดข้อมูลสลิปเงินเดือนได้",
+            "downloadSuccess": "ดาวน์โหลดสลิปเงินเดือนสำเร็จ",
+            "downloadError": "ไม่สามารถดาวน์โหลดสลิปเงินเดือนได้",
+            "downloadAllSuccess": "ดาวน์โหลดสลิปเงินเดือน {{count}} ไฟล์สำเร็จ",
+            "noDownload": "ไม่มีสลิปเงินเดือนให้ดาวน์โหลด",
+            "uploadSuccess": "อัปโหลดสลิปเงินเดือนสำเร็จ",
+            "uploadError": "ไม่สามารถอัปโหลดสลิปเงินเดือนได้",
+            "generateSuccess": "สร้างสลิปเงินเดือน PDF สำเร็จ",
+            "generateError": "ไม่สามารถสร้างสลิปเงินเดือนได้",
+            "sendSuccess": "ส่งสลิปเงินเดือนสำเร็จ",
+            "sendError": "ไม่สามารถส่งสลิปเงินเดือนได้",
+            "sendBulkSuccess": "ส่งสลิปเงินเดือน {{count}} ไฟล์สำเร็จ",
+            "selectToSend": "กรุณาเลือกสลิปเงินเดือนที่ต้องการส่ง",
+            "deleteSuccess": "ลบสลิปเงินเดือนสำเร็จ",
+            "deleteError": "ไม่สามารถลบสลิปเงินเดือนได้",
+            "fileLabel": "ไฟล์สลิปเงินเดือน",
+            "documentType": {
+                "payslip": "สลิปเงินเดือน",
+                "tax": "ภาษี",
+                "bonus": "โบนัส"
+            },
+            "formTemplates": {
+                "other": "แบบฟอร์มสลิปเงินเดือน อื่นๆ",
+                "daily": "แบบฟอร์มสลิปเงินเดือน รายวัน",
+                "monthly": "แบบฟอร์มสลิปเงินเดือน รายเดือน"
+            }
+        },
+        "employeeSalary": {
+            "title": "เงินเดือนพนักงาน",
+            "subtitle": "จัดการฐานเงินเดือน",
+            "breadcrumb": "เงินเดือนพนักงาน / จัดการฐานเงินเดือน"
+        },
+        "calculate": {
+            "title": "คำนวณเงินเดือน",
+            "breadcrumb": "คำนวณเงินเดือน / คำนวณเงินเดือน",
+            "calculated": "คำนวณแล้ว",
+            "pending": "รอคำนวณ",
+            "recalculate": "คำนวณใหม่",
+            "viewResult": "ดูผลการคำนวณ",
+            "resultTitle": "ผลการคำนวณเงินเดือน - {{name}}"
+        },
+        "items": {
+            "breadcrumb": "คำนวณเงินเดือน / Payroll Items",
+            "breadcrumbCategory": "คำนวณเงินเดือน / Payroll Items / {{name}}"
+        },
+        "calculationFormat": {
+            "title": "รูปแบบการคำนวณ",
+            "breadcrumb": "คำนวณเงินเดือน / รูปแบบการคำนวณ",
+            "add": "เพิ่มรูปแบบการคำนวณเงินเดือน",
+            "edit": "แก้ไขรูปแบบการคำนวณ",
+            "addSuccess": "เพิ่มรูปแบบการคำนวณเรียบร้อย",
+            "editSuccess": "แก้ไขรูปแบบการคำนวณเรียบร้อย",
+            "deleteSuccess": "ลบรูปแบบการคำนวณเรียบร้อย",
+            "deleteTitle": "ยืนยันการลบรูปแบบการคำนวณ",
+            "details": "รายละเอียดรูปแบบการคำนวณ",
+            "namePlaceholder": "ชื่อรูปแบบการคำนวณ",
+            "noData": "ไม่พบข้อมูลรูปแบบการคำนวณ",
+            "description": {
+                "permanent": "การคำนวณเงินเดือนสำหรับพนักงานประจำ",
+                "contract": "การคำนวณเงินเดือนสำหรับพนักงานสัญญาจ้าง",
+                "daily": "การคำนวณค่าจ้างรายวัน"
+            }
+        }
+    },
+    "companyNews": {
+        "title": "จัดการข่าวสาร",
+        "breadcrumb": "จัดการข่าวสาร",
+        "tabs": {
+            "general": "ข่าวสารทั่วไป",
+            "important": "ประกาศสำคัญ"
+        },
+        "searchPlaceholder": "ค้นหา หัวข้อ, เนื้อหา",
+        "addButton": "เพิ่มข่าวสาร",
+        "table": {
+            "title": "หัวข้อ",
+            "content": "เนื้อหา",
+            "dateCreated": "วันที่สร้าง",
+            "status": "สถานะ",
+            "actions": "ดำเนินการ"
+        },
+        "pagination": {
+            "rowsPerPage": "แสดงผลทีละ",
+            "items": "รายการ"
+        },
+        "dialog": {
+            "addTitle": "เพิ่มข่าวสาร",
+            "editTitle": "แก้ไขข่าวสาร",
+            "viewTitle": "รายละเอียดข่าวสาร",
+            "deleteTitle": "ยืนยันการลบ",
+            "deleteDesc": "คุณต้องการลบข่าวสารนี้หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+            "titleLabel": "หัวข้อ",
+            "titlePlaceholder": "กรอกหัวข้อข่าวสาร",
+            "contentLabel": "เนื้อหา",
+            "typeLabel": "ประเภท",
+            "statusLabel": "สถานะ",
+            "dateCreatedLabel": "วันที่สร้าง",
+            "published": "เผยแพร่"
+        },
+        "toast": {
+            "addSuccess": "เพิ่มข่าวสารเรียบร้อย",
+            "updateSuccess": "อัปเดตข่าวสารเรียบร้อย",
+            "deleteSuccess": "ลบข่าวสารเรียบร้อย",
+            "error": "เกิดข้อผิดพลาด"
+        }
+    },
+    "appointments": {
+        "title": "จัดการนัดหมาย",
+        "breadcrumb": "จัดการนัดหมาย",
+        "searchPlaceholder": "ค้นหา หัวข้อ, เนื้อหา",
+        "createButton": "สร้างนัดหมาย",
+        "table": {
+            "topic": "หัวข้อ",
+            "dateTime": "วันที่/เวลา",
+            "location": "สถานที่",
+            "participants": "ผู้เข้าร่วม",
+            "creator": "ผู้สร้าง",
+            "actions": "ดำเนินการ"
+        },
+        "pagination": {
+            "rowsPerPage": "แสดงผลทีละ",
+            "items": "รายการ"
+        },
+        "dialog": {
+            "addTitle": "สร้างนัดหมายใหม่",
+            "editTitle": "แก้ไขนัดหมาย",
+            "viewTitle": "รายละเอียดนัดหมาย",
+            "deleteTitle": "ยืนยันการลบ",
+            "deleteDesc": "คุณต้องการลบนัดหมายนี้หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+            "titleEnLabel": "หัวข้อ (อังกฤษ)",
+            "titleThLabel": "หัวข้อ (ไทย)",
+            "titlePlaceholder": "หัวข้อนัดหมาย",
+            "descriptionLabel": "คำอธิบาย",
+            "locationLabel": "สถานที่",
+            "startDateLabel": "วันที่/เวลาเริ่ม",
+            "endDateLabel": "วันที่/เวลาสิ้นสุด",
+            "participantsLabel": "ผู้เข้าร่วม",
+            "participantsCount": "{{count}} คน",
+            "creatorLabel": "ผู้สร้าง",
+            "saveButton": "บันทึกการแก้ไข",
+            "createButton": "สร้างนัดหมาย"
+        },
+        "toast": {
+            "createSuccess": "สร้างนัดหมายเรียบร้อย",
+            "updateSuccess": "อัปเดตนัดหมายเรียบร้อย",
+            "deleteSuccess": "ลบนัดหมายเรียบร้อย",
+            "error": "เกิดข้อผิดพลาด"
+        }
+    },
+    "organizationSettings": {
+        "title": "ตั้งค่า",
+        "subtitle": "การจัดการองค์กร",
+        "breadcrumb": "ตั้งค่า / การจัดการองค์กร"
+    },
+    "leaveRequest": {
+        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, ประเภทการลา",
+        "allStatus": "ทุกสถานะ",
+        "downloadButton": "ดาวน์โหลด",
+        "pendingCount": "{{count}} รายการรออนุมัติ",
+        "table": {
+            "employeeName": "ชื่อพนักงาน",
+            "leaveType": "ประเภทการลา",
+            "startDate": "วันที่เริ่ม",
+            "endDate": "วันที่สิ้นสุด",
+            "days": "จำนวนวัน",
+            "status": "สถานะ",
+            "actions": "ดำเนินการ"
+        },
+        "status": {
+            "pending": "รอการอนุมัติ",
+            "approved": "อนุมัติแล้ว",
+            "rejected": "ไม่อนุมัติ"
+        },
+        "actions": {
+            "view": "ดูรายละเอียด",
+            "approve": "อนุมัติ",
+            "reject": "ไม่อนุมัติ"
+        },
+        "pagination": {
+            "rowsPerPage": "แสดงผลทีละ",
+            "items": "รายการ"
+        },
+        "dialog": {
+            "viewTitle": "รายละเอียดคำขอลา",
+            "rejectTitle": "ยืนยันการไม่อนุมัติ",
+            "rejectDesc": "คุณต้องการปฏิเสธคำขอลาของ {{name}} หรือไม่?",
+            "statusLabel": "สถานะ",
+            "typeLabel": "ประเภท",
+            "daysLabel": "จำนวนวัน",
+            "daysUnit": "วัน",
+            "startDateLabel": "วันที่เริ่ม",
+            "endDateLabel": "วันที่สิ้นสุด",
+            "reasonLabel": "เหตุผล"
+        }
+    },
+    "leaveHistory": {
+        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, ประเภทการลา",
+        "allStatus": "ทุกสถานะ",
+        "downloadButton": "ดาวน์โหลด",
+        "table": {
+            "employeeName": "ชื่อพนักงาน",
+            "leaveType": "ประเภทการลา",
+            "startDate": "วันที่เริ่ม",
+            "endDate": "วันที่สิ้นสุด",
+            "days": "จำนวนวัน",
+            "status": "สถานะ",
+            "actions": "ดำเนินการ"
+        },
+        "status": {
+            "approved": "อนุมัติแล้ว",
+            "rejected": "ไม่อนุมัติ"
+        },
+        "pagination": {
+            "rowsPerPage": "แสดงผลทีละ",
+            "items": "รายการ"
+        }
+    },
+    "leaveSettings": {
+        "title": "ตั้งค่าประเภทการลา",
+        "subtitle": "จัดการประเภทการลาและกฎเกณฑ์ต่างๆ",
+        "addButton": "เพิ่มประเภทการลา",
+        "table": {
+            "name": "ชื่อประเภท",
+            "daysPerYear": "จำนวนวัน/ปี",
+            "unlimited": "ไม่จำกัด",
+            "status": "สถานะ"
+        },
+        "emptyState": {
+            "title": "ยังไม่มีประเภทการลา",
+            "hint": "คลิก \"เพิ่มประเภทการลา\" เพื่อเริ่มต้น"
+        },
+        "dialog": {
+            "addTitle": "เพิ่มประเภทการลา",
+            "editTitle": "แก้ไขประเภทการลา",
+            "viewTitle": "รายละเอียดประเภทการลา",
+            "deleteTitle": "ยืนยันการลบประเภทการลา",
+            "deleteDesc": "คุณต้องการลบประเภทการลา \"{{name}}\" หรือไม่?<br />การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+            "nameLabel": "ชื่อประเภท",
+            "daysPerYearLabel": "จำนวนวันต่อปี (0 = ไม่จำกัด)",
+            "daysPerYearValue": "จำนวนวัน/ปี",
+            "statusLabel": "สถานะ"
         }
     }
 }

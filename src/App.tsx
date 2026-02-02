@@ -163,8 +163,8 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               {/* Auth Routes */}
+              <Route path="/auth/login" element={<Login />} />
               <Route element={<AuthLayout />}>
-                <Route path="/auth/login" element={<Login />} />
                 <Route path="/auth/register" element={<Register />} />
               </Route>
 

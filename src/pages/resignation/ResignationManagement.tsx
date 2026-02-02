@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -39,6 +38,7 @@ import {
   Edit,
   Trash2,
   UserMinus,
+  CheckCircle,
 } from "lucide-react";
 import {
   Tooltip,
@@ -48,14 +48,15 @@ import {
 } from "@/components/ui/tooltip";
 import { useData, Resignation } from "@/contexts/DataContext";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 type DialogMode = "add" | "edit" | "view" | null;
 
 export default function ResignationManagement() {
+  const { t } = useTranslation();
   const { resignations, employees, addResignation, updateResignation, deleteResignation } =
     useData();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [itemsPerPage, setItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
@@ -85,12 +86,14 @@ export default function ResignationManagement() {
     };
   });
 
-  // Filter
-  const filteredItems = enrichedResignation.filter(
-    (r) =>
-      r.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.department.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter and sort
+  const filteredItems = enrichedResignation
+    .filter(
+      (r) =>
+        r.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.department.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .sort((a, b) => b.id - a.id); // Sort by id descending (newest first)
 
   const perPage = parseInt(itemsPerPage);
   const totalPages = Math.ceil(filteredItems.length / perPage);
@@ -107,10 +110,10 @@ export default function ResignationManagement() {
       Completed: "bg-blue-100 text-blue-700",
     };
     const labels: Record<string, string> = {
-      Pending: "รอดำเนินการ",
-      Approved: "อนุมัติแล้ว",
-      Rejected: "ไม่อนุมัติ",
-      Completed: "ออกจากงานแล้ว",
+      Pending: t('resignation.status.pending'),
+      Approved: t('resignation.status.approved'),
+      Rejected: t('resignation.status.rejected'),
+      Completed: t('resignation.status.completed'),
     };
     return (
       <span className={`px-2 py-1 text-xs font-medium rounded ${colors[status]}`}>
@@ -119,19 +122,6 @@ export default function ResignationManagement() {
     );
   };
 
-  const toggleSelectAll = () => {
-    if (selectedIds.length === paginatedItems.length) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(paginatedItems.map((r) => r.id));
-    }
-  };
-
-  const toggleSelect = (id: number) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
 
   const openAddDialog = () => {
     setFormData({
@@ -223,8 +213,7 @@ export default function ResignationManagement() {
             <UserMinus className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-800">
-            การจัดการพนักงาน{" "}
-            <span className="text-gray-400 mx-2">/</span> การจัดการการลาออก
+            {t('resignation.breadcrumb')}
           </h1>
         </div>
 
@@ -236,7 +225,7 @@ export default function ResignationManagement() {
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="ค้นหา ชื่อ-นามสกุล, แผนก, ตำแหน่ง"
+                placeholder={t('resignation.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
@@ -250,14 +239,14 @@ export default function ResignationManagement() {
                 onClick={openAddDialog}
               >
                 <Plus className="h-4 w-4 mr-2" />
-                เพิ่มรายการลาออก
+                {t('resignation.addButton')}
               </Button>
 
               <div className="flex-1"></div>
 
               <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
-                ดาวน์โหลด
+                {t('resignation.downloadButton')}
               </Button>
             </div>
           </div>
@@ -267,25 +256,15 @@ export default function ResignationManagement() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100 text-sm">
-                  <th className="w-14 px-4 py-3 text-center">
-                    <Checkbox
-                      className="border-gray-500 data-[state=checked]:bg-orange-600"
-                      checked={
-                        selectedIds.length === paginatedItems.length &&
-                        paginatedItems.length > 0
-                      }
-                      onCheckedChange={toggleSelectAll}
-                    />
-                  </th>
                   <th className="px-4 py-3 w-[5%]">#</th>
-                  <th className="px-4 py-3 w-[18%]">ชื่อ-นามสกุล</th>
-                  <th className="px-4 py-3 w-[12%]">แผนก</th>
-                  <th className="px-4 py-3 w-[12%]">ตำแหน่ง</th>
-                  <th className="px-4 py-3 w-[10%]">วันที่เริ่มงาน</th>
-                  <th className="px-4 py-3 w-[10%]">วันที่ยื่นลาออก</th>
-                  <th className="px-4 py-3 w-[10%]">วันที่ทำงานสุดท้าย</th>
-                  <th className="px-4 py-3 w-[10%] text-center">สถานะ</th>
-                  <th className="px-4 py-3 w-[13%] text-center">ดำเนินการ</th>
+                  <th className="px-4 py-3 w-[18%]">{t('resignation.table.name')}</th>
+                  <th className="px-4 py-3 w-[12%]">{t('resignation.table.department')}</th>
+                  <th className="px-4 py-3 w-[12%]">{t('resignation.table.position')}</th>
+                  <th className="px-4 py-3 w-[10%]">{t('resignation.table.startDate')}</th>
+                  <th className="px-4 py-3 w-[10%]">{t('resignation.table.submitDate')}</th>
+                  <th className="px-4 py-3 w-[10%]">{t('resignation.table.lastWorkingDay')}</th>
+                  <th className="px-4 py-3 w-[10%] text-center">{t('resignation.table.status')}</th>
+                  <th className="px-4 py-3 w-[13%] text-center">{t('resignation.table.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 bg-white text-sm">
@@ -294,13 +273,6 @@ export default function ResignationManagement() {
                     key={item.id}
                     className="hover:bg-orange-50/30 transition-colors h-14 group"
                   >
-                    <td className="px-4 py-3 text-center">
-                      <Checkbox
-                        className="border-gray-400 data-[state=checked]:bg-orange-600"
-                        checked={selectedIds.includes(item.id)}
-                        onCheckedChange={() => toggleSelect(item.id)}
-                      />
-                    </td>
                     <td className="px-4 py-3 text-gray-500">
                       {(currentPage - 1) * perPage + index + 1}
                     </td>
@@ -329,26 +301,44 @@ export default function ResignationManagement() {
                                 <Eye className="h-4 w-4" />
                               </Button>
                             </TooltipTrigger>
-                            <TooltipContent>ดูรายละเอียด</TooltipContent>
+                            <TooltipContent>{t('resignation.actions.view')}</TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
 
                         {item.status === "Pending" && (
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50"
-                                  onClick={() => openEditDialog(item)}
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>แก้ไข</TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
+                          <>
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-8 w-8 rounded-full border-green-200 text-green-600 hover:bg-green-50"
+                                    onClick={() => handleApprove(item)}
+                                  >
+                                    <CheckCircle className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>{t('resignation.actions.approve')}</TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50"
+                                    onClick={() => openEditDialog(item)}
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>{t('resignation.actions.edit')}</TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </>
                         )}
 
                         <TooltipProvider>
@@ -366,7 +356,7 @@ export default function ResignationManagement() {
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             </TooltipTrigger>
-                            <TooltipContent>ลบ</TooltipContent>
+                            <TooltipContent>{t('resignation.actions.delete')}</TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
                       </div>
@@ -378,7 +368,7 @@ export default function ResignationManagement() {
                     <td colSpan={10} className="px-6 py-12 text-center text-gray-500">
                       <div className="flex flex-col items-center gap-2">
                         <UserMinus className="h-12 w-12 text-gray-300" />
-                        <p className="font-medium">ไม่พบข้อมูลการลาออก</p>
+                        <p className="font-medium">{t('resignation.emptyState')}</p>
                       </div>
                     </td>
                   </tr>
@@ -390,7 +380,7 @@ export default function ResignationManagement() {
           {/* Pagination */}
           <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
             <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span>แสดงผลทีละ</span>
+              <span>{t('resignation.pagination.rowsPerPage')}</span>
               <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
                 <SelectTrigger className="w-[70px] h-8 border-gray-200">
                   <SelectValue />
@@ -401,7 +391,7 @@ export default function ResignationManagement() {
                   <SelectItem value="50">50</SelectItem>
                 </SelectContent>
               </Select>
-              <span className="text-gray-400">({filteredItems.length} รายการ)</span>
+              <span className="text-gray-400">({filteredItems.length} {t('resignation.pagination.items')})</span>
             </div>
 
             <div className="flex items-center gap-1">
@@ -451,13 +441,13 @@ export default function ResignationManagement() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              {dialogMode === "add" ? "เพิ่มรายการลาออก" : "แก้ไขข้อมูลการลาออก"}
+              {dialogMode === "add" ? t('resignation.dialog.addTitle') : t('resignation.dialog.editTitle')}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             {dialogMode === "add" && (
               <div className="space-y-2">
-                <Label>พนักงาน</Label>
+                <Label>{t('resignation.dialog.employeeLabel')}</Label>
                 <Select
                   value={formData.employeeId.toString()}
                   onValueChange={(v) =>
@@ -479,7 +469,7 @@ export default function ResignationManagement() {
             )}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>วันที่ยื่นลาออก</Label>
+                <Label>{t('resignation.dialog.submitDateLabel')}</Label>
                 <Input
                   type="date"
                   value={formData.submitDate}
@@ -489,7 +479,7 @@ export default function ResignationManagement() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>วันที่ทำงานสุดท้าย</Label>
+                <Label>{t('resignation.dialog.lastWorkingDayLabel')}</Label>
                 <Input
                   type="date"
                   value={formData.lastWorkingDay}
@@ -500,7 +490,7 @@ export default function ResignationManagement() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>สถานะ</Label>
+              <Label>{t('resignation.dialog.statusLabel')}</Label>
               <Select
                 value={formData.status}
                 onValueChange={(v) =>
@@ -511,32 +501,32 @@ export default function ResignationManagement() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Pending">รอดำเนินการ</SelectItem>
-                  <SelectItem value="Approved">อนุมัติแล้ว</SelectItem>
-                  <SelectItem value="Rejected">ไม่อนุมัติ</SelectItem>
-                  <SelectItem value="Completed">ออกจากงานแล้ว</SelectItem>
+                  <SelectItem value="Pending">{t('resignation.status.pending')}</SelectItem>
+                  <SelectItem value="Approved">{t('resignation.status.approved')}</SelectItem>
+                  <SelectItem value="Rejected">{t('resignation.status.rejected')}</SelectItem>
+                  <SelectItem value="Completed">{t('resignation.status.completed')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>เหตุผลการลาออก</Label>
+              <Label>{t('resignation.dialog.reasonLabel')}</Label>
               <Textarea
                 value={formData.reason}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                placeholder="ระบุเหตุผลการลาออก"
+                placeholder={t('resignation.dialog.reasonPlaceholder')}
                 rows={3}
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
-              ยกเลิก
+              {t('employees.dialog.actions.cancel')}
             </Button>
             <Button
               className="bg-[#D97706] hover:bg-[#B45309]"
               onClick={handleSave}
             >
-              {dialogMode === "add" ? "เพิ่ม" : "บันทึก"}
+              {dialogMode === "add" ? t('resignation.dialog.addButton') : t('resignation.dialog.saveButton')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -546,41 +536,41 @@ export default function ResignationManagement() {
       <Dialog open={dialogMode === "view"} onOpenChange={() => setDialogMode(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>รายละเอียดการลาออก</DialogTitle>
+            <DialogTitle>{t('resignation.dialog.viewTitle')}</DialogTitle>
           </DialogHeader>
           {selectedItem && (
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-500">พนักงาน:</span>
+                  <span className="text-gray-500">{t('resignation.dialog.employeeLabel')}:</span>
                   <span className="ml-2 font-medium text-gray-800">
                     {enrichedResignation.find((r) => r.id === selectedItem.id)
                       ?.employeeName || "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">แผนก:</span>
+                  <span className="text-gray-500">{t('resignation.dialog.departmentLabel')}:</span>
                   <span className="ml-2 text-gray-800">
                     {enrichedResignation.find((r) => r.id === selectedItem.id)
                       ?.department || "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">วันที่ยื่นลาออก:</span>
+                  <span className="text-gray-500">{t('resignation.dialog.submitDateValue')}:</span>
                   <span className="ml-2 text-gray-800">{selectedItem.submitDate}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">วันที่ทำงานสุดท้าย:</span>
+                  <span className="text-gray-500">{t('resignation.dialog.lastWorkingDayValue')}:</span>
                   <span className="ml-2 text-gray-800">
                     {selectedItem.lastWorkingDay}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">สถานะ:</span>
+                  <span className="text-gray-500">{t('resignation.dialog.statusValue')}:</span>
                   <span className="ml-2">{getStatusBadge(selectedItem.status)}</span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-gray-500">เหตุผล:</span>
+                  <span className="text-gray-500">{t('resignation.dialog.reasonValue')}:</span>
                   <span className="ml-2 text-gray-800">
                     {selectedItem.reason || "-"}
                   </span>
@@ -590,7 +580,7 @@ export default function ResignationManagement() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
-              ปิด
+              {t('employees.dialog.actions.close')}
             </Button>
             {selectedItem?.status === "Pending" && (
               <Button
@@ -600,7 +590,7 @@ export default function ResignationManagement() {
                   setDialogMode(null);
                 }}
               >
-                อนุมัติการลาออก
+                {t('resignation.actions.approve')}
               </Button>
             )}
           </DialogFooter>
@@ -612,10 +602,10 @@ export default function ResignationManagement() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-red-600">
-              ยืนยันการลบข้อมูล
+              {t('resignation.dialog.deleteTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              คุณต้องการลบข้อมูลการลาออกนี้หรือไม่?
+              {t('resignation.dialog.deleteDesc')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -624,7 +614,7 @@ export default function ResignationManagement() {
               className="bg-red-600 hover:bg-red-700"
               onClick={handleDelete}
             >
-              ลบ
+              {t('resignation.actions.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

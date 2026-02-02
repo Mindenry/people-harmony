@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -47,14 +46,15 @@ import {
 } from "@/components/ui/tooltip";
 import { useData, Probation } from "@/contexts/DataContext";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 type DialogMode = "add" | "edit" | "view" | null;
 
 export default function ProbationManagement() {
+  const { t } = useTranslation();
   const { probations, employees, addProbation, updateProbation, deleteProbation } =
     useData();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [itemsPerPage, setItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
@@ -83,12 +83,14 @@ export default function ProbationManagement() {
     };
   });
 
-  // Filter
-  const filteredProbation = enrichedProbation.filter(
-    (p) =>
-      p.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.department.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter and sort
+  const filteredProbation = enrichedProbation
+    .filter(
+      (p) =>
+        p.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.department.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .sort((a, b) => b.id - a.id); // Sort by id descending (newest first)
 
   const perPage = parseInt(itemsPerPage);
   const totalPages = Math.ceil(filteredProbation.length / perPage);
@@ -105,10 +107,10 @@ export default function ProbationManagement() {
       Extended: "bg-blue-100 text-blue-700",
     };
     const labels: Record<string, string> = {
-      "In Progress": "ทดลองงาน",
-      Passed: "ผ่านทดลองงาน",
-      Failed: "ไม่ผ่าน",
-      Extended: "ขยายเวลา",
+      "In Progress": t('probation.status.inProgress'),
+      Passed: t('probation.status.passed'),
+      Failed: t('probation.status.failed'),
+      Extended: t('probation.status.extended'),
     };
     return (
       <span className={`px-2 py-1 text-xs font-medium rounded ${colors[status] || "bg-gray-100 text-gray-700"}`}>
@@ -117,19 +119,6 @@ export default function ProbationManagement() {
     );
   };
 
-  const toggleSelectAll = () => {
-    if (selectedIds.length === paginatedItems.length) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(paginatedItems.map((p) => p.id));
-    }
-  };
-
-  const toggleSelect = (id: number) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
 
   const openAddDialog = () => {
     setFormData({
@@ -192,8 +181,10 @@ export default function ProbationManagement() {
   };
 
   const handlePassProbation = (item: Probation) => {
-    updateProbation(item.id, { status: "Passed" });
-    toast.success("อัปเดตสถานะเป็นผ่านทดลองงานเรียบร้อย");
+    updateProbation(item.id, { 
+      status: "Passed",
+      evaluationDate: new Date().toISOString().split("T")[0]
+    });
   };
 
   const handleDelete = () => {
@@ -220,8 +211,7 @@ export default function ProbationManagement() {
             <Users className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-800">
-            การจัดการพนักงาน{" "}
-            <span className="text-gray-400 mx-2">/</span> การจัดการพนักงานทดลองงาน
+            {t('probation.breadcrumb')}
           </h1>
         </div>
 
@@ -233,7 +223,7 @@ export default function ProbationManagement() {
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
-                placeholder="ค้นหา ชื่อ-นามสกุล, แผนก, ตำแหน่ง"
+                placeholder={t('probation.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
@@ -247,14 +237,14 @@ export default function ProbationManagement() {
                 onClick={openAddDialog}
               >
                 <Plus className="h-4 w-4 mr-2" />
-                เพิ่มพนักงานทดลองงาน
+                {t('probation.addButton')}
               </Button>
 
               <div className="flex-1"></div>
 
               <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
-                ดาวน์โหลด
+                {t('probation.downloadButton')}
               </Button>
             </div>
           </div>
@@ -264,24 +254,14 @@ export default function ProbationManagement() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100 text-sm">
-                  <th className="w-14 px-4 py-3 text-center">
-                    <Checkbox
-                      className="border-gray-500 data-[state=checked]:bg-orange-600"
-                      checked={
-                        selectedIds.length === paginatedItems.length &&
-                        paginatedItems.length > 0
-                      }
-                      onCheckedChange={toggleSelectAll}
-                    />
-                  </th>
                   <th className="px-4 py-3 w-[5%]">#</th>
-                  <th className="px-4 py-3 w-[20%]">ชื่อ-นามสกุล</th>
-                  <th className="px-4 py-3 w-[15%]">แผนก</th>
-                  <th className="px-4 py-3 w-[15%]">ตำแหน่ง</th>
-                  <th className="px-4 py-3 w-[12%]">วันที่เริ่ม</th>
-                  <th className="px-4 py-3 w-[12%]">วันที่สิ้นสุด</th>
-                  <th className="px-4 py-3 w-[10%] text-center">สถานะ</th>
-                  <th className="px-4 py-3 w-[11%] text-center">ดำเนินการ</th>
+                  <th className="px-4 py-3 w-[20%]">{t('probation.table.name')}</th>
+                  <th className="px-4 py-3 w-[15%]">{t('probation.table.department')}</th>
+                  <th className="px-4 py-3 w-[15%]">{t('probation.table.position')}</th>
+                  <th className="px-4 py-3 w-[12%]">{t('probation.table.startDate')}</th>
+                  <th className="px-4 py-3 w-[12%]">{t('probation.table.endDate')}</th>
+                  <th className="px-4 py-3 w-[10%] text-center">{t('probation.table.status')}</th>
+                  <th className="px-4 py-3 w-[11%] text-center">{t('probation.table.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 bg-white text-sm">
@@ -290,13 +270,6 @@ export default function ProbationManagement() {
                     key={item.id}
                     className="hover:bg-orange-50/30 transition-colors h-14 group"
                   >
-                    <td className="px-4 py-3 text-center">
-                      <Checkbox
-                        className="border-gray-400 data-[state=checked]:bg-orange-600"
-                        checked={selectedIds.includes(item.id)}
-                        onCheckedChange={() => toggleSelect(item.id)}
-                      />
-                    </td>
                     <td className="px-4 py-3 text-gray-500">
                       {(currentPage - 1) * perPage + index + 1}
                     </td>
@@ -324,7 +297,7 @@ export default function ProbationManagement() {
                                 <Eye className="h-4 w-4" />
                               </Button>
                             </TooltipTrigger>
-                            <TooltipContent>ดูรายละเอียด</TooltipContent>
+                            <TooltipContent>{t('probation.actions.view')}</TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
 
@@ -342,7 +315,7 @@ export default function ProbationManagement() {
                                     <CheckCircle className="h-4 w-4" />
                                   </Button>
                                 </TooltipTrigger>
-                                <TooltipContent>ผ่านทดลองงาน</TooltipContent>
+                                <TooltipContent>{t('probation.actions.pass')}</TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
 
@@ -358,7 +331,7 @@ export default function ProbationManagement() {
                                     <Edit className="h-4 w-4" />
                                   </Button>
                                 </TooltipTrigger>
-                                <TooltipContent>แก้ไข</TooltipContent>
+                                <TooltipContent>{t('probation.actions.edit')}</TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
                           </>
@@ -379,7 +352,7 @@ export default function ProbationManagement() {
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             </TooltipTrigger>
-                            <TooltipContent>ลบ</TooltipContent>
+                            <TooltipContent>{t('probation.actions.delete')}</TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
                       </div>
@@ -391,7 +364,7 @@ export default function ProbationManagement() {
                     <td colSpan={9} className="px-6 py-12 text-center text-gray-500">
                       <div className="flex flex-col items-center gap-2">
                         <Users className="h-12 w-12 text-gray-300" />
-                        <p className="font-medium">ไม่พบข้อมูลพนักงานทดลองงาน</p>
+                        <p className="font-medium">{t('probation.emptyState')}</p>
                       </div>
                     </td>
                   </tr>
@@ -403,7 +376,7 @@ export default function ProbationManagement() {
           {/* Pagination */}
           <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
             <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span>แสดงผลทีละ</span>
+              <span>{t('probation.pagination.rowsPerPage')}</span>
               <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
                 <SelectTrigger className="w-[70px] h-8 border-gray-200">
                   <SelectValue />
@@ -414,7 +387,7 @@ export default function ProbationManagement() {
                   <SelectItem value="50">50</SelectItem>
                 </SelectContent>
               </Select>
-              <span className="text-gray-400">({filteredProbation.length} รายการ)</span>
+              <span className="text-gray-400">({filteredProbation.length} {t('probation.pagination.items')})</span>
             </div>
 
             <div className="flex items-center gap-1">
@@ -465,14 +438,14 @@ export default function ProbationManagement() {
           <DialogHeader>
             <DialogTitle>
               {dialogMode === "add"
-                ? "เพิ่มพนักงานทดลองงาน"
-                : "แก้ไขข้อมูลทดลองงาน"}
+                ? t('probation.dialog.addTitle')
+                : t('probation.dialog.editTitle')}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             {dialogMode === "add" && (
               <div className="space-y-2">
-                <Label>พนักงาน</Label>
+                <Label>{t('probation.dialog.employeeLabel')}</Label>
                 <Select
                   value={formData.employeeId.toString()}
                   onValueChange={(v) =>
@@ -494,7 +467,7 @@ export default function ProbationManagement() {
             )}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>วันที่เริ่มทดลองงาน</Label>
+                <Label>{t('probation.dialog.startDateLabel')}</Label>
                 <Input
                   type="date"
                   value={formData.startDate}
@@ -504,7 +477,7 @@ export default function ProbationManagement() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>วันที่สิ้นสุดทดลองงาน</Label>
+                <Label>{t('probation.dialog.endDateLabel')}</Label>
                 <Input
                   type="date"
                   value={formData.endDate}
@@ -515,7 +488,7 @@ export default function ProbationManagement() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>สถานะ</Label>
+              <Label>{t('probation.dialog.statusLabel')}</Label>
               <Select
                 value={formData.status}
                 onValueChange={(v) =>
@@ -526,15 +499,15 @@ export default function ProbationManagement() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Probation">ทดลองงาน</SelectItem>
-                  <SelectItem value="Passed">ผ่านทดลองงาน</SelectItem>
-                  <SelectItem value="Failed">ไม่ผ่าน</SelectItem>
-                  <SelectItem value="Extended">ขยายเวลา</SelectItem>
+                  <SelectItem value="In Progress">{t('probation.status.inProgress')}</SelectItem>
+                  <SelectItem value="Passed">{t('probation.status.passed')}</SelectItem>
+                  <SelectItem value="Failed">{t('probation.status.failed')}</SelectItem>
+                  <SelectItem value="Extended">{t('probation.status.extended')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>หมายเหตุ</Label>
+              <Label>{t('probation.dialog.notesLabel')}</Label>
               <Input
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -544,13 +517,13 @@ export default function ProbationManagement() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
-              ยกเลิก
+              {t('employees.dialog.actions.cancel')}
             </Button>
             <Button
               className="bg-[#D97706] hover:bg-[#B45309]"
               onClick={handleSave}
             >
-              {dialogMode === "add" ? "เพิ่ม" : "บันทึก"}
+              {dialogMode === "add" ? t('employees.dialog.actions.save') : t('employees.dialog.actions.save')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -560,7 +533,7 @@ export default function ProbationManagement() {
       <Dialog open={dialogMode === "view"} onOpenChange={() => setDialogMode(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>รายละเอียดการทดลองงาน</DialogTitle>
+            <DialogTitle>{t('probation.dialog.viewTitle')}</DialogTitle>
           </DialogHeader>
           {selectedProbation && (
             <div className="space-y-4 py-4">
@@ -573,33 +546,33 @@ export default function ProbationManagement() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">แผนก:</span>
+                  <span className="text-gray-500">{t('probation.dialog.departmentLabel')}:</span>
                   <span className="ml-2 text-gray-800">
                     {enrichedProbation.find((p) => p.id === selectedProbation.id)
                       ?.department || "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">วันที่เริ่ม:</span>
+                  <span className="text-gray-500">{t('probation.dialog.startDateValue')}:</span>
                   <span className="ml-2 text-gray-800">
                     {selectedProbation.startDate}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">วันที่สิ้นสุด:</span>
+                  <span className="text-gray-500">{t('probation.dialog.endDateValue')}:</span>
                   <span className="ml-2 text-gray-800">
                     {selectedProbation.endDate}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">สถานะ:</span>
+                  <span className="text-gray-500">{t('probation.dialog.statusValue')}:</span>
                   <span className="ml-2">
                     {getStatusBadge(selectedProbation.status)}
                   </span>
                 </div>
                 {selectedProbation.notes && (
                   <div className="col-span-2">
-                    <span className="text-gray-500">หมายเหตุ:</span>
+                    <span className="text-gray-500">{t('probation.dialog.notesValue')}:</span>
                     <span className="ml-2 text-gray-800">
                       {selectedProbation.notes}
                     </span>
@@ -610,7 +583,7 @@ export default function ProbationManagement() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
-              ปิด
+              {t('employees.dialog.actions.close')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -621,19 +594,19 @@ export default function ProbationManagement() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-red-600">
-              ยืนยันการลบข้อมูล
+              {t('probation.dialog.deleteTitle')}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              คุณต้องการลบข้อมูลทดลองงานนี้หรือไม่?
+              {t('probation.dialog.deleteDesc')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
+            <AlertDialogCancel>{t('employees.dialog.actions.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600 hover:bg-red-700"
               onClick={handleDelete}
             >
-              ลบ
+              {t('probation.actions.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

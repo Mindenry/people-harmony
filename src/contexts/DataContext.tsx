@@ -48,13 +48,6 @@ export interface Position {
     employeeCount: number;
 }
 
-export interface PositionLevel {
-    id: number;
-    level: number;
-    name: string;
-    nameTh: string;
-    description?: string;
-}
 
 export interface LeaveType {
     id: number;
@@ -273,11 +266,6 @@ interface DataContextType {
     updatePosition: (id: number, pos: Partial<Position>) => void;
     deletePosition: (id: number) => Promise<void>;
 
-    // Position Levels
-    levels: PositionLevel[];
-    addLevel: (data: Omit<PositionLevel, "id">) => Promise<void>;
-    updateLevel: (id: number, data: Partial<PositionLevel>) => Promise<void>;
-    deleteLevel: (id: number) => Promise<void>;
 
     // Leave Actions
     addLeaveRequest: (req: Omit<LeaveRequest, "id" | "status" | "createdAt">) => void;
@@ -363,7 +351,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [employees, setEmployees] = useState<Employee[]>([]);
     const [departments, setDepartments] = useState<Department[]>([]);
     const [positions, setPositions] = useState<Position[]>([]);
-    const [levels, setLevels] = useState<PositionLevel[]>([]);
     const [leaveTypes, setLeaveTypes] = useState<LeaveType[]>([]);
     const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
     const [attendances, setAttendances] = useState<Attendance[]>([]);
@@ -404,13 +391,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 : '/ot/my';
 
             const [
-                usersRes, deptRes, posRes, levelRes, newsRes, leaveTypesRes, leavesRes, attRes,
+                usersRes, deptRes, posRes, newsRes, leaveTypesRes, leavesRes, attRes,
                 payrollRes, probRes, resigRes, shiftRes, tgRes, otRes
             ] = await Promise.all([
                 api.get('/users').catch(() => ({ data: [] })),
                 api.get('/departments').catch(() => ({ data: [] })),
                 api.get('/positions').catch(() => ({ data: [] })),
-                api.get('/position-levels').catch(() => ({ data: [] })), // New API
                 api.get('/news').catch(() => ({ data: [] })),
                 api.get('/leave-types').catch(() => ({ data: [] })),
                 api.get('/leaves/all').catch(() => ({ data: [] })),
@@ -469,10 +455,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 })));
             }
 
-            // Process Position Levels (New)
-            if (levelRes.data) {
-                setLevels(levelRes.data);
-            }
 
             // ... Rest of mappings ...
             // Leaves
@@ -684,18 +666,19 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             if (probRes.data) {
                 setProbations(probRes.data.map((p: any) => ({
-                    id: p.id, employeeId: p.userId, employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
-                    department: p.user?.department || "", position: p.user?.position || "",
-                    startDate: p.startDate.split('T')[0], endDate: p.endDate.split('T')[0],
+                    id: p.id, 
+                    employeeId: p.userId, 
+                    employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
+                    department: p.user?.department || "", 
+                    position: p.user?.position || "",
+                    startDate: p.startDate ? p.startDate.split('T')[0] : "", 
+                    endDate: p.endDate ? p.endDate.split('T')[0] : "",
                     evaluationDate: p.evaluationDate ? p.evaluationDate.split('T')[0] : "",
-                    status: p.status, evaluatorId: 0, evaluatorName: "Manager", score: p.score, notes: p.notes
-                })));
-                setProbations(probRes.data.map((p: any) => ({
-                    id: p.id, employeeId: p.userId, employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
-                    department: p.user?.department || "", position: p.user?.position || "",
-                    startDate: p.startDate.split('T')[0], endDate: p.endDate.split('T')[0],
-                    evaluationDate: p.evaluationDate ? p.evaluationDate.split('T')[0] : "",
-                    status: p.status, evaluatorId: 0, evaluatorName: "Manager", score: p.score, notes: p.notes
+                    status: p.status === "In Progress" ? "In Progress" : (p.status || "In Progress"), 
+                    evaluatorId: 0, 
+                    evaluatorName: "Manager", 
+                    score: p.score, 
+                    notes: p.notes
                 })));
             }
 
@@ -841,30 +824,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    // Position Levels (New API)
-    const addLevel = async (data: Omit<PositionLevel, "id">) => {
-        try {
-            await api.post('/position-levels', data);
-            fetchData();
-            toast.success("Level added successfully");
-        } catch (e) { toast.error("Failed to add level"); }
-    };
-
-    const updateLevel = async (id: number, data: Partial<PositionLevel>) => {
-        try {
-            await api.put(`/position-levels/${id}`, data);
-            fetchData();
-            toast.success("Level updated successfully");
-        } catch (e) { toast.error("Failed to update level"); }
-    };
-
-    const deleteLevel = async (id: number) => {
-        try {
-            await api.delete(`/position-levels/${id}`);
-            fetchData();
-            toast.success("Level deleted successfully");
-        } catch (e) { toast.error("Failed to delete level"); }
-    };
 
     // Leaves
     const addLeaveRequest = async (req: Omit<LeaveRequest, "id" | "status" | "createdAt">) => {
@@ -968,16 +927,136 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    // Placeholders
-    const addProbation = () => { };
-    const updateProbation = () => { };
-    const deleteProbation = () => { };
-    const evaluateProbation = () => { };
-    const addResignation = () => { };
-    const updateResignation = () => { };
-    const deleteResignation = () => { };
-    const updateResignationStatus = (id: number, status: string) => { };
-    const updateResignationChecklist = () => { };
+    // Probation Actions
+    const addProbation = async (prob: Omit<Probation, "id">) => {
+        try {
+            const res = await api.post('/probations', {
+                userId: prob.employeeId,
+                startDate: prob.startDate,
+                endDate: prob.endDate,
+                evaluationDate: prob.evaluationDate || prob.endDate,
+                status: prob.status || "In Progress",
+                score: prob.score,
+                notes: prob.notes
+            });
+            toast.success("เพิ่มข้อมูลทดลองงานเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Add probation error:", e);
+            toast.error(e.response?.data?.message || "เพิ่มข้อมูลไม่สำเร็จ");
+        }
+    };
+
+    const updateProbation = async (id: number, data: Partial<Probation>) => {
+        try {
+            const updateData: any = {};
+            if (data.startDate !== undefined) updateData.startDate = data.startDate;
+            if (data.endDate !== undefined) updateData.endDate = data.endDate;
+            if (data.evaluationDate !== undefined) updateData.evaluationDate = data.evaluationDate;
+            if (data.status !== undefined) updateData.status = data.status;
+            if (data.score !== undefined) updateData.score = data.score;
+            if (data.notes !== undefined) updateData.notes = data.notes;
+            
+            await api.put(`/probations/${id}`, updateData);
+            toast.success("อัปเดตข้อมูลทดลองงานเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Update probation error:", e);
+            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
+        }
+    };
+
+    const deleteProbation = async (id: number) => {
+        try {
+            await api.delete(`/probations/${id}`);
+            toast.success("ลบข้อมูลทดลองงานเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Delete probation error:", e);
+            toast.error(e.response?.data?.message || "ลบไม่สำเร็จ");
+        }
+    };
+
+    const evaluateProbation = async (id: number, status: "Passed" | "Failed" | "Extended", score?: number, notes?: string) => {
+        try {
+            await api.put(`/probations/${id}`, {
+                status: status === "Passed" ? "Passed" : status === "Failed" ? "Failed" : "Extended",
+                score,
+                notes
+            });
+            toast.success("อัปเดตผลการประเมินเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Evaluate probation error:", e);
+            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
+        }
+    };
+
+    // Resignation Actions
+    const addResignation = async (res: Omit<Resignation, "id">) => {
+        try {
+            await api.post('/resignations', {
+                userId: res.employeeId,
+                lastWorkingDay: res.lastWorkingDay,
+                reason: res.reason,
+                status: res.status || "Pending"
+            });
+            toast.success("เพิ่มข้อมูลการลาออกเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Add resignation error:", e);
+            toast.error(e.response?.data?.message || "เพิ่มข้อมูลไม่สำเร็จ");
+        }
+    };
+
+    const updateResignation = async (id: number, data: Partial<Resignation>) => {
+        try {
+            const updateData: any = {};
+            if (data.lastWorkingDay !== undefined) updateData.lastWorkingDay = data.lastWorkingDay;
+            if (data.reason !== undefined) updateData.reason = data.reason;
+            if (data.status !== undefined) updateData.status = data.status;
+            
+            await api.put(`/resignations/${id}`, updateData);
+            toast.success("อัปเดตข้อมูลการลาออกเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Update resignation error:", e);
+            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
+        }
+    };
+
+    const deleteResignation = async (id: number) => {
+        try {
+            await api.delete(`/resignations/${id}`);
+            toast.success("ลบข้อมูลการลาออกเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Delete resignation error:", e);
+            toast.error(e.response?.data?.message || "ลบไม่สำเร็จ");
+        }
+    };
+
+    const updateResignationStatus = async (id: number, status: "Approved" | "Rejected" | "Completed") => {
+        try {
+            await api.put(`/resignations/${id}`, { status });
+            toast.success("อัปเดตสถานะเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Update resignation status error:", e);
+            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
+        }
+    };
+
+    const updateResignationChecklist = async (id: number, data: Partial<Pick<Resignation, "exitInterviewDone" | "assetReturned">>) => {
+        try {
+            await api.put(`/resignations/${id}`, data);
+            toast.success("อัปเดตข้อมูลเรียบร้อย");
+            fetchData();
+        } catch (e: any) {
+            console.error("Update resignation checklist error:", e);
+            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
+        }
+    };
     const addPayrollRecord = () => { };
     const updatePayrollRecord = async (id: number, data: Partial<PayrollRecord>) => {
         try {
@@ -1011,31 +1090,35 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const calculatePayroll = async (employeeId: number, period: string, skipFetch = false) => {
         try {
             const emp = employees.find(e => e.id === employeeId);
-            if (!emp) return;
+            if (!emp) {
+                if (!skipFetch) toast.error("ไม่พบข้อมูลพนักงาน");
+                return;
+            }
 
             // Check if payroll record already exists for this period
             const existingRecord = payrollRecords.find(
                 record => record.employeeId === employeeId && record.period === period
             );
 
-            // If record exists, preserve the manually edited values
-            // Only update if it's a new record or if we want to recalculate from base
             if (existingRecord) {
-                // Update existing record but preserve manually edited baseSalary
-                await api.put(`/payroll-records/${existingRecord.id}`, {
-                    baseSalary: existingRecord.baseSalary, // Keep existing baseSalary
-                    allowances: existingRecord.allowances,
-                    deductions: existingRecord.deductions,
-                    bonus: existingRecord.bonus,
-                    overtime: existingRecord.overtime,
-                    status: existingRecord.status || 'Draft'
-                });
-            } else {
-                // Create new record with employee's base salary
+                // Recalculate existing record - use employee's current salary as base if not manually edited
+                // Backend will use user's baseSalary from User table if baseSalary is not provided
                 await api.post('/payroll-records', {
                     userId: employeeId,
                     period: period,
-                    baseSalary: emp.salary,
+                    // Don't send baseSalary - let backend get it from User table
+                    allowances: existingRecord.allowances || 0,
+                    deductions: existingRecord.deductions || 0,
+                    bonus: existingRecord.bonus || 0,
+                    overtime: existingRecord.overtime || 0,
+                    status: existingRecord.status || 'Draft'
+                });
+            } else {
+                // Create new record - backend will get baseSalary from User table automatically
+                await api.post('/payroll-records', {
+                    userId: employeeId,
+                    period: period,
+                    // Don't send baseSalary - let backend get it from User table
                     allowances: 0,
                     deductions: 0,
                     bonus: 0,
@@ -1046,11 +1129,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             
             if (!skipFetch) {
                 fetchData();
-                toast.success(`Calculated payroll for ${emp.name}`);
+                toast.success(`คำนวณเงินเดือนสำหรับ ${emp.nameTh || emp.name} เรียบร้อย`);
             }
-        } catch (e) {
+        } catch (e: any) {
             console.error("Calculation failed", e);
-            if (!skipFetch) toast.error("Failed to calculate payroll");
+            if (!skipFetch) {
+                toast.error(e.response?.data?.message || "คำนวณเงินเดือนไม่สำเร็จ");
+            }
         }
     };
     const approvePayroll = () => { };
@@ -1079,14 +1164,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return (
         <DataContext.Provider value={{
-            employees, users: employees, departments, positions, levels, leaveTypes, leaveRequests, attendances, shifts, timeGroups, approvals, probations, resignations, news, payrollRecords, otRequests,
+            employees, users: employees, departments, positions, leaveTypes, leaveRequests, attendances, shifts, timeGroups, approvals, probations, resignations, news, payrollRecords, otRequests,
             overtimeRules, retroactivePolicy, leaveQuotas, isLoading,
             addEmployee, updateEmployee, deleteEmployee,
             addDepartment, updateDepartment, deleteDepartment,
             addPosition, updatePosition, deletePosition,
-            addLevel,
-            updateLevel,
-            deleteLevel,
             addLeaveRequest, updateLeaveStatus, addLeaveType, updateLeaveType, deleteLeaveType,
             addAttendance, updateAttendance, clockIn, clockOut,
             addShift, updateShift, deleteShift,

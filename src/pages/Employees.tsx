@@ -48,7 +48,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { userApi, departmentApi, positionApi, Employee } from "@/services/apiService";
 import { toast } from "sonner";
@@ -108,7 +107,6 @@ export default function Employees() {
   const deleteEmployee = (id: number) => deleteMutation.mutate(id);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedEmployees, setSelectedEmployees] = useState<number[]>([]);
   const [itemsPerPage, setItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
@@ -116,10 +114,6 @@ export default function Employees() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(null);
 
-  // Invite Dialog State
-  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteLoading, setInviteLoading] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -135,13 +129,15 @@ export default function Employees() {
     joinDate: new Date().toISOString().split("T")[0],
   });
 
-  const filteredEmployees = employees.filter(
-    (employee) =>
-      employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      employee.nameTh.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      employee.employeeCode.includes(searchTerm) ||
-      employee.phone.includes(searchTerm)
-  );
+  const filteredEmployees = employees
+    .filter(
+      (employee) =>
+        employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        employee.nameTh.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        employee.employeeCode.includes(searchTerm) ||
+        employee.phone.includes(searchTerm)
+    )
+    .sort((a, b) => a.id - b.id); // Sort by id for stable ordering
 
   const perPage = parseInt(itemsPerPage);
   const totalPages = Math.ceil(filteredEmployees.length / perPage);
@@ -149,20 +145,6 @@ export default function Employees() {
     (currentPage - 1) * perPage,
     currentPage * perPage
   );
-
-  const toggleSelectAll = () => {
-    if (selectedEmployees.length === paginatedEmployees.length) {
-      setSelectedEmployees([]);
-    } else {
-      setSelectedEmployees(paginatedEmployees.map((e) => e.id));
-    }
-  };
-
-  const toggleSelect = (id: number) => {
-    setSelectedEmployees((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
 
   // Removed openAddDialog as per new workflow (Invite Only)
 
@@ -246,62 +228,6 @@ export default function Employees() {
     setDeleteDialogOpen(true);
   };
 
-  const handleInvite = async () => {
-    if (!inviteEmail) {
-      toast.error('กรุณากรอกอีเมล');
-      return;
-    }
-
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(inviteEmail)) {
-      toast.error('กรุณากรอกอีเมลให้ถูกต้อง');
-      return;
-    }
-
-    setInviteLoading(true);
-    try {
-      // Check if user is authenticated
-      const token = localStorage.getItem('tako_token');
-      if (!token) {
-        toast.error('กรุณาเข้าสู่ระบบก่อน');
-        setInviteLoading(false);
-        return;
-      }
-
-      console.log('Sending invite request to:', '/auth/invite');
-      console.log('Email:', inviteEmail.trim());
-      console.log('Token exists:', !!token);
-
-      const response = await api.post('/auth/invite', { email: inviteEmail.trim() });
-      console.log('Invite response:', response.data);
-      
-      if (response.data.success) {
-        toast.success(`ส่งคำเชิญไปยัง ${inviteEmail} เรียบร้อยแล้ว`);
-        setInviteDialogOpen(false);
-        setInviteEmail("");
-        queryClient.invalidateQueries({ queryKey: ['employees'] });
-      } else {
-        toast.error(response.data.message || 'เกิดข้อผิดพลาดในการส่งคำเชิญ');
-      }
-    } catch (error: any) {
-      console.error('Invite error:', error);
-      console.error('Error response:', error.response);
-      
-      if (error.response?.status === 404) {
-        toast.error('ไม่พบ API endpoint กรุณาตรวจสอบว่า backend server ทำงานอยู่');
-      } else if (error.response?.status === 401) {
-        toast.error('กรุณาเข้าสู่ระบบใหม่');
-      } else if (error.response?.status === 403) {
-        toast.error('คุณไม่มีสิทธิ์ในการเชิญสมาชิก');
-      } else {
-        const errorMessage = error.response?.data?.message || error.message || 'เกิดข้อผิดพลาดในการส่งคำเชิญ';
-        toast.error(errorMessage);
-      }
-    } finally {
-      setInviteLoading(false);
-    }
-  };
 
   const getStatusBadge = (status: Employee["status"]) => {
     switch (status) {
@@ -349,16 +275,6 @@ export default function Employees() {
 
             {/* Buttons Row */}
             <div className="flex flex-wrap items-center gap-3">
-              <Button
-                onClick={() => setInviteDialogOpen(true)}
-                className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                {t('employees.inviteMember')}
-              </Button>
-
-
-
               <div className="flex-1"></div>
 
               <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
@@ -373,16 +289,6 @@ export default function Employees() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100">
-                  <th className="w-14 px-4 py-3 text-center">
-                    <Checkbox
-                      className="border-gray-400 data-[state=checked]:bg-orange-600 data-[state=checked]:border-orange-600"
-                      checked={
-                        selectedEmployees.length === paginatedEmployees.length &&
-                        paginatedEmployees.length > 0
-                      }
-                      onCheckedChange={toggleSelectAll}
-                    />
-                  </th>
                   <th className="px-4 py-3 text-center w-16">{t('employees.table.order')}</th>
                   <th className="px-4 py-3 w-28">{t('employees.table.code')}</th>
                   <th className="px-4 py-3">{t('employees.table.nameTh')}</th>
@@ -399,13 +305,6 @@ export default function Employees() {
                     key={employee.id}
                     className="hover:bg-orange-50/30 transition-colors h-14 group"
                   >
-                    <td className="px-4 py-3 text-center">
-                      <Checkbox
-                        className="border-gray-300 data-[state=checked]:bg-orange-600 data-[state=checked]:border-orange-600"
-                        checked={selectedEmployees.includes(employee.id)}
-                        onCheckedChange={() => toggleSelect(employee.id)}
-                      />
-                    </td>
                     <td className="px-4 py-3 text-center text-gray-600">
                       {(currentPage - 1) * perPage + index + 1}
                     </td>
@@ -790,38 +689,6 @@ export default function Employees() {
 
 
 
-      {/* Invite Dialog */}
-      <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>{t('employees.inviteMember')}</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="invite-email">{t('employees.form.email')}</Label>
-              <Input
-                id="invite-email"
-                type="email"
-                placeholder="example@company.com"
-                value={inviteEmail}
-                onChange={(e) => setInviteEmail(e.target.value)}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setInviteDialogOpen(false)}>
-              {t('employees.dialog.actions.cancel')}
-            </Button>
-            <Button 
-              className="bg-[#D97706] hover:bg-[#B45309]" 
-              onClick={handleInvite} 
-              disabled={!inviteEmail || inviteLoading}
-            >
-              {inviteLoading ? 'กำลังส่ง...' : t('employees.inviteMember')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* Delete Alert Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
@@ -829,7 +696,12 @@ export default function Employees() {
           <AlertDialogHeader>
             <AlertDialogTitle>{t('employees.dialog.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t('employees.dialog.deleteConfirm', { name: employeeToDelete?.name })}
+              {employeeToDelete && (
+                <div>
+                  คุณต้องการลบ "{employeeToDelete.nameTh || employeeToDelete.name}" หรือไม่?<br />
+                  การดำเนินการนี้ไม่สามารถย้อนกลับได้
+                </div>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

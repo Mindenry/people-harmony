@@ -99,7 +99,7 @@ export default function AuthLayout() {
           </div>
 
           {/* Right: Form */}
-          <div className="flex flex-col items-center lg:items-start w-full max-w-[480px] mx-auto lg:mx-0 px-2 sm:px-0">
+          <div className="flex flex-col items-center w-full max-w-[480px] mx-auto lg:mx-0 px-2 sm:px-0">
             <Outlet />
           </div>
         </div>

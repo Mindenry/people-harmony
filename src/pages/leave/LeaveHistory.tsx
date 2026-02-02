@@ -32,8 +32,8 @@ export default function LeaveHistory() {
     const paginatedRequests = filteredRequests.slice((currentPage - 1) * perPage, currentPage * perPage);
 
     const getStatusBadge = (status: string) => {
-        if (status === "Approved") return <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">อนุมัติแล้ว</span>;
-        return <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-700 rounded">ไม่อนุมัติ</span>;
+        if (status === "Approved") return <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">{t('leaveHistory.status.approved')}</span>;
+        return <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-700 rounded">{t('leaveHistory.status.rejected')}</span>;
     };
 
     return (
@@ -49,13 +49,13 @@ export default function LeaveHistory() {
                         <div className="flex flex-wrap gap-4">
                             <div className="relative flex-1 min-w-[300px]">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                                <Input placeholder="ค้นหา ชื่อ-นามสกุล, ประเภทการลา" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full" />
+                                <Input placeholder={t('leaveHistory.searchPlaceholder')} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full" />
                             </div>
                             <Select value={filterStatus} onValueChange={setFilterStatus}>
-                                <SelectTrigger className="w-[180px] h-11 border-gray-200"><SelectValue placeholder="ทุกสถานะ" /></SelectTrigger>
-                                <SelectContent><SelectItem value="all">ทุกสถานะ</SelectItem><SelectItem value="Approved">อนุมัติแล้ว</SelectItem><SelectItem value="Rejected">ไม่อนุมัติ</SelectItem></SelectContent>
+                                <SelectTrigger className="w-[180px] h-11 border-gray-200"><SelectValue placeholder={t('leaveHistory.allStatus')} /></SelectTrigger>
+                                <SelectContent><SelectItem value="all">{t('leaveHistory.allStatus')}</SelectItem><SelectItem value="Approved">{t('leaveHistory.status.approved')}</SelectItem><SelectItem value="Rejected">{t('leaveHistory.status.rejected')}</SelectItem></SelectContent>
                             </Select>
-                            <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-11 px-6 rounded-lg shadow-sm font-medium"><Download className="h-4 w-4 mr-2" />ดาวน์โหลด</Button>
+                            <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-11 px-6 rounded-lg shadow-sm font-medium"><Download className="h-4 w-4 mr-2" />{t('leaveHistory.downloadButton')}</Button>
                         </div>
                     </div>
 
@@ -64,13 +64,13 @@ export default function LeaveHistory() {
                             <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
                                 <tr className="h-12 border-b border-orange-100">
                                     <th className="px-6 py-3 w-[5%] text-sm">#</th>
-                                    <th className="px-6 py-3 w-[18%] text-sm">ชื่อพนักงาน</th>
-                                    <th className="px-6 py-3 w-[12%] text-sm">ประเภทการลา</th>
-                                    <th className="px-6 py-3 w-[12%] text-sm">วันที่เริ่ม</th>
-                                    <th className="px-6 py-3 w-[12%] text-sm">วันที่สิ้นสุด</th>
-                                    <th className="px-6 py-3 w-[8%] text-sm">จำนวนวัน</th>
-                                    <th className="px-6 py-3 w-[13%] text-sm">สถานะ</th>
-                                    <th className="px-6 py-3 w-[20%] text-sm text-center">ดำเนินการ</th>
+                                    <th className="px-6 py-3 w-[18%] text-sm">{t('leaveHistory.table.employeeName')}</th>
+                                    <th className="px-6 py-3 w-[12%] text-sm">{t('leaveHistory.table.leaveType')}</th>
+                                    <th className="px-6 py-3 w-[12%] text-sm">{t('leaveHistory.table.startDate')}</th>
+                                    <th className="px-6 py-3 w-[12%] text-sm">{t('leaveHistory.table.endDate')}</th>
+                                    <th className="px-6 py-3 w-[8%] text-sm">{t('leaveHistory.table.days')}</th>
+                                    <th className="px-6 py-3 w-[13%] text-sm">{t('leaveHistory.table.status')}</th>
+                                    <th className="px-6 py-3 w-[20%] text-sm text-center">{t('leaveHistory.table.actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 bg-white">
@@ -81,11 +81,11 @@ export default function LeaveHistory() {
                                         <td className="px-6 py-3 text-gray-600">{item.type}</td>
                                         <td className="px-6 py-3 text-gray-600">{item.startDate}</td>
                                         <td className="px-6 py-3 text-gray-600">{item.endDate}</td>
-                                        <td className="px-6 py-3 text-gray-600">{item.days} วัน</td>
+                                        <td className="px-6 py-3 text-gray-600">{item.days} {t('leaveRequest.dialog.daysUnit')}</td>
                                         <td className="px-6 py-3">{getStatusBadge(item.status)}</td>
                                         <td className="px-6 py-3">
                                             <div className="flex items-center justify-center gap-1">
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50" onClick={() => { setSelectedRequest(item); setViewDialogOpen(true); }}><Eye className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>ดูรายละเอียด</TooltipContent></Tooltip></TooltipProvider>
+                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50" onClick={() => { setSelectedRequest(item); setViewDialogOpen(true); }}><Eye className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent></Tooltip></TooltipProvider>
                                             </div>
                                         </td>
                                     </tr>
@@ -97,9 +97,9 @@ export default function LeaveHistory() {
 
                     <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <span>แสดงผลทีละ</span>
+                            <span>{t('leaveHistory.pagination.rowsPerPage')}</span>
                             <Select value={itemsPerPage} onValueChange={setItemsPerPage}><SelectTrigger className="w-[70px] h-8 border-gray-200"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="10">10</SelectItem><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem></SelectContent></Select>
-                            <span className="text-gray-400">({filteredRequests.length} รายการ)</span>
+                            <span className="text-gray-400">({filteredRequests.length} {t('leaveHistory.pagination.items')})</span>
                         </div>
                         <div className="flex items-center gap-1">
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>

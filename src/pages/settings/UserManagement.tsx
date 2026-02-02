@@ -29,10 +29,11 @@ export default function UserManagement() {
     const [editUserData, setEditUserData] = useState({
         id: 0,
         role: "",
-        status: "",
     });
 
-    const filteredUsers = employees.filter((emp) => emp.name.toLowerCase().includes(searchTerm.toLowerCase()) || emp.email.toLowerCase().includes(searchTerm.toLowerCase()));
+    const filteredUsers = employees
+        .filter((emp) => emp.name.toLowerCase().includes(searchTerm.toLowerCase()) || emp.email.toLowerCase().includes(searchTerm.toLowerCase()))
+        .sort((a, b) => a.id - b.id); // Sort by ID to maintain stable order
     const perPage = parseInt(itemsPerPage);
     const totalPages = Math.ceil(filteredUsers.length / perPage);
     const paginatedUsers = filteredUsers.slice((currentPage - 1) * perPage, currentPage * perPage);
@@ -95,21 +96,25 @@ export default function UserManagement() {
         setEditUserData({
             id: user.id,
             role: user.role || "EMPLOYEE",
-            status: user.status || "Active",
         });
         setIsEditOpen(true);
     };
 
     const handleUpdateUser = async () => {
+        if (!editUserData.role) {
+            toast.error("กรุณาเลือกบทบาท");
+            return;
+        }
+        
         try {
             await updateEmployee(editUserData.id, {
-                role: editUserData.role,
-                status: editUserData.status as "Active" | "Probation" | "Resigned" | "On Leave"
+                role: editUserData.role
             });
             setIsEditOpen(false);
-            setEditUserData({ id: 0, role: "", status: "" });
-        } catch (error) {
+            setEditUserData({ id: 0, role: "" });
+        } catch (error: any) {
             console.error("Failed to update user:", error);
+            toast.error(error.response?.data?.message || "อัปเดตไม่สำเร็จ");
         }
     };
 
@@ -136,7 +141,7 @@ export default function UserManagement() {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                                 <Input placeholder="ค้นหาชื่อหรืออีเมล..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full" />
                             </div>
-                            <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm font-medium" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4 mr-2" />เชิญผู้ใช้งาน (App Invite)</Button>
+                            <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm font-medium" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4 mr-2" />เชิญผู้ใช้งาน</Button>
                         </div>
                     </div>
                     <div className="flex-1 w-full overflow-auto">
@@ -152,9 +157,11 @@ export default function UserManagement() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 bg-white">
-                                {paginatedUsers.map((user, index) => (
+                                {paginatedUsers.map((user, index) => {
+                                    const rowNumber = (currentPage - 1) * perPage + index + 1;
+                                    return (
                                     <tr key={user.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
-                                        <td className="px-6 py-3 text-gray-500">{(currentPage - 1) * perPage + index + 1}</td>
+                                        <td className="px-6 py-3 text-gray-500">{rowNumber}</td>
                                         <td className="px-6 py-3 font-medium text-gray-800">{user.name}</td>
                                         <td className="px-6 py-3 text-gray-600">{user.email}</td>
                                         <td className="px-6 py-3">{getRoleBadge(user.role)}</td>
@@ -166,7 +173,8 @@ export default function UserManagement() {
                                             </div>
                                         </td>
                                     </tr>
-                                ))}
+                                    );
+                                })}
                                 {paginatedUsers.length === 0 && (<tr><td colSpan={6} className="px-6 py-12 text-center text-gray-500"><div className="flex flex-col items-center gap-2"><Users className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่พบข้อมูลผู้ใช้งาน</p></div></td></tr>)}
                             </tbody>
                         </table>
@@ -217,8 +225,8 @@ export default function UserManagement() {
             <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
                 <DialogContent className="sm:max-w-[400px]">
                     <DialogHeader>
-                        <DialogTitle>จัดการสิทธิ์และสถานะการใช้งาน</DialogTitle>
-                        <DialogDescription>กำหนดสิทธิ์การเข้าถึงระบบและสถานะผู้ใช้งาน</DialogDescription>
+                        <DialogTitle>จัดการสิทธิ์</DialogTitle>
+                        <DialogDescription>กำหนดสิทธิ์การเข้าถึงระบบ (Role)</DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                         <div className="space-y-2">
@@ -229,18 +237,6 @@ export default function UserManagement() {
                                     <SelectItem value="EMPLOYEE">Employee (พนักงานทั่วไป)</SelectItem>
                                     <SelectItem value="MANAGER">Manager (ผู้จัดการ)</SelectItem>
                                     <SelectItem value="HR_ADMIN">HR Admin (ผู้ดูแลระบบ)</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
-                            <Label>สถานะบัญชี (Account Status)</Label>
-                            <Select value={editUserData.status} onValueChange={(v) => setEditUserData({ ...editUserData, status: v })}>
-                                <SelectTrigger><SelectValue placeholder="เลือกสถานะ" /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Active">Active (ใช้งานปกติ)</SelectItem>
-                                    <SelectItem value="Probation">Probation (ทดลองงาน)</SelectItem>
-                                    <SelectItem value="Resigned">Resigned (ลาออก - ปิดการใช้งาน)</SelectItem>
-                                    <SelectItem value="Locked">Locked (ระงับชั่วคราว)</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

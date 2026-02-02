@@ -66,9 +66,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const response = await api.post('/auth/login', { email, password });
       const { token: newToken, user: newUser } = response.data;
 
-      // Check for restricted roles (Employees cannot login to Web App)
-      if (newUser.role === "EMPLOYEE") {
-        throw new Error("ACCESS_DENIED_EMPLOYEE");
+      // Check for restricted roles - Only HR_ADMIN can login to Web App
+      if (newUser.role !== "HR_ADMIN") {
+        throw new Error("ACCESS_DENIED");
       }
 
       setToken(newToken);
@@ -76,7 +76,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem("tako_token", newToken);
       return true;
     } catch (error: any) {
-      if (error.message === "ACCESS_DENIED_EMPLOYEE") {
+      // Check if backend rejected due to role restriction
+      if (
+        error.response?.data?.code === "ACCESS_DENIED" ||
+        error.response?.data?.code === "ACCESS_DENIED_EMPLOYEE" ||
+        error.message === "ACCESS_DENIED" ||
+        error.message === "ACCESS_DENIED_EMPLOYEE"
+      ) {
         throw error;
       }
       console.error("Login failed:", error);

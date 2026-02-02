@@ -54,10 +54,12 @@ import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { newsApi, uploadApi, NewsItem } from "@/services/apiService";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 type DialogMode = "add" | "edit" | "view" | null;
 
 export default function CompanyNews() {
+    const { t } = useTranslation();
     const queryClient = useQueryClient();
     const { data: news = [], isLoading } = useQuery({ queryKey: ['news'], queryFn: newsApi.getAll });
     
@@ -65,7 +67,7 @@ export default function CompanyNews() {
         mutationFn: newsApi.create,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['news'] });
-            toast.success("เพิ่มข่าวสารเรียบร้อย");
+            toast.success(t('companyNews.toast.addSuccess'));
         },
         onError: () => toast.error("เกิดข้อผิดพลาด")
     });
@@ -74,7 +76,7 @@ export default function CompanyNews() {
         mutationFn: ({ id, data }: { id: number; data: any }) => newsApi.update(id, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['news'] });
-            toast.success("อัปเดตข่าวสารเรียบร้อย");
+            toast.success(t('companyNews.toast.updateSuccess'));
         },
         onError: () => toast.error("เกิดข้อผิดพลาด")
     });
@@ -83,7 +85,7 @@ export default function CompanyNews() {
         mutationFn: newsApi.delete,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['news'] });
-            toast.success("ลบข่าวสารเรียบร้อย");
+            toast.success(t('companyNews.toast.deleteSuccess'));
         },
         onError: () => toast.error("เกิดข้อผิดพลาด")
     });
@@ -226,7 +228,7 @@ export default function CompanyNews() {
                     <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                         <Megaphone className="h-6 w-6 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-800">จัดการข่าวสาร</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{t('companyNews.breadcrumb')}</h1>
                 </div>
 
                 {/* Top Controls */}
@@ -245,7 +247,7 @@ export default function CompanyNews() {
                                     : "text-gray-600 hover:bg-gray-50"
                             )}
                         >
-                            ข่าวสารทั่วไป
+                            {t('companyNews.tabs.general')}
                         </button>
                         <div className="w-[1px] bg-gray-200 my-1 mx-1"></div>
                         <button
@@ -260,7 +262,7 @@ export default function CompanyNews() {
                                     : "text-gray-600 hover:bg-gray-50"
                             )}
                         >
-                            ประกาศสำคัญ
+                            {t('companyNews.tabs.important')}
                         </button>
                     </div>
                 </div>
@@ -270,7 +272,7 @@ export default function CompanyNews() {
                     <div className="relative flex-1 min-w-[300px]">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <Input
-                            placeholder="ค้นหา หัวข้อ, เนื้อหา"
+                            placeholder={t('companyNews.searchPlaceholder')}
                             className="pl-10 h-11 border-gray-200 shadow-sm focus:border-orange-500 w-full"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -282,7 +284,7 @@ export default function CompanyNews() {
                         onClick={openAddDialog}
                     >
                         <Plus className="h-4 w-4 mr-2" />
-                        เพิ่มข่าวสาร
+                        {t('companyNews.addButton')}
                     </Button>
                 </div>
 
@@ -295,19 +297,19 @@ export default function CompanyNews() {
                                     #
                                 </th>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[30%]">
-                                    หัวข้อ
+                                    {t('companyNews.table.title')}
                                 </th>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[25%]">
-                                    เนื้อหา
+                                    {t('companyNews.table.content')}
                                 </th>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[15%]">
-                                    วันที่สร้าง
+                                    {t('companyNews.table.dateCreated')}
                                 </th>
                                 <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[10%]">
-                                    สถานะ
+                                    {t('companyNews.table.status')}
                                 </th>
                                 <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[15%]">
-                                    ดำเนินการ
+                                    {t('companyNews.table.actions')}
                                 </th>
                             </tr>
                         </thead>
@@ -441,7 +443,7 @@ export default function CompanyNews() {
                     {/* Pagination */}
                     <div className="p-4 border-t border-gray-100 flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <span>แสดงผลทีละ</span>
+                            <span>{t('companyNews.pagination.rowsPerPage')}</span>
                             <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
                                 <SelectTrigger className="w-[70px] h-8">
                                     <SelectValue />
@@ -452,7 +454,7 @@ export default function CompanyNews() {
                                     <SelectItem value="20">20</SelectItem>
                                 </SelectContent>
                             </Select>
-                            <span className="text-gray-400">({filteredNews.length} รายการ)</span>
+                            <span className="text-gray-400">({filteredNews.length} {t('companyNews.pagination.items')})</span>
                         </div>
 
                         <div className="flex items-center gap-1">
@@ -510,12 +512,12 @@ export default function CompanyNews() {
                     <div className="space-y-4 py-4">
                         <div className="space-y-2">
                             <Label>
-                                หัวข้อ <span className="text-red-500">*</span>
+                                {t('companyNews.dialog.titleLabel')} <span className="text-red-500">*</span>
                             </Label>
                             <Input
                                 value={formData.title}
                                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                placeholder="กรอกหัวข้อข่าวสาร"
+                                placeholder={t('companyNews.dialog.titlePlaceholder')}
                             />
                         </div>
                         <div className="space-y-2">
@@ -553,7 +555,7 @@ export default function CompanyNews() {
                         </div>
                         <div className="space-y-2">
                             <Label>
-                                เนื้อหา <span className="text-red-500">*</span>
+                                {t('companyNews.dialog.contentLabel')} <span className="text-red-500">*</span>
                             </Label>
                             <Textarea
                                 className="min-h-[150px]"
@@ -566,7 +568,7 @@ export default function CompanyNews() {
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>ประเภท</Label>
+                                <Label>{t('companyNews.dialog.typeLabel')}</Label>
                                 <Select
                                     value={formData.type}
                                     onValueChange={(v) =>
@@ -577,13 +579,13 @@ export default function CompanyNews() {
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="General">ข่าวสารทั่วไป</SelectItem>
-                                        <SelectItem value="Important">ประกาศสำคัญ</SelectItem>
+                                        <SelectItem value="General">{t('companyNews.tabs.general')}</SelectItem>
+                                        <SelectItem value="Important">{t('companyNews.tabs.important')}</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label>สถานะ</Label>
+                                <Label>{t('companyNews.dialog.statusLabel')}</Label>
                                 <Select
                                     value={formData.isPublished ? "published" : "unpublished"}
                                     onValueChange={(v) =>
@@ -594,7 +596,7 @@ export default function CompanyNews() {
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="published">เผยแพร่</SelectItem>
+                                        <SelectItem value="published">{t('companyNews.dialog.published')}</SelectItem>
                                         <SelectItem value="unpublished">ไม่เผยแพร่</SelectItem>
                                     </SelectContent>
                                 </Select>
@@ -603,13 +605,13 @@ export default function CompanyNews() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setDialogMode(null)}>
-                            ยกเลิก
+                            {t('employees.dialog.actions.cancel')}
                         </Button>
                         <Button
                             className="bg-[#D97706] hover:bg-[#B45309] text-white"
                             onClick={handleSave}
                         >
-                            {dialogMode === "add" ? "สร้างข่าวสาร" : "บันทึกการแก้ไข"}
+                            {dialogMode === "add" ? t('companyNews.addButton') : t('employees.dialog.saveEdit')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -619,7 +621,7 @@ export default function CompanyNews() {
             <Dialog open={dialogMode === "view"} onOpenChange={() => setDialogMode(null)}>
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle>รายละเอียดข่าวสาร</DialogTitle>
+                        <DialogTitle>{t('companyNews.dialog.viewTitle')}</DialogTitle>
                     </DialogHeader>
                     {selectedNews && (
                         <div className="space-y-4 py-4">
@@ -629,32 +631,32 @@ export default function CompanyNews() {
                                 </div>
                             )}
                             <div>
-                                <Label className="text-gray-500 text-sm">หัวข้อ</Label>
+                                <Label className="text-gray-500 text-sm">{t('companyNews.dialog.titleLabel')}</Label>
                                 <p className="text-lg font-medium text-gray-800 mt-1">
                                     {selectedNews.title}
                                 </p>
                             </div>
                             <div>
-                                <Label className="text-gray-500 text-sm">เนื้อหา</Label>
+                                <Label className="text-gray-500 text-sm">{t('companyNews.dialog.contentLabel')}</Label>
                                 <p className="text-gray-600 mt-1 whitespace-pre-wrap">
                                     {selectedNews.content}
                                 </p>
                             </div>
                             <div className="grid grid-cols-3 gap-4 text-sm">
                                 <div>
-                                    <Label className="text-gray-500">ประเภท</Label>
+                                    <Label className="text-gray-500">{t('companyNews.dialog.typeLabel')}</Label>
                                     <p className="text-gray-800 mt-1">
-                                        {selectedNews.type === "General" ? "ข่าวสารทั่วไป" : "ประกาศสำคัญ"}
+                                        {selectedNews.type === "General" ? t('companyNews.tabs.general') : t('companyNews.tabs.important')}
                                     </p>
                                 </div>
                                 <div>
-                                    <Label className="text-gray-500">วันที่สร้าง</Label>
+                                    <Label className="text-gray-500">{t('companyNews.dialog.dateCreatedLabel')}</Label>
                                     <p className="text-gray-800 mt-1">{selectedNews.date}</p>
                                 </div>
                                 <div>
-                                    <Label className="text-gray-500">สถานะ</Label>
+                                    <Label className="text-gray-500">{t('companyNews.dialog.statusLabel')}</Label>
                                     <p className="mt-1">
-                                        <span className="text-green-600">เผยแพร่</span>
+                                        <span className="text-green-600">{t('companyNews.dialog.published')}</span>
                                     </p>
                                 </div>
                             </div>
@@ -680,21 +682,19 @@ export default function CompanyNews() {
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle className="text-red-600">
-                            ยืนยันการลบข่าวสาร
+                            {t('companyNews.dialog.deleteTitle')}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
-                            คุณต้องการลบข่าวสาร "{newsToDelete?.title}" หรือไม่?
-                            <br />
-                            การดำเนินการนี้ไม่สามารถย้อนกลับได้
+                            {t('companyNews.dialog.deleteDesc')}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
+                        <AlertDialogCancel>{t('employees.dialog.actions.cancel')}</AlertDialogCancel>
                         <AlertDialogAction
                             className="bg-red-600 hover:bg-red-700"
                             onClick={handleDelete}
                         >
-                            ลบข่าวสาร
+                            {t('employees.dialog.actions.delete')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

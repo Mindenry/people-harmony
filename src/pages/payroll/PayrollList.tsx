@@ -36,10 +36,12 @@ import {
 } from "@/components/ui/tooltip";
 import { useData, PayrollRecord } from "@/contexts/DataContext";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 type DialogMode = "view" | "edit" | null;
 
 export default function PayrollList() {
+  const { t } = useTranslation();
   const { payrollRecords, employees, updatePayrollRecord, calculatePayroll, updateEmployee, fetchData } = useData();
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState("10");
@@ -102,27 +104,37 @@ export default function PayrollList() {
         department: emp?.department || "",
         position: emp?.position || "",
         phone: emp?.phone || "",
+        // Add employee's base salary from User table for reference
+        employeeBaseSalary: emp?.salary || 0,
       };
     });
   }, [payrollRecords, employees]);
 
-  // Filter
-  const filteredPayroll = enrichedPayroll.filter(
-    (p) => {
-      const matchesSearch = p.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.position?.toLowerCase().includes(searchTerm.toLowerCase());
-      
-      const recordDate = new Date(p.period + "-01"); // period is usually "YYYY-MM"
-      // Handle loose period matching if format varies, but assuming YYYY-MM
-      // If p.period is "2024-06"
-      const [pYear, pMonth] = p.period.split('-');
-      
-      const matchesPeriod = parseInt(pMonth) === parseInt(selectedMonth) && parseInt(pYear) === parseInt(selectedYear);
-      
-      return matchesSearch && matchesPeriod;
-    }
-  );
+  // Filter and sort
+  const filteredPayroll = enrichedPayroll
+    .filter(
+      (p) => {
+        const matchesSearch = p.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.department?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.position?.toLowerCase().includes(searchTerm.toLowerCase());
+        
+        const recordDate = new Date(p.period + "-01"); // period is usually "YYYY-MM"
+        // Handle loose period matching if format varies, but assuming YYYY-MM
+        // If p.period is "2024-06"
+        const [pYear, pMonth] = p.period.split('-');
+        
+        const matchesPeriod = parseInt(pMonth) === parseInt(selectedMonth) && parseInt(pYear) === parseInt(selectedYear);
+        
+        return matchesSearch && matchesPeriod;
+      }
+    )
+    .sort((a, b) => {
+      // Sort by employeeId first, then by id for stable ordering
+      if (a.employeeId !== b.employeeId) {
+        return a.employeeId - b.employeeId;
+      }
+      return a.id - b.id;
+    });
 
   const perPage = parseInt(itemsPerPage);
   const totalPages = Math.ceil(filteredPayroll.length / perPage);
@@ -145,8 +157,10 @@ export default function PayrollList() {
 
   const openEditDialog = (item: PayrollRecord) => {
     setSelectedPayroll(item);
+    const emp = employees.find((e) => e.id === item.employeeId);
+    // Use record's baseSalary if it exists, otherwise use employee's baseSalary from User table
     setFormData({
-      baseSalary: item.baseSalary,
+      baseSalary: item.baseSalary > 0 ? item.baseSalary : (emp?.salary || 0),
       allowances: item.allowances,
       deductions: item.deductions,
       bonus: item.bonus,
@@ -198,7 +212,7 @@ export default function PayrollList() {
     const activeEmployees = employees.filter(e => e.status === "Active");
     
     // Show loading state could be good here but keeping it simple
-    toast.info(`กำลังคำนวณเงินเดือนสำหรับ ${activeEmployees.length} คน...`);
+    toast.info(t('payroll.calculatingFor', { count: activeEmployees.length }));
 
     // Use map to create array of promises
     await Promise.all(activeEmployees.map(emp => 
@@ -207,7 +221,7 @@ export default function PayrollList() {
     
     // Single fetch at the end
     await fetchData(); 
-    toast.success("คำนวณเงินเดือนทั้งหมดเรียบร้อย");
+    toast.success(t('payroll.calculateSuccess'));
   };
 
   const formatCurrency = (amount: number) => {
@@ -252,14 +266,13 @@ export default function PayrollList() {
             <Calculator className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-800">
-            คำนวณเงินเดือน{" "}
-            <span className="text-gray-400 mx-2">/</span> ข้อมูลเงินเดือนพนักงาน
+            {t('payroll.breadcrumb')}
           </h1>
         </div>
 
         {/* Period Selector */}
         <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
-             <span className="text-sm font-medium text-gray-700">เลือกงวดเดือน:</span>
+             <span className="text-sm font-medium text-gray-700">{t('payroll.selectPeriod')}</span>
              <Select value={selectedMonth} onValueChange={setSelectedMonth}>
                <SelectTrigger className="w-[140px]">
                  <SelectValue />
@@ -362,7 +375,7 @@ export default function PayrollList() {
                 onClick={handleCalculateAll}
               >
                 <Calculator className="h-4 w-4 mr-2" />
-                คำนวณเงินเดือน ({months.find(m => m.value === selectedMonth)?.label} {selectedYear})
+                {t('payroll.calculate')} ({months.find(m => m.value === selectedMonth)?.label} {selectedYear})
               </Button>
               <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-4 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
@@ -374,7 +387,7 @@ export default function PayrollList() {
                 onClick={() => setSalaryDialog(true)}
               >
                 <Edit className="h-4 w-4 mr-2" />
-                จัดการฐานเงินเดือน
+                {t('payroll.manageBaseSalary')}
               </Button>
             </div>
           </div>
@@ -463,8 +476,8 @@ export default function PayrollList() {
                     <td colSpan={9} className="px-6 py-12 text-center text-gray-500">
                       <div className="flex flex-col items-center gap-2">
                         <DollarSign className="h-12 w-12 text-gray-300" />
-                        <p className="font-medium">ไม่พบข้อมูลเงินเดือนสำหรับงวดนี้</p>
-                        <p className="text-sm text-gray-500">กดปุ่ม "คำนวณเงินเดือน" เพื่อสร้างข้อมูล</p>
+                        <p className="font-medium">{t('payroll.noData')}</p>
+                        <p className="text-sm text-gray-500">{t('payroll.noDataHint')}</p>
                       </div>
                     </td>
                   </tr>
@@ -598,28 +611,45 @@ export default function PayrollList() {
       <Dialog open={dialogMode === "edit"} onOpenChange={() => setDialogMode(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>แก้ไขข้อมูลเงินเดือน</DialogTitle>
+            <DialogTitle>{t('payroll.editPayroll')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
+            {selectedPayroll && (() => {
+              const emp = employees.find((e) => e.id === selectedPayroll.employeeId);
+              const userBaseSalary = emp?.salary || 0;
+              return (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800 mb-4">
+                  <p className="font-medium mb-1">ข้อมูลจากระบบ:</p>
+                  <p>เงินเดือนพื้นฐานจากข้อมูลพนักงาน: <strong>{formatCurrency(userBaseSalary)}</strong></p>
+                  <p className="text-xs text-blue-600 mt-1">💡 คุณสามารถแก้ไขเงินเดือนพื้นฐานสำหรับงวดนี้ได้ (จะไม่กระทบข้อมูลพนักงาน)</p>
+                </div>
+              );
+            })()}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>เงินเดือนพื้นฐาน</Label>
+                <Label>เงินเดือนพื้นฐาน (สำหรับงวดนี้)</Label>
                 <Input
                   type="number"
+                  min="0"
+                  step="0.01"
                   value={formData.baseSalary}
                   onChange={(e) =>
-                    setFormData({ ...formData, baseSalary: parseFloat(e.target.value) })
+                    setFormData({ ...formData, baseSalary: parseFloat(e.target.value) || 0 })
                   }
+                  placeholder="0"
                 />
               </div>
               <div className="space-y-2">
                 <Label>ค่าเบี้ยเลี้ยง</Label>
                 <Input
                   type="number"
+                  min="0"
+                  step="0.01"
                   value={formData.allowances}
                   onChange={(e) =>
-                    setFormData({ ...formData, allowances: parseFloat(e.target.value) })
+                    setFormData({ ...formData, allowances: parseFloat(e.target.value) || 0 })
                   }
+                  placeholder="0"
                 />
               </div>
             </div>
@@ -628,21 +658,47 @@ export default function PayrollList() {
                 <Label>หักเงิน</Label>
                 <Input
                   type="number"
+                  min="0"
+                  step="0.01"
                   value={formData.deductions}
                   onChange={(e) =>
-                    setFormData({ ...formData, deductions: parseFloat(e.target.value) })
+                    setFormData({ ...formData, deductions: parseFloat(e.target.value) || 0 })
                   }
+                  placeholder="0"
                 />
               </div>
               <div className="space-y-2">
                 <Label>โบนัส</Label>
                 <Input
                   type="number"
+                  min="0"
+                  step="0.01"
                   value={formData.bonus}
                   onChange={(e) =>
-                    setFormData({ ...formData, bonus: parseFloat(e.target.value) })
+                    setFormData({ ...formData, bonus: parseFloat(e.target.value) || 0 })
                   }
+                  placeholder="0"
                 />
+              </div>
+            </div>
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-gray-600">เงินเดือนพื้นฐาน:</span>
+                <span className="font-medium">{formatCurrency(formData.baseSalary)}</span>
+              </div>
+              <div className="flex justify-between items-center mb-2 text-green-600">
+                <span>เพิ่ม (+):</span>
+                <span>+{formatCurrency(formData.allowances + formData.bonus)}</span>
+              </div>
+              <div className="flex justify-between items-center mb-2 text-red-600">
+                <span>หัก (-):</span>
+                <span>-{formatCurrency(formData.deductions)}</span>
+              </div>
+              <div className="flex justify-between items-center pt-2 border-t border-gray-200 font-bold">
+                <span>สุทธิ:</span>
+                <span className="text-blue-600">
+                  {formatCurrency(formData.baseSalary + formData.allowances + formData.bonus - formData.deductions)}
+                </span>
               </div>
             </div>
           </div>
@@ -660,7 +716,7 @@ export default function PayrollList() {
       <Dialog open={salaryDialog} onOpenChange={setSalaryDialog}>
         <DialogContent className="max-w-4xl max-h-[80vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>จัดการฐานเงินเดือนพนักงาน</DialogTitle>
+            <DialogTitle>{t('payroll.manageBaseSalaryTitle')}</DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-auto py-4">
             <table className="w-full text-left border-collapse text-sm">

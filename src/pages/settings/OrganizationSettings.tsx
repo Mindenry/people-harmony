@@ -12,8 +12,10 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { organizationApi, Organization } from "@/services/apiService";
+import { useTranslation } from "react-i18next";
 
 export default function OrganizationSettings() {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -90,7 +92,7 @@ export default function OrganizationSettings() {
             <Settings className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-800">
-            ตั้งค่า <span className="text-gray-400 mx-2">/</span> การจัดการองค์กร
+            {t('organizationSettings.breadcrumb')}
           </h1>
         </div>
 

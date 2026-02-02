@@ -50,10 +50,12 @@ import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { appointmentApi, userApi, Appointment, Employee } from "@/services/apiService";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 type DialogMode = "add" | "edit" | "view" | null;
 
 export default function Appointments() {
+    const { t } = useTranslation();
     const queryClient = useQueryClient();
     const { data: appointments = [], isLoading } = useQuery({ 
         queryKey: ['appointments'], 
@@ -75,7 +77,7 @@ export default function Appointments() {
         mutationFn: appointmentApi.create,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['appointments'] });
-            toast.success("สร้างนัดหมายเรียบร้อย");
+            toast.success(t('appointments.toast.createSuccess'));
         },
         onError: () => toast.error("เกิดข้อผิดพลาด")
     });
@@ -84,7 +86,7 @@ export default function Appointments() {
         mutationFn: ({ id, data }: { id: number; data: any }) => appointmentApi.update(id, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['appointments'] });
-            toast.success("อัปเดตนัดหมายเรียบร้อย");
+            toast.success(t('appointments.toast.updateSuccess'));
         },
         onError: () => toast.error("เกิดข้อผิดพลาด")
     });
@@ -93,7 +95,7 @@ export default function Appointments() {
         mutationFn: appointmentApi.delete,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['appointments'] });
-            toast.success("ลบนัดหมายเรียบร้อย");
+            toast.success(t('appointments.toast.deleteSuccess'));
         },
         onError: () => toast.error("เกิดข้อผิดพลาด")
     });
@@ -240,7 +242,7 @@ export default function Appointments() {
                     <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                         <Calendar className="h-6 w-6 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-800">จัดการนัดหมาย</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{t('appointments.breadcrumb')}</h1>
                 </div>
 
                 {/* Search & Add */}
@@ -248,7 +250,7 @@ export default function Appointments() {
                     <div className="relative flex-1 min-w-[300px]">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                         <Input
-                            placeholder="ค้นหา หัวข้อ, เนื้อหา"
+                            placeholder={t('appointments.searchPlaceholder')}
                             className="pl-10 h-11 border-gray-200 shadow-sm focus:border-orange-500 w-full"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -260,7 +262,7 @@ export default function Appointments() {
                         onClick={openAddDialog}
                     >
                         <Plus className="h-4 w-4 mr-2" />
-                        สร้างนัดหมาย
+                        {t('appointments.createButton')}
                     </Button>
                 </div>
 
@@ -273,22 +275,22 @@ export default function Appointments() {
                                     #
                                 </th>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[25%]">
-                                    หัวข้อ
+                                    {t('appointments.table.topic')}
                                 </th>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[20%]">
-                                    วันที่/เวลา
+                                    {t('appointments.table.dateTime')}
                                 </th>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[15%]">
-                                    สถานที่
+                                    {t('appointments.table.location')}
                                 </th>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[15%]">
-                                    ผู้เข้าร่วม
+                                    {t('appointments.table.participants')}
                                 </th>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[15%]">
-                                    ผู้สร้าง
+                                    {t('appointments.table.creator')}
                                 </th>
                                 <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[10%]">
-                                    ดำเนินการ
+                                    {t('appointments.table.actions')}
                                 </th>
                             </tr>
                         </thead>
@@ -323,7 +325,7 @@ export default function Appointments() {
                                     <td className="px-6 py-4 text-gray-600 text-sm">
                                         <div className="flex items-center gap-2">
                                             <Users className="h-4 w-4 text-gray-400" />
-                                            {item.participants.length} คน
+                                            {t('appointments.dialog.participantsCount', { count: item.participants.length })}
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 text-gray-600 text-sm">
@@ -403,7 +405,7 @@ export default function Appointments() {
                     {/* Pagination */}
                     <div className="p-4 border-t border-gray-100 flex items-center justify-between">
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <span>แสดงผลทีละ</span>
+                            <span>{t('appointments.pagination.rowsPerPage')}</span>
                             <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
                                 <SelectTrigger className="w-[70px] h-8">
                                     <SelectValue />
@@ -414,7 +416,7 @@ export default function Appointments() {
                                     <SelectItem value="20">20</SelectItem>
                                 </SelectContent>
                             </Select>
-                            <span className="text-gray-400">({filteredAppointments.length} รายการ)</span>
+                            <span className="text-gray-400">({filteredAppointments.length} {t('appointments.pagination.items')})</span>
                         </div>
 
                         <div className="flex items-center gap-1">
@@ -466,14 +468,14 @@ export default function Appointments() {
                 <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>
-                            {dialogMode === "add" ? "สร้างนัดหมายใหม่" : "แก้ไขนัดหมาย"}
+                            {dialogMode === "add" ? t('appointments.dialog.addTitle') : t('appointments.dialog.editTitle')}
                         </DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>
-                                    หัวข้อ (อังกฤษ) <span className="text-red-500">*</span>
+                                    {t('appointments.dialog.titleEnLabel')} <span className="text-red-500">*</span>
                                 </Label>
                                 <Input
                                     value={formData.title}
@@ -482,16 +484,16 @@ export default function Appointments() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>หัวข้อ (ไทย)</Label>
+                                <Label>{t('appointments.dialog.titleThLabel')}</Label>
                                 <Input
                                     value={formData.titleTh}
                                     onChange={(e) => setFormData({ ...formData, titleTh: e.target.value })}
-                                    placeholder="หัวข้อนัดหมาย"
+                                    placeholder={t('appointments.dialog.titlePlaceholder')}
                                 />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label>คำอธิบาย</Label>
+                            <Label>{t('appointments.dialog.descriptionLabel')}</Label>
                             <Textarea
                                 className="min-h-[100px]"
                                 value={formData.description}
@@ -502,7 +504,7 @@ export default function Appointments() {
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label>สถานที่</Label>
+                            <Label>{t('appointments.dialog.locationLabel')}</Label>
                             <Input
                                 value={formData.location}
                                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
@@ -550,7 +552,7 @@ export default function Appointments() {
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label>ผู้เข้าร่วม</Label>
+                            <Label>{t('appointments.dialog.participantsLabel')}</Label>
                             <Select
                                 value=""
                                 onValueChange={(value) => {
@@ -606,13 +608,13 @@ export default function Appointments() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setDialogMode(null)}>
-                            ยกเลิก
+                            {t('employees.dialog.actions.cancel')}
                         </Button>
                         <Button
                             className="bg-[#D97706] hover:bg-[#B45309] text-white"
                             onClick={handleSave}
                         >
-                            {dialogMode === "add" ? "สร้างนัดหมาย" : "บันทึกการแก้ไข"}
+                            {dialogMode === "add" ? t('appointments.dialog.createButton') : t('appointments.dialog.saveButton')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -622,12 +624,12 @@ export default function Appointments() {
             <Dialog open={dialogMode === "view"} onOpenChange={() => setDialogMode(null)}>
                 <DialogContent className="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle>รายละเอียดนัดหมาย</DialogTitle>
+                        <DialogTitle>{t('appointments.dialog.viewTitle')}</DialogTitle>
                     </DialogHeader>
                     {selectedAppointment && (
                         <div className="space-y-4 py-4">
                             <div>
-                                <Label className="text-gray-500 text-sm">หัวข้อ</Label>
+                                <Label className="text-gray-500 text-sm">{t('appointments.table.topic')}</Label>
                                 <p className="text-lg font-medium text-gray-800 mt-1">
                                     {selectedAppointment.titleTh || selectedAppointment.title}
                                 </p>
@@ -642,22 +644,22 @@ export default function Appointments() {
                             )}
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <Label className="text-gray-500 text-sm">วันที่/เวลาเริ่ม</Label>
+                                    <Label className="text-gray-500 text-sm">{t('appointments.dialog.startDateLabel')}</Label>
                                     <p className="text-gray-800 mt-1">{formatDateTime(selectedAppointment.startDate)}</p>
                                 </div>
                                 <div>
-                                    <Label className="text-gray-500 text-sm">วันที่/เวลาสิ้นสุด</Label>
+                                    <Label className="text-gray-500 text-sm">{t('appointments.dialog.endDateLabel')}</Label>
                                     <p className="text-gray-800 mt-1">{formatDateTime(selectedAppointment.endDate)}</p>
                                 </div>
                             </div>
                             {selectedAppointment.location && (
                                 <div>
-                                    <Label className="text-gray-500 text-sm">สถานที่</Label>
+                                    <Label className="text-gray-500 text-sm">{t('appointments.table.location')}</Label>
                                     <p className="text-gray-800 mt-1">{selectedAppointment.location}</p>
                                 </div>
                             )}
                             <div>
-                                <Label className="text-gray-500 text-sm">ผู้เข้าร่วม ({selectedAppointment.participants.length} คน)</Label>
+                                <Label className="text-gray-500 text-sm">{t('appointments.dialog.participantsLabel')} ({t('appointments.dialog.participantsCount', { count: selectedAppointment.participants.length })})</Label>
                                 <div className="mt-2 space-y-1">
                                     {selectedAppointment.participants.map((p) => (
                                         <div key={p.id} className="text-gray-800">
@@ -678,7 +680,7 @@ export default function Appointments() {
                                 </div>
                             </div>
                             <div>
-                                <Label className="text-gray-500 text-sm">ผู้สร้าง</Label>
+                                <Label className="text-gray-500 text-sm">{t('appointments.dialog.creatorLabel')}</Label>
                                 <p className="text-gray-800 mt-1">
                                     {selectedAppointment.creator.firstNameTh && selectedAppointment.creator.lastNameTh
                                         ? `${selectedAppointment.creator.firstNameTh} ${selectedAppointment.creator.lastNameTh}`
@@ -696,7 +698,7 @@ export default function Appointments() {
                             onClick={() => selectedAppointment && openEditDialog(selectedAppointment)}
                         >
                             <Edit className="h-4 w-4 mr-2" />
-                            แก้ไข
+                            {t('employees.dialog.actions.edit')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -707,21 +709,19 @@ export default function Appointments() {
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle className="text-red-600">
-                            ยืนยันการลบนัดหมาย
+                            {t('appointments.dialog.deleteTitle')}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
-                            คุณต้องการลบนัดหมาย "{appointmentToDelete?.titleTh || appointmentToDelete?.title}" หรือไม่?
-                            <br />
-                            การดำเนินการนี้ไม่สามารถย้อนกลับได้
+                            {t('appointments.dialog.deleteDesc')}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
+                        <AlertDialogCancel>{t('employees.dialog.actions.cancel')}</AlertDialogCancel>
                         <AlertDialogAction
                             className="bg-red-600 hover:bg-red-700"
                             onClick={handleDelete}
                         >
-                            ลบนัดหมาย
+                            {t('employees.dialog.actions.delete')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
