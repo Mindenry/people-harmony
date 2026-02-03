@@ -1,6 +1,6 @@
 {
     "welcome": "Welcome",
-    "login": "Login",
+    "loginButton": "Login",
     "logout": "Logout",
     "email": "Email",
     "password": "Password",
@@ -47,7 +47,7 @@
             "passwordMin": "Password must be at least 6 characters",
             "invalidCredentials": "Invalid email or password",
             "loginError": "An error occurred during login",
-            "accessDenied": "Sorry, only HR Admin can access the Website. Please use the Mobile App",
+            "accessDenied": "Sorry, only HR Admin, CEO, and Managers can access the Website. Please use the Mobile App",
             "phoneNotAvailable": "Phone login is not available yet. Please use Email"
         },
         "success": {
@@ -109,6 +109,8 @@
     "menu": {
         "dashboard": "Dashboard",
         "organization": "Organization",
+        "orgStructure": "Organization Structure",
+        "leaveOt": "Leave & OT",
         "departmentStructure": "Department Structure",
         "positionManagement": "Position Management",
         "employeeManagement": "Employee Management",
@@ -149,7 +151,15 @@
         "privacyPolicy": "Privacy Policy",
         "operationHistory": "Operation History",
         "inviteMembers": "Invite Members",
-        "companySettings": "Company Settings"
+        "companySettings": "Company Settings",
+        "positions": "Positions",
+        "allEmployees": "All Employees",
+        "attendanceSettings": "Attendance Settings",
+        "payrollDashboard": "Payroll Dashboard",
+        "payslipDistribution": "Payslip Distribution",
+        "taxDocuments": "Tax Documents",
+        "myRequests": "My Requests",
+        "approvals": "Approvals"
     },
     "dashboard": {
         "title": "System Overview",
@@ -563,7 +573,7 @@
         "title": "Calculate Salary",
         "subtitle": "Employee Payroll Information",
         "breadcrumb": "Calculate Salary / Employee Payroll Information",
-        "calculate": "Calculate Salary",
+        "calculateBtn": "Calculate Salary",
         "calculateAll": "Calculate All Salaries",
         "calculating": "Calculating Salary",
         "calculatingFor": "Calculating salary for {{count}} employees...",

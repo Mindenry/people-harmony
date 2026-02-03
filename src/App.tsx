@@ -202,6 +202,7 @@ const App = () => (
                 <Route path="/leave/request" element={<LeaveRequest />} />
                 <Route path="/leave/history" element={<LeaveHistory />} />
                 <Route path="/leave/settings" element={<LeaveSettings />} />
+                <Route path="/my-requests" element={<MyLeave />} />
 
                 {/* Approvals */}
                 <Route path="/approvals" element={<ApprovalList />} />

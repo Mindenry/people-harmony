@@ -5,9 +5,14 @@ import {
     ChevronLeft,
     ChevronRight,
     Clock,
-    LogIn,
-    LogOut,
     Users,
+    Calendar,
+    CheckCircle2,
+    XCircle,
+    AlertCircle,
+    Eye,
+    MapPin,
+    X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,62 +28,81 @@ import {
     DialogContent,
     DialogHeader,
     DialogTitle,
-    DialogFooter,
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
-import { useData, Attendance } from "@/contexts/DataContext";
 import { useTranslation } from "react-i18next";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { attendanceApi } from "@/services/apiService";
+import { useQuery } from "@tanstack/react-query";
+import api from "@/services/api";
+import { format } from "date-fns";
+import { th, enUS } from "date-fns/locale";
+import { toast } from "sonner";
+
+interface AttendanceRecord {
+    id: number;
+    userId: number;
+    date: string;
+    clockIn: string | null;
+    clockOut: string | null;
+    status: string;
+    workHours: number | null;
+    lat: number | null;
+    lng: number | null;
+    address: string | null;
+    user: {
+        id: number;
+        firstName: string;
+        lastName: string;
+        firstNameTh: string | null;
+        lastNameTh: string | null;
+        employeeId: string;
+        department: string | null;
+        position: string | null;
+    };
+}
 
 export default function DailyAttendance() {
-    const { t, i18n } = useTranslation();
-    const { employees, clockIn, clockOut } = useData();
-    const queryClient = useQueryClient();
+    const { i18n } = useTranslation();
     const [searchTerm, setSearchTerm] = useState("");
     const [itemsPerPage, setItemsPerPage] = useState("20");
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedDate, setSelectedDate] = useState(
-        new Date().toISOString().split("T")[0]
+        format(new Date(), 'yyyy-MM-dd')
     );
-    const [clockInDialogOpen, setClockInDialogOpen] = useState(false);
-    const [clockOutDialogOpen, setClockOutDialogOpen] = useState(false);
-    const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null);
+    const [selectedRecord, setSelectedRecord] = useState<AttendanceRecord | null>(null);
+    const [showDetailDialog, setShowDetailDialog] = useState(false);
 
-    // Fetch attendance data from API for selected date
-    const { data: attendanceData = [], isLoading } = useQuery({
-        queryKey: ['attendance-daily', selectedDate],
+    // Fetch attendance data from API
+    const { data: attendanceData = [], isLoading, refetch } = useQuery({
+        queryKey: ['attendance-all', selectedDate],
         queryFn: async () => {
             try {
-                return await attendanceApi.getAll({ date: selectedDate });
-            } catch (error) {
-                console.error('Error fetching daily attendance:', error);
+                const response = await api.get('/attendance', {
+                    params: { date: selectedDate }
+                });
+                return response.data as AttendanceRecord[];
+            } catch (error: any) {
+                console.error('Error fetching attendance:', error);
+                toast.error('ไม่สามารถโหลดข้อมูลได้');
                 return [];
             }
         },
-        staleTime: 30000, // Cache for 30 seconds
-    });
-
-    // Get today's attendance with employee info
-    const todayAttendance = attendanceData.filter((a) => a.date === selectedDate);
-
-    // Create enriched records with employee info
-    const enrichedRecords = employees.map((emp) => {
-        const att = todayAttendance.find((a) => a.employeeId === emp.id);
-        return {
-            employee: emp,
-            attendance: att,
-        };
+        staleTime: 30000,
     });
 
     // Filter by search
-    const filteredRecords = enrichedRecords.filter(
-        (record) =>
-            record.employee.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            record.employee.nameTh.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            record.employee.department.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredRecords = attendanceData.filter((record) => {
+        const searchLower = searchTerm.toLowerCase();
+        const fullName = `${record.user.firstName} ${record.user.lastName}`.toLowerCase();
+        const fullNameTh = `${record.user.firstNameTh || ''} ${record.user.lastNameTh || ''}`.toLowerCase();
+        return (
+            fullName.includes(searchLower) ||
+            fullNameTh.includes(searchLower) ||
+            record.user.employeeId?.toLowerCase().includes(searchLower) ||
+            record.user.department?.toLowerCase().includes(searchLower)
+        );
+    });
 
+    // Pagination
     const perPage = parseInt(itemsPerPage);
     const totalPages = Math.ceil(filteredRecords.length / perPage);
     const paginatedRecords = filteredRecords.slice(
@@ -87,390 +111,530 @@ export default function DailyAttendance() {
     );
 
     // Stats
-    const presentCount = todayAttendance.filter((a) => a.checkIn).length;
-    const lateCount = todayAttendance.filter((a) => a.status === "Late").length;
-    const absentCount =
-        employees.filter((e) => e.status === "Active").length - presentCount;
+    const totalRecords = attendanceData.length;
+    const presentCount = attendanceData.filter(r => r.status === 'PRESENT').length;
+    const lateCount = attendanceData.filter(r => r.status === 'LATE').length;
+    const completedCount = attendanceData.filter(r => r.clockIn && r.clockOut).length;
 
-    const getStatusBadge = (att: Attendance | undefined) => {
-        if (!att || (!att.checkIn && !att.checkOut)) {
+    // Format time helper
+    const formatTime = (timeStr: string | null) => {
+        if (!timeStr) return "-";
+        try {
+            const date = new Date(timeStr);
+            return format(date, 'HH:mm');
+        } catch {
+            return timeStr;
+        }
+    };
+
+    // Format work hours
+    const formatWorkHours = (hours: number | null) => {
+        if (!hours) return "-";
+        const h = Math.floor(hours);
+        const m = Math.round((hours - h) * 60);
+        return `${h} ชม. ${m} นาที`;
+    };
+
+    // Get status badge
+    const getStatusBadge = (record: AttendanceRecord) => {
+        if (record.status === 'LATE') {
             return (
-                <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-600 rounded">
-                    {t('attendance.daily.status.notCheckedIn')}
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-yellow-100 text-yellow-700 rounded-full">
+                    <AlertCircle className="w-3 h-3" />
+                    มาสาย
                 </span>
             );
         }
-        switch (att.status) {
-            case "Present":
-                return (
-                    <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">
-                        {t('attendance.daily.status.normal')}
-                    </span>
-                );
-            case "Late":
-                return (
-                    <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-700 rounded">
-                        {t('attendance.daily.status.late')}
-                    </span>
-                );
-            case "Absent":
-                return (
-                    <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-700 rounded">
-                        {t('attendance.daily.status.absent')}
-                    </span>
-                );
-            case "Leave":
-                return (
-                    <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded">
-                        {t('attendance.daily.status.leave')}
-                    </span>
-                );
-            default:
-                return null;
+        if (record.clockIn && record.clockOut) {
+            return (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-green-100 text-green-700 rounded-full">
+                    <CheckCircle2 className="w-3 h-3" />
+                    ครบ
+                </span>
+            );
+        }
+        if (record.clockIn) {
+            return (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
+                    <Clock className="w-3 h-3" />
+                    กำลังทำงาน
+                </span>
+            );
+        }
+        return (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-gray-100 text-gray-600 rounded-full">
+                <XCircle className="w-3 h-3" />
+                ไม่มีข้อมูล
+            </span>
+        );
+    };
+
+    // Navigate date
+    const goToPreviousDay = () => {
+        const date = new Date(selectedDate);
+        date.setDate(date.getDate() - 1);
+        setSelectedDate(format(date, 'yyyy-MM-dd'));
+        setCurrentPage(1);
+    };
+
+    const goToNextDay = () => {
+        const date = new Date(selectedDate);
+        date.setDate(date.getDate() + 1);
+        setSelectedDate(format(date, 'yyyy-MM-dd'));
+        setCurrentPage(1);
+    };
+
+    const goToToday = () => {
+        setSelectedDate(format(new Date(), 'yyyy-MM-dd'));
+        setCurrentPage(1);
+    };
+
+    // Format display date
+    const displayDate = () => {
+        try {
+            const date = new Date(selectedDate);
+            const locale = i18n.language === 'th' ? th : enUS;
+            return format(date, 'EEEE d MMMM yyyy', { locale });
+        } catch {
+            return selectedDate;
         }
     };
 
-    const handleClockIn = async () => {
-        if (selectedEmployeeId) {
-            try {
-                await clockIn(selectedEmployeeId);
-                setClockInDialogOpen(false);
-                setSelectedEmployeeId(null);
-                // Refresh attendance data
-                queryClient.invalidateQueries({ queryKey: ['attendance-daily'] });
-                queryClient.invalidateQueries({ queryKey: ['attendance-records'] });
-            } catch (error) {
-                console.error('Error clocking in:', error);
-            }
+    // Get employee name
+    const getEmployeeName = (user: AttendanceRecord['user']) => {
+        if (i18n.language === 'th' && user.firstNameTh && user.lastNameTh) {
+            return `${user.firstNameTh} ${user.lastNameTh}`;
         }
+        return `${user.firstName} ${user.lastName}`;
     };
 
-    const handleClockOut = async () => {
-        if (selectedEmployeeId) {
-            try {
-                await clockOut(selectedEmployeeId);
-                setClockOutDialogOpen(false);
-                setSelectedEmployeeId(null);
-                // Refresh attendance data
-                queryClient.invalidateQueries({ queryKey: ['attendance-daily'] });
-                queryClient.invalidateQueries({ queryKey: ['attendance-records'] });
-            } catch (error) {
-                console.error('Error clocking out:', error);
-            }
+    // View detail handler
+    const handleViewDetail = (record: AttendanceRecord) => {
+        setSelectedRecord(record);
+        setShowDetailDialog(true);
+    };
+
+    // Export to CSV
+    const handleExport = () => {
+        if (attendanceData.length === 0) {
+            toast.error('ไม่มีข้อมูลสำหรับส่งออก');
+            return;
         }
+
+        const headers = ['รหัสพนักงาน', 'ชื่อ-นามสกุล', 'แผนก', 'วันที่', 'เวลาเข้า', 'เวลาออก', 'ชั่วโมงทำงาน', 'สถานะ'];
+        const rows = attendanceData.map(r => [
+            r.user.employeeId,
+            getEmployeeName(r.user),
+            r.user.department || '-',
+            r.date,
+            formatTime(r.clockIn),
+            formatTime(r.clockOut),
+            r.workHours?.toFixed(2) || '-',
+            r.status
+        ]);
+
+        const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `attendance_${selectedDate}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        toast.success('ส่งออกข้อมูลสำเร็จ');
     };
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
-            <div className="max-w-[1600px] mx-auto space-y-6">
+            <div className="max-w-[1400px] mx-auto space-y-6">
                 {/* Page Header */}
-                <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
-                        <Clock className="h-6 w-6 text-white" />
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="p-2.5 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-md">
+                            <Clock className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-800">รายการลงเวลา</h1>
+                            <p className="text-sm text-gray-500">ดูข้อมูลการลงเวลาเข้า-ออกของพนักงาน</p>
+                        </div>
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-800">
-                        {t('attendance.title')} <span className="text-gray-400 mx-2">/</span>{" "}
-                        {t('attendance.daily.title')}
-                    </h1>
+                    <Button
+                        variant="outline"
+                        onClick={() => refetch()}
+                        className="gap-2"
+                    >
+                        <Clock className="h-4 w-4" />
+                        รีเฟรช
+                    </Button>
+                </div>
+
+                {/* Date Navigation */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                    <div className="flex items-center justify-between flex-wrap gap-4">
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={goToPreviousDay}
+                                className="h-10 w-10 hover:bg-orange-50"
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                            </Button>
+
+                            <div className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-50 to-orange-100/50 rounded-lg border border-orange-200">
+                                <Calendar className="h-5 w-5 text-orange-600" />
+                                <span className="font-semibold text-gray-800 min-w-[200px] text-center">
+                                    {displayDate()}
+                                </span>
+                            </div>
+
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={goToNextDay}
+                                className="h-10 w-10 hover:bg-orange-50"
+                            >
+                                <ChevronRight className="h-4 w-4" />
+                            </Button>
+
+                            <Button
+                                variant="outline"
+                                onClick={goToToday}
+                                className="ml-2 hover:bg-orange-50"
+                            >
+                                วันนี้
+                            </Button>
+                        </div>
+
+                        <Input
+                            type="date"
+                            value={selectedDate}
+                            onChange={(e) => {
+                                setSelectedDate(e.target.value);
+                                setCurrentPage(1);
+                            }}
+                            className="w-[160px] h-10"
+                        />
+                    </div>
                 </div>
 
                 {/* Stats Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <Card className="border-orange-200/50 shadow-sm bg-gradient-to-br from-white to-orange-50/30">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
-                            <div className="p-3 bg-orange-100 rounded-lg">
-                                <Users className="h-6 w-6 text-orange-600" />
+                            <div className="p-3 bg-gray-100 rounded-xl">
+                                <Users className="h-5 w-5 text-gray-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 font-medium">{t('attendance.daily.stats.total')}</p>
-                                <p className="text-2xl font-bold text-gray-800">
-                                    {employees.filter((e) => e.status === "Active").length}
-                                </p>
+                                <p className="text-sm text-gray-500">จำนวนคนลงเวลา</p>
+                                <p className="text-2xl font-bold text-gray-800">{totalRecords}</p>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-green-200/50 shadow-sm bg-gradient-to-br from-white to-green-50/30">
+                    <Card className="border-green-200 shadow-sm bg-gradient-to-br from-white to-green-50/50 hover:shadow-md transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
-                            <div className="p-3 bg-green-100 rounded-lg">
-                                <LogIn className="h-6 w-6 text-green-600" />
+                            <div className="p-3 bg-green-100 rounded-xl">
+                                <CheckCircle2 className="h-5 w-5 text-green-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 font-medium">{t('attendance.daily.stats.present')}</p>
+                                <p className="text-sm text-gray-500">มาตรงเวลา</p>
                                 <p className="text-2xl font-bold text-green-600">{presentCount}</p>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-yellow-200/50 shadow-sm bg-gradient-to-br from-white to-yellow-50/30">
+                    <Card className="border-yellow-200 shadow-sm bg-gradient-to-br from-white to-yellow-50/50 hover:shadow-md transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
-                            <div className="p-3 bg-yellow-100 rounded-lg">
-                                <Clock className="h-6 w-6 text-yellow-600" />
+                            <div className="p-3 bg-yellow-100 rounded-xl">
+                                <AlertCircle className="h-5 w-5 text-yellow-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 font-medium">{t('attendance.daily.stats.late')}</p>
+                                <p className="text-sm text-gray-500">มาสาย</p>
                                 <p className="text-2xl font-bold text-yellow-600">{lateCount}</p>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-red-200/50 shadow-sm bg-gradient-to-br from-white to-red-50/30">
+                    <Card className="border-blue-200 shadow-sm bg-gradient-to-br from-white to-blue-50/50 hover:shadow-md transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
-                            <div className="p-3 bg-red-100 rounded-lg">
-                                <LogOut className="h-6 w-6 text-red-600" />
+                            <div className="p-3 bg-blue-100 rounded-xl">
+                                <Clock className="h-5 w-5 text-blue-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600 font-medium">{t('attendance.daily.stats.absent')}</p>
-                                <p className="text-2xl font-bold text-red-600">{absentCount}</p>
+                                <p className="text-sm text-gray-500">ลงเวลาครบ</p>
+                                <p className="text-2xl font-bold text-blue-600">{completedCount}</p>
                             </div>
                         </CardContent>
                     </Card>
                 </div>
 
-                {/* Main Content Card */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[500px]">
-                    {/* Top Action Section */}
-                    <div className="p-6 space-y-4">
-                        <div className="flex flex-wrap gap-4">
-                            {/* Date Picker */}
-                            <Input
-                                type="date"
-                                value={selectedDate}
-                                onChange={(e) => setSelectedDate(e.target.value)}
-                                className="w-[180px] h-11 border-gray-200"
-                            />
-
-                            {/* Search Bar */}
-                            <div className="relative flex-1 min-w-[300px]">
+                {/* Main Table */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    {/* Search & Actions */}
+                    <div className="p-4 border-b border-gray-100">
+                        <div className="flex flex-wrap gap-3 items-center justify-between">
+                            <div className="relative flex-1 max-w-md">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                                 <Input
-                                    placeholder={t('departments.searchPlaceholder')}
+                                    placeholder="ค้นหาชื่อ, รหัสพนักงาน, แผนก..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
+                                    className="pl-10 h-10 bg-gray-50 border-gray-200 focus:bg-white"
                                 />
                             </div>
-
-                            <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm font-medium">
-                                <Download className="h-4 w-4 mr-2" />
-                                {t('employees.download')}
+                            <Button
+                                variant="outline"
+                                className="h-10 gap-2 hover:bg-green-50 hover:text-green-700 hover:border-green-300"
+                                onClick={handleExport}
+                            >
+                                <Download className="h-4 w-4" />
+                                ส่งออก CSV
                             </Button>
-                        </div>
-
-                        {/* Legend */}
-                        <div className="flex flex-wrap gap-4 text-xs text-gray-600 items-center">
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 rounded-full bg-green-500"></span>
-                                <span>{t('attendance.daily.status.normal')}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 rounded-full bg-yellow-400"></span>
-                                <span>{t('attendance.daily.status.late')}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 rounded-full bg-red-500"></span>
-                                <span>{t('attendance.daily.status.absent')}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 rounded-full bg-blue-500"></span>
-                                <span>{t('attendance.daily.status.leave')}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 rounded-full bg-gray-300"></span>
-                                <span>{t('attendance.daily.status.notCheckedIn')}</span>
-                            </div>
                         </div>
                     </div>
 
                     {/* Table */}
-                    <div className="flex-1 w-full overflow-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10 text-sm">
-                                <tr className="h-12 border-b border-orange-100">
-                                    <th className="px-4 py-3 w-[5%]">#</th>
-                                    <th className="px-4 py-3 w-[20%]">{t('attendance.daily.table.name')}</th>
-                                    <th className="px-4 py-3 w-[15%]">{t('attendance.daily.table.department')}</th>
-                                    <th className="px-4 py-3 w-[15%]">{t('attendance.daily.table.position')}</th>
-                                    <th className="px-4 py-3 w-[12%] text-center">{t('attendance.daily.table.checkIn')}</th>
-                                    <th className="px-4 py-3 w-[12%] text-center">{t('attendance.daily.table.checkOut')}</th>
-                                    <th className="px-4 py-3 w-[10%] text-center">{t('attendance.daily.table.status')}</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100 bg-white text-sm">
-                                {paginatedRecords.map((record, index) => (
-                                    <tr
-                                        key={record.employee.id}
-                                        className="hover:bg-orange-50/30 transition-colors h-14 group"
-                                    >
-                                        <td className="px-4 py-3 text-gray-500">
-                                            {(currentPage - 1) * perPage + index + 1}
-                                        </td>
-                                        <td className="px-4 py-3 font-medium text-gray-800">
-                                            <div>{i18n.language === 'th' ? record.employee.nameTh : record.employee.name}</div>
-                                            <div className="text-xs text-gray-400">
-                                                {i18n.language === 'th' ? record.employee.name : record.employee.nameTh}
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3 text-gray-600">
-                                            {record.employee.department}
-                                        </td>
-                                        <td className="px-4 py-3 text-gray-600">
-                                            {record.employee.position}
-                                        </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {record.attendance?.checkIn ? (
-                                                <span className="font-medium text-green-600">
-                                                    {record.attendance.checkIn}
-                                                </span>
-                                            ) : (
-                                                <span className="text-gray-400">-</span>
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {record.attendance?.checkOut ? (
-                                                <span className="font-medium text-green-600">
-                                                    {record.attendance.checkOut}
-                                                </span>
-                                            ) : (
-                                                <span className="text-gray-400">-</span>
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {getStatusBadge(record.attendance)}
-                                        </td>
+                    {isLoading ? (
+                        <div className="p-16 text-center text-gray-500">
+                            <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-100 rounded-full mb-4">
+                                <Clock className="h-6 w-6 animate-spin text-orange-600" />
+                            </div>
+                            <p className="font-medium">กำลังโหลดข้อมูล...</p>
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full">
+                                <thead className="bg-gray-50 border-b border-gray-100">
+                                    <tr>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider w-16">#</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider w-28">รหัส</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ชื่อ-นามสกุล</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">แผนก</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-24">เวลาเข้า</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-24">เวลาออก</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-28">ชั่วโมง</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-28">สถานะ</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-20">ดู</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody className="divide-y divide-gray-50">
+                                    {paginatedRecords.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={9} className="px-4 py-16 text-center text-gray-500">
+                                                <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
+                                                    <Users className="h-8 w-8 text-gray-400" />
+                                                </div>
+                                                <p className="font-medium text-gray-700">ไม่พบข้อมูลการลงเวลา</p>
+                                                <p className="text-sm mt-1">ยังไม่มีพนักงานลงเวลาในวันที่เลือก</p>
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        paginatedRecords.map((record, index) => (
+                                            <tr
+                                                key={record.id}
+                                                className="hover:bg-orange-50/40 transition-colors"
+                                            >
+                                                <td className="px-4 py-3.5 text-sm text-gray-500">
+                                                    {(currentPage - 1) * perPage + index + 1}
+                                                </td>
+                                                <td className="px-4 py-3.5 text-sm font-mono text-gray-600">
+                                                    {record.user.employeeId}
+                                                </td>
+                                                <td className="px-4 py-3.5">
+                                                    <div className="font-medium text-gray-800">
+                                                        {getEmployeeName(record.user)}
+                                                    </div>
+                                                    <div className="text-xs text-gray-400 mt-0.5">
+                                                        {record.user.position || '-'}
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-sm text-gray-600">
+                                                    {record.user.department || '-'}
+                                                </td>
+                                                <td className="px-4 py-3.5 text-center">
+                                                    <span className="font-mono font-semibold text-green-600 text-sm">
+                                                        {formatTime(record.clockIn)}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-center">
+                                                    <span className="font-mono font-semibold text-blue-600 text-sm">
+                                                        {formatTime(record.clockOut)}
+                                                    </span>
+                                                </td>
+                                                <td className="px-4 py-3.5 text-center text-sm text-gray-600">
+                                                    {record.workHours ? `${record.workHours.toFixed(1)} ชม.` : '-'}
+                                                </td>
+                                                <td className="px-4 py-3.5 text-center">
+                                                    {getStatusBadge(record)}
+                                                </td>
+                                                <td className="px-4 py-3.5 text-center">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-8 w-8 text-gray-500 hover:text-orange-600 hover:bg-orange-50"
+                                                        onClick={() => handleViewDetail(record)}
+                                                    >
+                                                        <Eye className="h-4 w-4" />
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
 
                     {/* Pagination */}
-                    <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                            <span>{t('positions.rowsPerPage')}</span>
-                            <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
-                                <SelectTrigger className="w-[70px] h-8 border-gray-200">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="10">10</SelectItem>
-                                    <SelectItem value="20">20</SelectItem>
-                                    <SelectItem value="50">50</SelectItem>
-                                </SelectContent>
-                            </Select>
-                            <span className="text-gray-400">({t('employees.totalItems', { count: filteredRecords.length })})</span>
-                        </div>
-                        {/* Pagination Controls */}
-                        {totalPages > 1 && (
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm text-gray-600">
-                                    {t('employees.rowsPerPage')} {((currentPage - 1) * perPage) + 1}-{Math.min(currentPage * perPage, filteredRecords.length)} of {filteredRecords.length}
+                    {!isLoading && filteredRecords.length > 0 && (
+                        <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                                <span>แสดงทีละ</span>
+                                <Select value={itemsPerPage} onValueChange={(v) => { setItemsPerPage(v); setCurrentPage(1); }}>
+                                    <SelectTrigger className="w-[70px] h-8">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="10">10</SelectItem>
+                                        <SelectItem value="20">20</SelectItem>
+                                        <SelectItem value="50">50</SelectItem>
+                                        <SelectItem value="100">100</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <span className="text-gray-400">
+                                    (ทั้งหมด {filteredRecords.length} รายการ)
                                 </span>
-                                <Button
-                                    variant="outline"
-                                    size="icon"
-                                    className="h-8 w-8"
-                                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                                    disabled={currentPage === 1}
-                                >
-                                    <ChevronLeft className="h-4 w-4" />
-                                </Button>
-                                <div className="flex items-center gap-1">
-                                    {Array.from({ length: Math.min(5, totalPages || 1) }, (_, i) => i + 1).map(
-                                        (page) => (
-                                            <Button
-                                                key={page}
-                                                variant={currentPage === page ? "default" : "ghost"}
-                                                className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                                                    ? "bg-[#D97706] hover:bg-[#B45309] text-white"
-                                                    : "text-gray-600 hover:bg-orange-50"
-                                                    }`}
-                                                onClick={() => setCurrentPage(page)}
-                                            >
-                                                {page}
-                                            </Button>
-                                        )
-                                    )}
-                                </div>
-                                <Button
-                                    variant="outline"
-                                    size="icon"
-                                    className="h-8 w-8"
-                                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                                    disabled={currentPage === totalPages}
-                                >
-                                    <ChevronRight className="h-4 w-4" />
-                                </Button>
                             </div>
-                        )}
+
+                            {totalPages > 1 && (
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="h-8 w-8"
+                                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                        disabled={currentPage === 1}
+                                    >
+                                        <ChevronLeft className="h-4 w-4" />
+                                    </Button>
+
+                                    <span className="px-3 text-sm text-gray-600 min-w-[80px] text-center">
+                                        {currentPage} / {totalPages}
+                                    </span>
+
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="h-8 w-8"
+                                        onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                        disabled={currentPage === totalPages}
+                                    >
+                                        <ChevronRight className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                {/* Info Box */}
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <div className="flex items-start gap-3">
+                        <div className="p-2 bg-blue-100 rounded-lg shrink-0">
+                            <MapPin className="h-5 w-5 text-blue-600" />
+                        </div>
+                        <div>
+                            <h3 className="font-semibold text-blue-800">การลงเวลาผ่าน Mobile App</h3>
+                            <p className="text-sm text-blue-700 mt-1">
+                                พนักงานสามารถลงเวลาเข้า-ออกผ่านแอปมือถือ โดยระบบจะตรวจสอบตำแหน่ง GPS
+                                เพื่อยืนยันว่าอยู่ในพื้นที่บริษัท หน้านี้ใช้สำหรับดูรายงานการลงเวลาเท่านั้น
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            {/* Clock In Dialog */}
-            <Dialog open={clockInDialogOpen} onOpenChange={setClockInDialogOpen}>
-                <DialogContent className="sm:max-w-[400px]">
+            {/* Detail Dialog */}
+            <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
+                <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
-                        <DialogTitle className="text-green-600 flex items-center gap-2">
-                            <LogIn className="h-5 w-5" />
-                            {t('attendance.daily.dialog.clockIn')}
+                        <DialogTitle className="flex items-center gap-2 text-orange-600">
+                            <Clock className="h-5 w-5" />
+                            รายละเอียดการลงเวลา
                         </DialogTitle>
                     </DialogHeader>
-                    <div className="py-4 text-center">
-                        <p className="text-gray-600">
-                            {t('attendance.daily.dialog.confirmClockIn', { id: selectedEmployeeId })}
-                        </p>
-                        <p className="text-sm text-gray-400 mt-2">
-                            {t('news.date')}: {selectedDate} | {t('news.time')}:{" "}
-                            {new Date().toLocaleTimeString(i18n.language === 'th' ? "th-TH" : "en-US", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                            })}
-                        </p>
-                    </div>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setClockInDialogOpen(false)}>
-                            {t('attendance.daily.dialog.cancel')}
-                        </Button>
-                        <Button className="bg-green-600 hover:bg-green-700" onClick={handleClockIn}>
-                            {t('attendance.daily.dialog.confirm')}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
 
-            {/* Clock Out Dialog */}
-            <Dialog open={clockOutDialogOpen} onOpenChange={setClockOutDialogOpen}>
-                <DialogContent className="sm:max-w-[400px]">
-                    <DialogHeader>
-                        <DialogTitle className="text-orange-600 flex items-center gap-2">
-                            <LogOut className="h-5 w-5" />
-                            {t('attendance.daily.dialog.clockOut')}
-                        </DialogTitle>
-                    </DialogHeader>
-                    <div className="py-4 text-center">
-                        <p className="text-gray-600">
-                            {t('attendance.daily.dialog.confirmClockOut', { id: selectedEmployeeId })}
-                        </p>
-                        <p className="text-sm text-gray-400 mt-2">
-                            {t('news.date')}: {selectedDate} | {t('news.time')}:{" "}
-                            {new Date().toLocaleTimeString(i18n.language === 'th' ? "th-TH" : "en-US", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                            })}
-                        </p>
-                    </div>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setClockOutDialogOpen(false)}>
-                            {t('attendance.daily.dialog.cancel')}
-                        </Button>
-                        <Button
-                            className="bg-orange-600 hover:bg-orange-700"
-                            onClick={handleClockOut}
-                        >
-                            {t('attendance.daily.dialog.confirm')}
-                        </Button>
-                    </DialogFooter>
+                    {selectedRecord && (
+                        <div className="space-y-4 py-4">
+                            {/* Employee Info */}
+                            <div className="bg-gray-50 rounded-lg p-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                                        <span className="text-lg font-bold text-orange-600">
+                                            {selectedRecord.user.firstName.charAt(0)}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-gray-800">
+                                            {getEmployeeName(selectedRecord.user)}
+                                        </p>
+                                        <p className="text-sm text-gray-500">
+                                            {selectedRecord.user.employeeId} • {selectedRecord.user.department}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Time Info */}
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                                    <p className="text-sm text-green-600 mb-1">เวลาเข้า</p>
+                                    <p className="text-2xl font-bold text-green-700 font-mono">
+                                        {formatTime(selectedRecord.clockIn)}
+                                    </p>
+                                </div>
+                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                                    <p className="text-sm text-blue-600 mb-1">เวลาออก</p>
+                                    <p className="text-2xl font-bold text-blue-700 font-mono">
+                                        {formatTime(selectedRecord.clockOut)}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Details */}
+                            <div className="space-y-3">
+                                <div className="flex justify-between py-2 border-b border-gray-100">
+                                    <span className="text-gray-500">วันที่</span>
+                                    <span className="font-medium">{selectedRecord.date}</span>
+                                </div>
+                                <div className="flex justify-between py-2 border-b border-gray-100">
+                                    <span className="text-gray-500">ชั่วโมงทำงาน</span>
+                                    <span className="font-medium">{formatWorkHours(selectedRecord.workHours)}</span>
+                                </div>
+                                <div className="flex justify-between py-2 border-b border-gray-100">
+                                    <span className="text-gray-500">สถานะ</span>
+                                    {getStatusBadge(selectedRecord)}
+                                </div>
+                                {selectedRecord.address && (
+                                    <div className="flex justify-between py-2 border-b border-gray-100">
+                                        <span className="text-gray-500">ที่อยู่</span>
+                                        <span className="font-medium text-right max-w-[200px] text-sm">
+                                            {selectedRecord.address}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Close Button */}
+                            <Button
+                                className="w-full bg-orange-600 hover:bg-orange-700"
+                                onClick={() => setShowDetailDialog(false)}
+                            >
+                                ปิด
+                            </Button>
+                        </div>
+                    )}
                 </DialogContent>
             </Dialog>
         </div>

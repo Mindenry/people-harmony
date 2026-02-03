@@ -1,6 +1,6 @@
 {
     "welcome": "ยินดีต้อนรับ",
-    "login": "เข้าสู่ระบบ",
+    "loginButton": "เข้าสู่ระบบ",
     "logout": "ออกจากระบบ",
     "email": "อีเมล",
     "password": "รหัสผ่าน",
@@ -47,7 +47,7 @@
             "passwordMin": "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
             "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
             "loginError": "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
-            "accessDenied": "ขออภัย เฉพาะ HR Admin เท่านั้นที่สามารถเข้าใช้งานระบบ Website ได้ กรุณาใช้งานผ่าน Mobile App",
+            "accessDenied": "ขออภัย เฉพาะ HR Admin, CEO และผู้จัดการ เท่านั้นที่สามารถเข้าใช้งานระบบ Website ได้ กรุณาใช้งานผ่าน Mobile App",
             "phoneNotAvailable": "การเข้าสู่ระบบด้วยเบอร์โทรศัพท์ยังไม่พร้อมใช้งาน กรุณาใช้ E-mail"
         },
         "success": {
@@ -109,6 +109,8 @@
     "menu": {
         "dashboard": "หน้ากระดาน",
         "organization": "โครงสร้างองค์กร",
+        "orgStructure": "โครงสร้างองค์กร",
+        "leaveOt": "ลา/โอที",
         "departmentStructure": "โครงสร้างแผนก",
         "positionManagement": "การจัดการข้อมูลตำแหน่ง",
         "employeeManagement": "จัดการพนักงาน",
@@ -149,7 +151,15 @@
         "privacyPolicy": "นโยบายความเป็นส่วนตัว",
         "operationHistory": "ประวัติการใช้งาน",
         "inviteMembers": "เชิญสมาชิก",
-        "companySettings": "ตั้งค่าบริษัท"
+        "companySettings": "ตั้งค่าบริษัท",
+        "positions": "ตำแหน่ง",
+        "allEmployees": "พนักงานทั้งหมด",
+        "attendanceSettings": "ตั้งค่าการลงเวลา",
+        "payrollDashboard": "ภาพรวมเงินเดือน",
+        "payslipDistribution": "นำส่งสลิปเงินเดือน",
+        "taxDocuments": "เอกสารภาษี",
+        "myRequests": "คำขอของฉัน",
+        "approvals": "รายการอนุมัติ"
     },
     "dashboard": {
         "title": "ภาพรวมระบบ",
@@ -569,7 +579,7 @@
         "title": "คำนวณเงินเดือน",
         "subtitle": "ข้อมูลเงินเดือนพนักงาน",
         "breadcrumb": "คำนวณเงินเดือน / ข้อมูลเงินเดือนพนักงาน",
-        "calculate": "คำนวณเงินเดือน",
+        "calculateBtn": "คำนวณเงินเดือน",
         "calculateAll": "คำนวณเงินเดือนทั้งหมด",
         "calculating": "กำลังคำนวณเงินเดือน",
         "calculatingFor": "กำลังคำนวณเงินเดือนสำหรับ {{count}} คน...",

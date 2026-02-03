@@ -53,6 +53,7 @@ export default function UserManagement() {
 
     const getRoleBadge = (role: string) => {
         // Mock logic for roles based on position or just standard
+        if (role === "CEO") return <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-700 rounded">CEO</span>;
         if (role === "HR_ADMIN" || role === "Admin") return <span className="px-2 py-1 text-xs font-medium bg-purple-100 text-purple-700 rounded">HR Admin</span>;
         if (role === "MANAGER" || role === "Manager") return <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded">Manager</span>;
         return <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded">Employee</span>;
@@ -105,7 +106,7 @@ export default function UserManagement() {
             toast.error("กรุณาเลือกบทบาท");
             return;
         }
-        
+
         try {
             await updateEmployee(editUserData.id, {
                 role: editUserData.role
@@ -160,19 +161,19 @@ export default function UserManagement() {
                                 {paginatedUsers.map((user, index) => {
                                     const rowNumber = (currentPage - 1) * perPage + index + 1;
                                     return (
-                                    <tr key={user.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
-                                        <td className="px-6 py-3 text-gray-500">{rowNumber}</td>
-                                        <td className="px-6 py-3 font-medium text-gray-800">{user.name}</td>
-                                        <td className="px-6 py-3 text-gray-600">{user.email}</td>
-                                        <td className="px-6 py-3">{getRoleBadge(user.role)}</td>
-                                        <td className="px-6 py-3"><span className={`px-2 py-1 text-xs font-medium rounded ${user.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{user.status}</span></td>
-                                        <td className="px-6 py-3">
-                                            <div className="flex items-center justify-center gap-1">
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-blue-200 text-blue-500 hover:bg-blue-50" onClick={() => handleEdit(user)}><Edit className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>จัดการสิทธิ์</TooltipContent></Tooltip></TooltipProvider>
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50" onClick={() => checkDelete(user)}><Trash2 className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>ลบผู้ใช้งาน</TooltipContent></Tooltip></TooltipProvider>
-                                            </div>
-                                        </td>
-                                    </tr>
+                                        <tr key={user.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
+                                            <td className="px-6 py-3 text-gray-500">{rowNumber}</td>
+                                            <td className="px-6 py-3 font-medium text-gray-800">{user.name}</td>
+                                            <td className="px-6 py-3 text-gray-600">{user.email}</td>
+                                            <td className="px-6 py-3">{getRoleBadge(user.role)}</td>
+                                            <td className="px-6 py-3"><span className={`px-2 py-1 text-xs font-medium rounded ${user.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{user.status}</span></td>
+                                            <td className="px-6 py-3">
+                                                <div className="flex items-center justify-center gap-1">
+                                                    <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-blue-200 text-blue-500 hover:bg-blue-50" onClick={() => handleEdit(user)}><Edit className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>จัดการสิทธิ์</TooltipContent></Tooltip></TooltipProvider>
+                                                    <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50" onClick={() => checkDelete(user)}><Trash2 className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>ลบผู้ใช้งาน</TooltipContent></Tooltip></TooltipProvider>
+                                                </div>
+                                            </td>
+                                        </tr>
                                     );
                                 })}
                                 {paginatedUsers.length === 0 && (<tr><td colSpan={6} className="px-6 py-12 text-center text-gray-500"><div className="flex flex-col items-center gap-2"><Users className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่พบข้อมูลผู้ใช้งาน</p></div></td></tr>)}
@@ -209,9 +210,9 @@ export default function UserManagement() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsInviteOpen(false)}>ยกเลิก</Button>
-                        <Button 
-                            className="bg-[#D97706] hover:bg-[#B45309]" 
-                            onClick={handleInvite} 
+                        <Button
+                            className="bg-[#D97706] hover:bg-[#B45309]"
+                            onClick={handleInvite}
                             disabled={!inviteEmail || inviteLoading}
                         >
                             <Mail className="mr-2 h-4 w-4" />
@@ -237,6 +238,7 @@ export default function UserManagement() {
                                     <SelectItem value="EMPLOYEE">Employee (พนักงานทั่วไป)</SelectItem>
                                     <SelectItem value="MANAGER">Manager (ผู้จัดการ)</SelectItem>
                                     <SelectItem value="HR_ADMIN">HR Admin (ผู้ดูแลระบบ)</SelectItem>
+                                    <SelectItem value="CEO">CEO (ผู้บริหารสูงสุด)</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

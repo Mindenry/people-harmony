@@ -20,13 +20,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -35,7 +28,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Plus,
-  Settings,
   CalendarRange,
   Edit,
   Trash2,
@@ -51,27 +43,28 @@ type DialogMode = "add" | "edit" | "view" | null;
 
 export default function LeaveSettings() {
   const { leaveTypes, addLeaveType, updateLeaveType, deleteLeaveType } = useData();
+  const { t } = useTranslation();
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [selectedType, setSelectedType] = useState<LeaveType | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [typeToDelete, setTypeToDelete] = useState<LeaveType | null>(null);
 
-  // Form state
+  // Form state - using correct property names from LeaveType interface
   const [formData, setFormData] = useState({
     name: "",
     nameTh: "",
-    defaultDays: 0,
-    isPaid: true,
-    isActive: true,
+    quota: 10,
+    carryOver: false,
+    paidLeave: true,
   });
 
   const openAddDialog = () => {
     setFormData({
       name: "",
       nameTh: "",
-      defaultDays: 10,
-      isPaid: true,
-      isActive: true,
+      quota: 10,
+      carryOver: false,
+      paidLeave: true,
     });
     setDialogMode("add");
   };
@@ -81,9 +74,9 @@ export default function LeaveSettings() {
     setFormData({
       name: type.name,
       nameTh: type.nameTh,
-      defaultDays: type.defaultDays,
-      isPaid: type.isPaid,
-      isActive: type.isActive,
+      quota: type.quota,
+      carryOver: type.carryOver,
+      paidLeave: type.paidLeave,
     });
     setDialogMode("edit");
   };
@@ -103,18 +96,20 @@ export default function LeaveSettings() {
       addLeaveType({
         name: formData.name,
         nameTh: formData.nameTh,
-        defaultDays: formData.defaultDays,
-        isPaid: formData.isPaid,
-        isActive: formData.isActive,
+        quota: formData.quota,
+        carryOver: formData.carryOver,
+        paidLeave: formData.paidLeave,
       });
+      toast.success("เพิ่มประเภทการลาเรียบร้อย");
     } else if (dialogMode === "edit" && selectedType) {
       updateLeaveType(selectedType.id, {
         name: formData.name,
         nameTh: formData.nameTh,
-        defaultDays: formData.defaultDays,
-        isPaid: formData.isPaid,
-        isActive: formData.isActive,
+        quota: formData.quota,
+        carryOver: formData.carryOver,
+        paidLeave: formData.paidLeave,
       });
+      toast.success("อัปเดตประเภทการลาเรียบร้อย");
     }
 
     setDialogMode(null);
@@ -124,13 +119,10 @@ export default function LeaveSettings() {
   const handleDelete = () => {
     if (typeToDelete) {
       deleteLeaveType(typeToDelete.id);
+      toast.success("ลบประเภทการลาเรียบร้อย");
       setDeleteDialogOpen(false);
       setTypeToDelete(null);
     }
-  };
-
-  const handleToggleActive = (type: LeaveType) => {
-    updateLeaveType(type.id, { isActive: !type.isActive });
   };
 
   return (
@@ -143,9 +135,9 @@ export default function LeaveSettings() {
               <CalendarRange className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">{t('leaveSettings.title')}</h1>
+              <h1 className="text-2xl font-bold text-gray-800">ตั้งค่าประเภทการลา</h1>
               <p className="text-sm text-gray-500">
-                {t('leaveSettings.subtitle')}
+                จัดการประเภทการลาและโควต้าการลาของพนักงาน
               </p>
             </div>
           </div>
@@ -154,7 +146,7 @@ export default function LeaveSettings() {
             onClick={openAddDialog}
           >
             <Plus className="mr-2 h-4 w-4" />
-            {t('leaveSettings.addButton')}
+            เพิ่มประเภทการลา
           </Button>
         </div>
 
@@ -163,8 +155,7 @@ export default function LeaveSettings() {
           {leaveTypes.map((type) => (
             <Card
               key={type.id}
-              className={`border shadow-sm transition-all hover:shadow-md ${type.isActive ? "border-orange-200" : "border-gray-200 opacity-60"
-                }`}
+              className="border shadow-sm transition-all hover:shadow-md border-orange-200"
             >
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
@@ -173,14 +164,14 @@ export default function LeaveSettings() {
                   </CardTitle>
                   <div className="flex items-center gap-2">
                     <Badge
-                      variant={type.isPaid ? "default" : "secondary"}
+                      variant={type.paidLeave ? "default" : "secondary"}
                       className={
-                        type.isPaid
+                        type.paidLeave
                           ? "bg-green-100 text-green-700"
                           : "bg-gray-100 text-gray-600"
                       }
                     >
-                      {type.isPaid ? "จ่ายเงินเดือน" : "ไม่จ่ายเงินเดือน"}
+                      {type.paidLeave ? "จ่ายเงินเดือน" : "ไม่จ่ายเงินเดือน"}
                     </Badge>
                   </div>
                 </div>
@@ -189,18 +180,24 @@ export default function LeaveSettings() {
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">{t('leaveSettings.table.daysPerYear')}</span>
+                    <span className="text-gray-600">โควต้าต่อปี</span>
                     <span className="font-semibold text-gray-800">
-                      {type.defaultDays > 0 ? `${type.defaultDays} ${t('leaveRequest.dialog.daysUnit')}` : t('leaveSettings.table.unlimited')}
+                      {type.quota > 0 ? `${type.quota} วัน` : "ไม่จำกัด"}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">เปิดใช้งาน</span>
-                    <Switch
-                      checked={type.isActive}
-                      onCheckedChange={() => handleToggleActive(type)}
-                    />
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600">สะสมข้ามปี</span>
+                    <Badge
+                      variant={type.carryOver ? "default" : "secondary"}
+                      className={
+                        type.carryOver
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-gray-100 text-gray-600"
+                      }
+                    >
+                      {type.carryOver ? "ได้" : "ไม่ได้"}
+                    </Badge>
                   </div>
 
                   <div className="flex items-center justify-end gap-1 pt-2 border-t border-gray-100">
@@ -216,7 +213,7 @@ export default function LeaveSettings() {
                             <Eye className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent>
+                        <TooltipContent>ดูรายละเอียด</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
 
@@ -232,7 +229,7 @@ export default function LeaveSettings() {
                             <Edit className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>{t('employees.dialog.actions.edit')}</TooltipContent>
+                        <TooltipContent>แก้ไข</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
 
@@ -251,7 +248,7 @@ export default function LeaveSettings() {
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>{t('employees.dialog.actions.delete')}</TooltipContent>
+                        <TooltipContent>ลบ</TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
                   </div>
@@ -263,8 +260,8 @@ export default function LeaveSettings() {
           {leaveTypes.length === 0 && (
             <div className="col-span-full text-center py-12 text-gray-500">
               <CalendarRange className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-              <p className="font-medium">{t('leaveSettings.emptyState.title')}</p>
-              <p className="text-sm">{t('leaveSettings.emptyState.hint')}</p>
+              <p className="font-medium">ยังไม่มีประเภทการลา</p>
+              <p className="text-sm">กดปุ่ม "เพิ่มประเภทการลา" เพื่อเริ่มต้น</p>
             </div>
           )}
         </div>
@@ -278,7 +275,7 @@ export default function LeaveSettings() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {dialogMode === "add" ? t('leaveSettings.dialog.addTitle') : t('leaveSettings.dialog.editTitle')}
+              {dialogMode === "add" ? "เพิ่มประเภทการลา" : "แก้ไขประเภทการลา"}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
@@ -299,40 +296,40 @@ export default function LeaveSettings() {
               />
             </div>
             <div className="space-y-2">
-              <Label>{t('leaveSettings.dialog.daysPerYearLabel')}</Label>
+              <Label>โควต้าต่อปี (วัน)</Label>
               <Input
                 type="number"
-                value={formData.defaultDays}
+                value={formData.quota}
                 onChange={(e) =>
-                  setFormData({ ...formData, defaultDays: parseInt(e.target.value) })
+                  setFormData({ ...formData, quota: parseInt(e.target.value) || 0 })
                 }
               />
             </div>
             <div className="flex items-center justify-between">
               <Label>จ่ายเงินเดือน</Label>
               <Switch
-                checked={formData.isPaid}
+                checked={formData.paidLeave}
                 onCheckedChange={(checked) =>
-                  setFormData({ ...formData, isPaid: checked })
+                  setFormData({ ...formData, paidLeave: checked })
                 }
               />
             </div>
             <div className="flex items-center justify-between">
-              <Label>เปิดใช้งาน</Label>
+              <Label>สะสมข้ามปีได้</Label>
               <Switch
-                checked={formData.isActive}
+                checked={formData.carryOver}
                 onCheckedChange={(checked) =>
-                  setFormData({ ...formData, isActive: checked })
+                  setFormData({ ...formData, carryOver: checked })
                 }
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
-              {t('employees.dialog.actions.cancel')}
+              ยกเลิก
             </Button>
             <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleSave}>
-              {dialogMode === "add" ? t('employees.dialog.actions.save') : t('employees.dialog.actions.save')}
+              บันทึก
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -342,7 +339,7 @@ export default function LeaveSettings() {
       <Dialog open={dialogMode === "view"} onOpenChange={() => setDialogMode(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{t('leaveSettings.dialog.viewTitle')}</DialogTitle>
+            <DialogTitle>รายละเอียดประเภทการลา</DialogTitle>
           </DialogHeader>
           {selectedType && (
             <div className="space-y-4 py-4">
@@ -360,40 +357,38 @@ export default function LeaveSettings() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('leaveSettings.dialog.daysPerYearValue')}:</span>
+                  <span className="text-gray-500">โควต้าต่อปี:</span>
                   <span className="ml-2 text-gray-800">
-                    {selectedType.defaultDays > 0
-                      ? `${selectedType.defaultDays} ${t('leaveRequest.dialog.daysUnit')}`
-                      : t('leaveSettings.table.unlimited')}
+                    {selectedType.quota > 0 ? `${selectedType.quota} วัน` : "ไม่จำกัด"}
                   </span>
                 </div>
                 <div>
                   <span className="text-gray-500">จ่ายเงินเดือน:</span>
                   <span className="ml-2">
                     <Badge
-                      variant={selectedType.isPaid ? "default" : "secondary"}
+                      variant={selectedType.paidLeave ? "default" : "secondary"}
                       className={
-                        selectedType.isPaid
+                        selectedType.paidLeave
                           ? "bg-green-100 text-green-700"
                           : "bg-gray-100 text-gray-600"
                       }
                     >
-                      {selectedType.isPaid ? "ใช่" : "ไม่"}
+                      {selectedType.paidLeave ? "ใช่" : "ไม่"}
                     </Badge>
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('leaveSettings.dialog.statusLabel')}:</span>
+                  <span className="text-gray-500">สะสมข้ามปี:</span>
                   <span className="ml-2">
                     <Badge
-                      variant={selectedType.isActive ? "default" : "secondary"}
+                      variant={selectedType.carryOver ? "default" : "secondary"}
                       className={
-                        selectedType.isActive
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-700"
+                        selectedType.carryOver
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-gray-100 text-gray-600"
                       }
                     >
-                      {selectedType.isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}
+                      {selectedType.carryOver ? "ได้" : "ไม่ได้"}
                     </Badge>
                   </span>
                 </div>
@@ -402,14 +397,14 @@ export default function LeaveSettings() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogMode(null)}>
-              {t('employees.dialog.actions.close')}
+              ปิด
             </Button>
             <Button
               className="bg-[#D97706] hover:bg-[#B45309]"
               onClick={() => selectedType && openEditDialog(selectedType)}
             >
               <Edit className="h-4 w-4 mr-2" />
-              {t('employees.dialog.actions.edit')}
+              แก้ไข
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -420,10 +415,11 @@ export default function LeaveSettings() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-red-600">
-              {t('leaveSettings.dialog.deleteTitle')}
+              ยืนยันการลบ
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t('leaveSettings.dialog.deleteDesc', { name: typeToDelete?.nameTh })}
+              คุณต้องการลบประเภทการลา "{typeToDelete?.nameTh}" หรือไม่?
+              การกระทำนี้ไม่สามารถยกเลิกได้
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

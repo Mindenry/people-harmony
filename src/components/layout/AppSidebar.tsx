@@ -32,10 +32,22 @@ import {
   UserPlus,
   LogOut,
   Calendar,
+  Network,
+  Warehouse,
+  Medal,
+  UserMinus,
+  User,
+  CreditCard,
+  Send,
+  FileSpreadsheet,
+  UserSearch,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "@/contexts/AuthContext";
+
+type UserRole = "HR_ADMIN" | "EMPLOYEE" | "MANAGER" | "CEO";
 
 
 interface NavItem {
@@ -43,145 +55,218 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   href?: string;
   children?: NavItem[];
+  allowedRoles?: UserRole[]; // If undefined, all roles can see
 }
 
 const navigation: NavItem[] = [
+  // 📊 หน้าหลัก
   {
     key: "menu.dashboard",
     icon: LayoutDashboard,
     href: "/",
   },
+
+  // 🏢 โครงสร้างองค์กร (HR_ADMIN, CEO)
   {
     key: "menu.organization",
-    icon: Building2,
+    icon: Network,
+    allowedRoles: ["HR_ADMIN", "CEO"],
     children: [
       {
         key: "menu.departmentStructure",
-        icon: GitBranch,
+        icon: Warehouse,
         href: "/organization/departments",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
       {
         key: "menu.positionManagement",
-        icon: Briefcase,
+        icon: Medal,
         href: "/organization/positions",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
     ],
   },
+
+  // 👥 พนักงาน (HR_ADMIN, CEO, MANAGER)
   {
     key: "menu.employeeManagement",
     icon: Users,
+    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
     children: [
       {
         key: "menu.employeeInfo",
         icon: Users,
         href: "/employees",
+        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
       },
       {
         key: "menu.probationManagement",
         icon: UserCheck,
         href: "/employees/probation",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
       {
         key: "menu.resignationManagement",
-        icon: UserX,
+        icon: UserMinus,
         href: "/employees/resignation",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
     ],
   },
+
+  // 📰 ข่าวสาร (ทุกคน)
   {
     key: "menu.companyNews",
     icon: Newspaper,
     href: "/news",
   },
 
+  // ⏰ ลงเวลา (HR_ADMIN, CEO, MANAGER)
   {
     key: "menu.timeAttendance",
     icon: Clock,
+    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
     children: [
       {
         key: "menu.dailyOperations",
-        icon: FileText,
+        icon: Calendar,
         href: "/attendance/daily",
+        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
       },
       {
         key: "menu.attendanceList",
-        icon: ClipboardList,
-        href: "/attendance/record",
+        icon: FileText,
+        href: "/attendance/monthly",
+        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
       },
       {
         key: "menu.shiftManagement",
-        icon: CalendarDays,
+        icon: Clock,
         href: "/attendance/shifts",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
     ],
   },
+
+  // 📝 ลา (ทุกคน) - รวมรายการอนุมัติไว้ในนี้
   {
     key: "menu.leaveManagement",
-    icon: CheckSquare,
+    icon: FileText,
+    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
     children: [
       {
         key: "menu.leaveRequest",
-        icon: ClipboardList,
+        icon: FileCheck,
         href: "/leave/request",
+        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
       },
       {
         key: "menu.leaveHistory",
-        icon: History,
+        icon: FileText,
         href: "/leave/history",
+        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
+      },
+      {
+        key: "menu.approvalRecords",
+        icon: FileCheck,
+        href: "/approvals",
+        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
+      },
+      {
+        key: "menu.leaveSettings",
+        icon: Settings,
+        href: "/leave/settings",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
     ],
   },
+
+  // ⏱️ OT (ทุกคน)
   {
     key: "menu.otManagement",
-    icon: Calculator,
+    icon: Clock,
+    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
     children: [
       {
         key: "menu.otRequest",
-        icon: ClipboardList,
+        icon: FileCheck,
         href: "/ot/request",
+        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
       },
       {
         key: "menu.otHistory",
-        icon: History,
+        icon: FileText,
         href: "/ot/history",
+        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
       },
     ],
   },
+
+  // 💰 เงินเดือน (HR_ADMIN, CEO) - ลดรายการให้เหลือแค่ที่จำเป็น
   {
     key: "menu.payroll",
-    icon: Calculator,
-    href: "/payroll",
+    icon: CreditCard,
+    allowedRoles: ["HR_ADMIN", "CEO"],
     children: [
       {
-        key: "menu.payroll",
-        icon: Wallet,
-        href: "/payroll/employees",
+        key: "menu.employeeSalary",
+        icon: Users,
+        href: "/payroll",
+        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
+      {
+        key: "menu.calculateSalary",
+        icon: Calculator,
+        href: "/payroll/calculate",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
       {
         key: "menu.payslip",
-        icon: Receipt,
+        icon: Send,
         href: "/payroll/payslip",
-      }
-    ]
+        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
+    ],
   },
+
+  // 📄 เอกสาร (HR_ADMIN, CEO)
+  {
+    key: "menu.documentDownloads",
+    icon: FileSpreadsheet,
+    allowedRoles: ["HR_ADMIN", "CEO"],
+    children: [
+      {
+        key: "menu.governmentDocs",
+        icon: FileText,
+        href: "/documents/government",
+        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
+      {
+        key: "menu.certificates",
+        icon: FileCheck,
+        href: "/documents/certificates",
+        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
+    ],
+  },
+
+  // ⚙️ ตั้งค่า (HR_ADMIN, CEO) - รวม User Management กับ Invite เข้าด้วยกัน
   {
     key: "menu.systemAdministration",
     icon: Settings,
+    allowedRoles: ["HR_ADMIN", "CEO"],
     children: [
-      {
-        key: "menu.organization",
-        icon: Building,
-        href: "/settings/organization",
-      },
       {
         key: "menu.companySettings",
         icon: Building2,
         href: "/settings/company",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
       {
         key: "menu.userManagement",
-        icon: Users,
+        icon: UserSearch,
         href: "/settings/users",
+        allowedRoles: ["HR_ADMIN", "CEO"],
       },
     ],
   },
@@ -313,10 +398,25 @@ export function AppSidebar({
 }: AppSidebarProps) {
   const { t } = useTranslation();
   const location = useLocation();
+  const { user } = useAuth();
+  const userRole = (user?.role || "EMPLOYEE") as UserRole;
+
+  // Filter items by user role
+  const filterByRole = (items: NavItem[]): NavItem[] => {
+    return items
+      .filter(item => !item.allowedRoles || item.allowedRoles.includes(userRole))
+      .map(item => ({
+        ...item,
+        children: item.children ? filterByRole(item.children) : undefined,
+      }))
+      .filter(item => !item.children || item.children.length > 0); // Remove empty parents
+  };
+
+  const filteredNavigation = filterByRole(navigation);
 
   // Find which menu should be open based on current pathname
   const getInitialOpenKey = (): string | null => {
-    for (const item of navigation) {
+    for (const item of filteredNavigation) {
       if (item.children) {
         const hasActiveChild = item.children.some((child) => {
           if (!child.href) return false;
@@ -366,7 +466,7 @@ export function AppSidebar({
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-4 space-y-1 py-4 custom-scrollbar">
-        {navigation.map((item) => (
+        {filteredNavigation.map((item) => (
           <SidebarItem
             key={item.key}
             item={item}
@@ -379,9 +479,19 @@ export function AppSidebar({
         ))}
       </nav>
 
-      {/* Footer */}
+      {/* Footer - Show role badge */}
       <div className="p-4 border-t border-[#FED7AA] bg-[#FFF7ED]">
-
+        {!isCollapsed && user && (
+          <div className="flex items-center gap-2 px-2">
+            <span className={`text-xs font-semibold px-2 py-1 rounded-full ${userRole === 'CEO' ? 'bg-purple-100 text-purple-700' :
+              userRole === 'HR_ADMIN' ? 'bg-orange-100 text-orange-700' :
+                userRole === 'MANAGER' ? 'bg-blue-100 text-blue-700' :
+                  'bg-gray-100 text-gray-700'
+              }`}>
+              {userRole === 'HR_ADMIN' ? 'HR Admin' : userRole}
+            </span>
+          </div>
+        )}
       </div>
     </aside>
   );

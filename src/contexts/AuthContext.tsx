@@ -8,7 +8,7 @@ interface User {
   firstNameTh?: string;
   lastNameTh?: string;
   email: string;
-  role: "HR_ADMIN" | "EMPLOYEE" | "MANAGER";
+  role: "HR_ADMIN" | "EMPLOYEE" | "MANAGER" | "CEO";
   department?: {
     id: number;
     name: string;
@@ -66,8 +66,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const response = await api.post('/auth/login', { email, password });
       const { token: newToken, user: newUser } = response.data;
 
-      // Check for restricted roles - Only HR_ADMIN can login to Web App
-      if (newUser.role !== "HR_ADMIN") {
+      // Check for restricted roles - HR_ADMIN, CEO, MANAGER can login to Web App
+      if (newUser.role !== "HR_ADMIN" && newUser.role !== "CEO" && newUser.role !== "MANAGER") {
         throw new Error("ACCESS_DENIED");
       }
 
