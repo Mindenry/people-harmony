@@ -93,11 +93,7 @@ const navigation: NavItem[] = [
     icon: Newspaper,
     href: "/news",
   },
-  {
-    key: "menu.appointments",
-    icon: Calendar,
-    href: "/appointments",
-  },
+
   {
     key: "menu.timeAttendance",
     icon: Clock,
@@ -317,7 +313,7 @@ export function AppSidebar({
 }: AppSidebarProps) {
   const { t } = useTranslation();
   const location = useLocation();
-  
+
   // Find which menu should be open based on current pathname
   const getInitialOpenKey = (): string | null => {
     for (const item of navigation) {
@@ -333,9 +329,9 @@ export function AppSidebar({
     }
     return null;
   };
-  
+
   const [openKey, setOpenKey] = useState<string | null>(getInitialOpenKey);
-  
+
   // Update open key when location changes
   useEffect(() => {
     const newOpenKey = getInitialOpenKey();
@@ -343,7 +339,7 @@ export function AppSidebar({
       setOpenKey(newOpenKey);
     }
   }, [location.pathname]);
-  
+
   return (
     <aside
       className={cn(

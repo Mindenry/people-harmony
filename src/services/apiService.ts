@@ -419,68 +419,9 @@ export const newsApi = {
   }
 };
 
-// Appointments
-export interface Appointment {
-  id: number;
-  title: string;
-  titleTh?: string;
-  description?: string;
-  location?: string;
-  startDate: string;
-  endDate: string;
-  createdBy: number;
-  creator: {
-    id: number;
-    firstName: string;
-    lastName: string;
-    firstNameTh?: string;
-    lastNameTh?: string;
-    email: string;
-  };
-  participants: Array<{
-    id: number;
-    userId: number;
-    status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
-    user: {
-      id: number;
-      firstName: string;
-      lastName: string;
-      firstNameTh?: string;
-      lastNameTh?: string;
-      email: string;
-    };
-  }>;
-  createdAt: string;
-  updatedAt: string;
-}
 
-export const appointmentApi = {
-  getAll: async (): Promise<Appointment[]> => {
-    try {
-      const res = await api.get('/appointments/all');
-      return res.data || [];
-    } catch (error: any) {
-      console.error('Error fetching appointments:', error);
-      // Return empty array on error to prevent crash
-      return [];
-    }
-  },
-  getMy: async (): Promise<Appointment[]> => {
-    const res = await api.get('/appointments/my');
-    return res.data;
-  },
-  create: async (data: any): Promise<Appointment> => {
-    const res = await api.post('/appointments', data);
-    return res.data;
-  },
-  update: async (id: number, data: any): Promise<Appointment> => {
-    const res = await api.put(`/appointments/${id}`, data);
-    return res.data;
-  },
-  delete: async (id: number): Promise<void> => {
-    await api.delete(`/appointments/${id}`);
-  }
-};
+
+
 
 // Leave Types
 export const leaveTypeApi = {
@@ -588,31 +529,31 @@ export const attendanceApi = {
       if (params?.startDate) queryParams.append('startDate', params.startDate);
       if (params?.endDate) queryParams.append('endDate', params.endDate);
       if (params?.userId) queryParams.append('userId', params.userId.toString());
-      
+
       const url = `/attendance${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
       const res = await api.get(url);
-      
+
       if (!res.data || !Array.isArray(res.data)) {
         console.warn('Invalid attendance data format:', res.data);
         return [];
       }
 
       return res.data.map((a: any) => {
-        const userName = a.user 
-          ? (a.user.firstNameTh && a.user.lastNameTh 
-              ? `${a.user.firstNameTh} ${a.user.lastNameTh}` 
-              : `${a.user.firstName || ''} ${a.user.lastName || ''}`.trim())
+        const userName = a.user
+          ? (a.user.firstNameTh && a.user.lastNameTh
+            ? `${a.user.firstNameTh} ${a.user.lastNameTh}`
+            : `${a.user.firstName || ''} ${a.user.lastName || ''}`.trim())
           : "Unknown";
-        
+
         // Format time
         const formatTime = (dateStr: string | Date | null) => {
           if (!dateStr) return null;
           try {
             const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
-            return date.toLocaleTimeString('th-TH', { 
-              hour: '2-digit', 
+            return date.toLocaleTimeString('th-TH', {
+              hour: '2-digit',
               minute: '2-digit',
-              hour12: false 
+              hour12: false
             });
           } catch {
             return null;
@@ -1041,7 +982,7 @@ export const payslipApi = {
       createdAt: p.createdAt
     }));
   },
-  
+
   // Get all payslips (for HR Admin)
   getAll: async (): Promise<Payslip[]> => {
     const res = await api.get('/payroll');
@@ -1065,7 +1006,7 @@ export const payslipApi = {
       createdAt: p.createdAt
     }));
   },
-  
+
   // Upload payslip
   upload: async (file: File, data: {
     userId: number;
@@ -1083,13 +1024,13 @@ export const payslipApi = {
     if (data.type) {
       formData.append('type', data.type);
     }
-    
+
     const res = await api.post('/payroll/upload', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
-    
+
     return {
       id: res.data.id,
       userId: res.data.userId,
@@ -1103,14 +1044,14 @@ export const payslipApi = {
       createdAt: res.data.createdAt
     };
   },
-  
+
   // Download payslip
   download: async (id: number): Promise<Blob> => {
     const res = await api.get(`/payroll/${id}/download`, {
       responseType: 'blob',
       validateStatus: (status) => status < 500 // Don't throw on 4xx, we'll handle it
     });
-    
+
     // Check if response is an error (JSON blob)
     if (res.status >= 400) {
       try {
@@ -1121,11 +1062,11 @@ export const payslipApi = {
         throw new Error('Download failed');
       }
     }
-    
+
     // Return the blob
     return res.data;
   },
-  
+
   // Generate payslip PDF from payroll record
   generate: async (recordId: number): Promise<{ payroll: Payslip; downloadUrl: string }> => {
     const res = await api.post('/payroll/generate', { recordId });
@@ -1145,7 +1086,7 @@ export const payslipApi = {
       downloadUrl: res.data.downloadUrl
     };
   },
-  
+
   // Generate bulk payslips
   generateBulk: async (recordIds: number[], period?: string): Promise<{
     success: number;
@@ -1156,12 +1097,12 @@ export const payslipApi = {
     const res = await api.post('/payroll/generate/bulk', { recordIds, period });
     return res.data;
   },
-  
+
   // Delete payslip
   delete: async (id: number): Promise<void> => {
     await api.delete(`/payroll/${id}`);
   },
-  
+
   // Send payslip to employee
   send: async (id: number): Promise<Payslip> => {
     const res = await api.post(`/payroll/${id}/send`);
@@ -1178,7 +1119,7 @@ export const payslipApi = {
       createdAt: res.data.payroll.createdAt
     };
   },
-  
+
   // Send bulk payslips
   sendBulk: async (payslipIds: number[]): Promise<{
     success: number;
@@ -1209,12 +1150,12 @@ export const notificationApi = {
     const res = await api.get('/notifications');
     return res.data;
   },
-  
+
   markRead: async (id: number): Promise<Notification> => {
     const res = await api.put(`/notifications/${id}/read`);
     return res.data;
   },
-  
+
   markAllRead: async (): Promise<void> => {
     // Mark each unread notification
     const notifications = await notificationApi.getAll();

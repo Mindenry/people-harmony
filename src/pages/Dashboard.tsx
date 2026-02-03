@@ -95,22 +95,22 @@ export default function Dashboard() {
   const { data: departments = [] } = useQuery({ queryKey: ['departments'], queryFn: departmentApi.getAll });
   const { data: probations = [] } = useQuery({ queryKey: ['probations'], queryFn: probationApi.getAll });
   const { data: resignations = [] } = useQuery({ queryKey: ['resignations'], queryFn: resignationApi.getAll });
-  
+
   // Fetch notifications with real-time polling
-  const { data: notifications = [] } = useQuery({ 
-    queryKey: ['notifications'], 
+  const { data: notifications = [] } = useQuery({
+    queryKey: ['notifications'],
     queryFn: notificationApi.getAll,
     refetchInterval: 30000, // Poll every 30 seconds for real-time updates
   });
-  
+
   // Get unread notifications count
   const unreadCount = useMemo(() => {
     return notifications.filter(n => !n.read).length;
   }, [notifications]);
-  
+
   // Get current year holidays
   const currentYearHolidays = useMemo(() => getCurrentYearHolidays(), []);
-  
+
   // Get holidays for current month
   const monthHolidays = useMemo(() => {
     return currentYearHolidays.filter(h => {
@@ -119,7 +119,7 @@ export default function Dashboard() {
       return holidayMonth === calendarMonth.getMonth() && holidayYear === calendarMonth.getFullYear();
     });
   }, [calendarMonth, currentYearHolidays]);
-  
+
   // Get upcoming holidays (next 5)
   const upcomingHolidays = useMemo(() => {
     const today = new Date();
@@ -129,13 +129,13 @@ export default function Dashboard() {
       .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime())
       .slice(0, 5);
   }, [currentYearHolidays]);
-  
+
   // Check if a date is a holiday
   const isHoliday = (date: Date): boolean => {
     const dateStr = date.toISOString().split('T')[0];
     return currentYearHolidays.some(h => h.date === dateStr);
   };
-  
+
   // Get holiday info for a date
   const getHolidayInfo = (date: Date) => {
     const dateStr = date.toISOString().split('T')[0];
@@ -147,8 +147,8 @@ export default function Dashboard() {
   const probationEmployees = employees.filter((e) => e.status === "Probation").length;
   const pendingLeaves = leaveRequests.filter((l) => l.status === "Pending").length;
   const pendingApprovals = pendingLeaves; // Approvals derived from leaves
-  const pendingProbations = probations.filter((p) => p.status === "In Progress").length;
-  const pendingResignations = resignations.filter((r) => r.status === "Pending").length;
+  const pendingProbations = probations.filter((p) => p.status === "In Progress" || p.status === "Extended").length;
+  const pendingResignations = resignations.filter((r) => r.status === "Pending" || r.status === "Approved").length;
 
   // Attendance stats for today
   const todayStr = new Date().toISOString().split("T")[0];
@@ -261,16 +261,15 @@ export default function Dashboard() {
                         {notifications.map((notification) => (
                           <div
                             key={notification.id}
-                            className={`p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-all ${
-                              !notification.read ? 'bg-orange-50/50 border-l-4 border-orange-500' : 'bg-white'
-                            }`}
+                            className={`p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-all ${!notification.read ? 'bg-orange-50/50 border-l-4 border-orange-500' : 'bg-white'
+                              }`}
                             onClick={async () => {
                               // Mark as read
                               if (!notification.read) {
                                 await notificationApi.markRead(notification.id);
                                 queryClient.invalidateQueries({ queryKey: ['notifications'] });
                               }
-                              
+
                               // Navigate based on notification type
                               if (notification.type === 'approval' || notification.type === 'leave') {
                                 navigate('/approvals');
@@ -279,30 +278,27 @@ export default function Dashboard() {
                               } else if (notification.type === 'news') {
                                 navigate('/news');
                               }
-                              
+
                               setNotificationOpen(false);
                             }}
                           >
                             <div className="flex items-start gap-3">
-                              <div className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${
-                                !notification.read ? 'bg-orange-500' : 'bg-transparent'
-                              }`} />
+                              <div className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${!notification.read ? 'bg-orange-500' : 'bg-transparent'
+                                }`} />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-start justify-between gap-2 mb-1">
-                                  <p className={`text-sm font-medium text-gray-900 ${
-                                    !notification.read ? 'font-semibold' : 'font-normal'
-                                  }`}>
+                                  <p className={`text-sm font-medium text-gray-900 ${!notification.read ? 'font-semibold' : 'font-normal'
+                                    }`}>
                                     {notification.title}
                                   </p>
-                                  <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap ${
-                                    notification.type === 'approval' || notification.type === 'leave'
+                                  <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap ${notification.type === 'approval' || notification.type === 'leave'
                                       ? 'bg-orange-100 text-orange-700'
                                       : notification.type === 'attendance'
-                                      ? 'bg-blue-100 text-blue-700'
-                                      : notification.type === 'news'
-                                      ? 'bg-green-100 text-green-700'
-                                      : 'bg-gray-100 text-gray-700'
-                                  }`}>
+                                        ? 'bg-blue-100 text-blue-700'
+                                        : notification.type === 'news'
+                                          ? 'bg-green-100 text-green-700'
+                                          : 'bg-gray-100 text-gray-700'
+                                    }`}>
                                     {notification.type}
                                   </span>
                                 </div>
@@ -435,9 +431,9 @@ export default function Dashboard() {
                     {t('dashboard.calendar')}
                   </CardTitle>
                   <div className="flex items-center gap-1">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       className="h-7 w-7 text-orange-600 hover:bg-orange-50"
                       onClick={handlePreviousMonth}
                     >
@@ -446,9 +442,9 @@ export default function Dashboard() {
                     <span className="text-sm font-medium text-gray-600 min-w-[120px] text-center">
                       {currentMonth}
                     </span>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       className="h-7 w-7 text-orange-600 hover:bg-orange-50"
                       onClick={handleNextMonth}
                     >
@@ -484,7 +480,7 @@ export default function Dashboard() {
                     caption: "flex justify-center pt-1 relative items-center mb-4",
                   }}
                 />
-                
+
                 {/* Holiday Info for Selected Date */}
                 {date && (() => {
                   const holiday = getHolidayInfo(date);
@@ -505,7 +501,7 @@ export default function Dashboard() {
                   }
                   return null;
                 })()}
-                
+
                 {/* Upcoming Holidays List */}
                 {upcomingHolidays.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-gray-200">
@@ -524,9 +520,9 @@ export default function Dashboard() {
                         >
                           <div className="w-2 h-2 rounded-full bg-blue-500"></div>
                           <span className="text-gray-500 flex-shrink-0">
-                            {holiday.dateObj.toLocaleDateString(i18n.language === 'th' ? 'th-TH' : 'en-US', { 
-                              day: 'numeric', 
-                              month: 'short' 
+                            {holiday.dateObj.toLocaleDateString(i18n.language === 'th' ? 'th-TH' : 'en-US', {
+                              day: 'numeric',
+                              month: 'short'
                             })}
                           </span>
                           <span className="text-gray-700 truncate">

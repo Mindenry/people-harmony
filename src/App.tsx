@@ -65,7 +65,7 @@ import Profile from "@/pages/Profile";
 import Departments from "@/pages/Departments";
 import Positions from "@/pages/Positions";
 import CompanyNews from "@/pages/CompanyNews";
-import Appointments from "@/pages/Appointments";
+// import Appointments from "@/pages/Appointments";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -79,7 +79,7 @@ const pageTitles: Record<string, string> = {
   "/organization/departments": "menu.departmentStructure",
   "/organization/positions": "menu.positionManagement",
   "/news": "menu.companyNews",
-  "/appointments": "menu.appointments",
+  //   "/appointments": "menu.appointments",
   "/attendance/settings": "menu.timeAttendance",
   "/attendance/shifts": "menu.shiftManagement",
   "/attendance/daily": "menu.dailyOperations",
@@ -183,7 +183,7 @@ const App = () => (
                 <Route path="/organization/departments" element={<Departments />} />
                 <Route path="/organization/positions" element={<Positions />} />
                 <Route path="/news" element={<CompanyNews />} />
-                <Route path="/appointments" element={<Appointments />} />
+                {/* <Route path="/appointments" element={<Appointments />} /> */}
 
                 {/* Attendance */}
                 <Route path="/attendance/daily" element={<DailyAttendance />} />

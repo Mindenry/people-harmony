@@ -376,18 +376,18 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setIsLoading(false);
             return;
         }
-        
+
         // Prevent duplicate calls
         if (fetchingRef.current) {
             return;
         }
-        
+
         try {
             fetchingRef.current = true;
             setIsLoading(true);
             // Determine OT endpoint based on user role
-            const otEndpoint = userRole === 'HR_ADMIN' || userRole === 'MANAGER' 
-                ? '/ot/all' 
+            const otEndpoint = userRole === 'HR_ADMIN' || userRole === 'MANAGER'
+                ? '/ot/all'
                 : '/ot/my';
 
             const [
@@ -476,10 +476,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             // OT Requests
             const mappedOT: OTRequest[] = (otRes.data || []).map((ot: any) => {
                 // Handle both user object and direct user fields
-                const userName = ot.user 
+                const userName = ot.user
                     ? `${ot.user.firstName || ''} ${ot.user.lastName || ''}`.trim()
                     : `${ot.firstName || ''} ${ot.lastName || ''}`.trim() || "Unknown";
-                
+
                 return {
                     id: ot.id,
                     employeeId: ot.userId,
@@ -520,7 +520,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 id: r.id,
                 employeeId: r.userId,
                 employeeName: r.user ? `${r.user.firstName} ${r.user.lastName}` : "Unknown",
-                department: r.user?.department || "",
+                department: (r.user?.department && typeof r.user.department === 'object') ? (r.user.department.name || "") : (r.user?.department || ""),
                 position: r.user?.position || "",
                 submitDate: r.submitDate.split('T')[0],
                 lastWorkingDay: r.lastWorkingDay.split('T')[0],
@@ -593,20 +593,20 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             if (attRes.data && Array.isArray(attRes.data)) {
                 const mappedAttendances = attRes.data.map((a: any) => {
-                    const userName = a.user 
-                        ? (a.user.firstNameTh && a.user.lastNameTh 
-                            ? `${a.user.firstNameTh} ${a.user.lastNameTh}` 
+                    const userName = a.user
+                        ? (a.user.firstNameTh && a.user.lastNameTh
+                            ? `${a.user.firstNameTh} ${a.user.lastNameTh}`
                             : `${a.user.firstName || ''} ${a.user.lastName || ''}`.trim())
                         : "Unknown";
-                    
+
                     // Format time
                     const formatTime = (dateStr: string | null) => {
                         if (!dateStr) return null;
                         try {
-                            return new Date(dateStr).toLocaleTimeString('th-TH', { 
-                                hour: '2-digit', 
+                            return new Date(dateStr).toLocaleTimeString('th-TH', {
+                                hour: '2-digit',
                                 minute: '2-digit',
-                                hour12: false 
+                                hour12: false
                             });
                         } catch {
                             return null;
@@ -666,18 +666,18 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             if (probRes.data) {
                 setProbations(probRes.data.map((p: any) => ({
-                    id: p.id, 
-                    employeeId: p.userId, 
+                    id: p.id,
+                    employeeId: p.userId,
                     employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
-                    department: p.user?.department || "", 
+                    department: (p.user?.department && typeof p.user.department === 'object') ? (p.user.department.name || "") : (p.user?.department || ""),
                     position: p.user?.position || "",
-                    startDate: p.startDate ? p.startDate.split('T')[0] : "", 
+                    startDate: p.startDate ? p.startDate.split('T')[0] : "",
                     endDate: p.endDate ? p.endDate.split('T')[0] : "",
                     evaluationDate: p.evaluationDate ? p.evaluationDate.split('T')[0] : "",
-                    status: p.status === "In Progress" ? "In Progress" : (p.status || "In Progress"), 
-                    evaluatorId: 0, 
-                    evaluatorName: "Manager", 
-                    score: p.score, 
+                    status: p.status === "In Progress" ? "In Progress" : (p.status || "In Progress"),
+                    evaluatorId: 0,
+                    evaluatorName: "Manager",
+                    score: p.score,
                     notes: p.notes
                 })));
             }
@@ -735,46 +735,46 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updateEmployee = async (id: number, data: Partial<Employee>) => {
         try {
             const updatePayload: any = {};
-            
+
             // Only include fields that are actually provided
             if (data.name !== undefined) {
                 const nameParts = data.name.split(' ');
                 updatePayload.firstName = nameParts[0];
                 updatePayload.lastName = nameParts.slice(1).join(' ') || '';
             }
-            
+
             if (data.phone !== undefined) {
                 updatePayload.phone = data.phone;
             }
-            
+
             if (data.departmentId !== undefined) {
                 updatePayload.departmentId = data.departmentId;
             }
-            
+
             if (data.positionId !== undefined) {
                 updatePayload.positionId = data.positionId;
             }
-            
+
             if (data.salary !== undefined) {
                 updatePayload.baseSalary = data.salary;
             }
-            
+
             // Add role if provided
             if (data.role !== undefined) {
                 updatePayload.role = data.role;
             }
-            
+
             // Add status if provided
             if (data.status !== undefined) {
                 updatePayload.status = data.status;
             }
-            
+
             await api.put(`/users/${id}`, updatePayload);
             toast.success("อัปเดตข้อมูลพนักงานเรียบร้อย");
             fetchData();
-        } catch (e: any) { 
+        } catch (e: any) {
             console.error("Update employee error:", e);
-            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ"); 
+            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
         }
     };
 
@@ -849,16 +849,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try {
             // Note: clock-in endpoint uses authenticated user's ID, not employeeId parameter
             // For HR to clock in for others, we'd need a separate endpoint
-            await api.post('/attendance/clock-in', { 
-                lat: 0, 
-                lng: 0, 
+            await api.post('/attendance/clock-in', {
+                lat: 0,
+                lng: 0,
                 address: "Office",
                 photoUrl: null
-            }); 
-            await fetchData(); 
-            toast.success("Clocked In"); 
-        } catch (e: any) { 
-            toast.error(e.response?.data?.message || "Failed to clock in"); 
+            });
+            await fetchData();
+            toast.success("Clocked In");
+        } catch (e: any) {
+            toast.error(e.response?.data?.message || "Failed to clock in");
         }
     };
     const clockOut = async (employeeId: number) => {
@@ -870,11 +870,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 lng: 0,
                 address: "Office",
                 photoUrl: null
-            }); 
-            await fetchData(); 
-            toast.success("Clocked Out"); 
-        } catch (e: any) { 
-            toast.error(e.response?.data?.message || "Failed to clock out"); 
+            });
+            await fetchData();
+            toast.success("Clocked Out");
+        } catch (e: any) {
+            toast.error(e.response?.data?.message || "Failed to clock out");
         }
     };
 
@@ -956,7 +956,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (data.status !== undefined) updateData.status = data.status;
             if (data.score !== undefined) updateData.score = data.score;
             if (data.notes !== undefined) updateData.notes = data.notes;
-            
+
             await api.put(`/probations/${id}`, updateData);
             toast.success("อัปเดตข้อมูลทดลองงานเรียบร้อย");
             fetchData();
@@ -1015,7 +1015,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (data.lastWorkingDay !== undefined) updateData.lastWorkingDay = data.lastWorkingDay;
             if (data.reason !== undefined) updateData.reason = data.reason;
             if (data.status !== undefined) updateData.status = data.status;
-            
+
             await api.put(`/resignations/${id}`, updateData);
             toast.success("อัปเดตข้อมูลการลาออกเรียบร้อย");
             fetchData();
@@ -1075,7 +1075,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (data.overtime !== undefined) updateData.overtime = data.overtime;
             if (data.bonus !== undefined) updateData.bonus = data.bonus;
             if (data.status !== undefined) updateData.status = data.status;
-            
+
             // Always update netSalary when other fields change
             updateData.netSalary = netSalary;
 
@@ -1126,7 +1126,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     status: 'Draft'
                 });
             }
-            
+
             if (!skipFetch) {
                 fetchData();
                 toast.success(`คำนวณเงินเดือนสำหรับ ${emp.nameTh || emp.name} เรียบร้อย`);
