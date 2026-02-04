@@ -159,7 +159,12 @@
         "payslipDistribution": "Payslip Distribution",
         "taxDocuments": "Tax Documents",
         "myRequests": "My Requests",
-        "approvals": "Approvals"
+        "approvals": "Approvals",
+        "orgChart": "Organization Chart",
+        "assetManagement": "Asset Management",
+        "helpdesk": "Helpdesk",
+        "shiftScheduler": "Shift Scheduler",
+        "questManagement": "Quests & Badges"
     },
     "dashboard": {
         "title": "System Overview",
@@ -260,6 +265,21 @@
                 "personal": "Personal Info",
                 "employment": "Employment Info"
             }
+        },
+        "import": {
+            "button": "Import from Excel/CSV",
+            "title": "Import Employees",
+            "description": "Upload a CSV file with employee data. The system will automatically create user accounts (default password: password123).",
+            "selectFile": "Select CSV file",
+            "selectedFile": "Selected file: {{name}}",
+            "requiredColumnsTitle": "Required columns in file",
+            "requiredColumnsHint": "All required columns must be present so the system can create employees correctly.",
+            "optionalColumns": "Optional extra columns you can include",
+            "noFile": "Please select a CSV file first",
+            "processing": "Importing data...",
+            "confirm": "Start Import",
+            "success": "Imported {{created}} employees successfully ({{skipped}} rows skipped)",
+            "error": "Unable to import employees. Please try again."
         }
     },
     "departments": {

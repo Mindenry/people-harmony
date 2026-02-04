@@ -8,6 +8,7 @@ import {
     Clock,
     CheckCircle,
     AlertCircle,
+    Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,28 +20,26 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { documentRequestApi, DocumentRequest } from "@/services/apiService";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 
 interface CertificateItem {
     id: string;
     title: string;
     description: string;
     category: string;
-}
-
-interface RequestHistory {
-    id: string;
-    certificateType: string;
-    requestDate: string;
-    status: "pending" | "completed" | "rejected";
-    downloadUrl?: string;
+    type: string; // Backend Enum Value
 }
 
 const certificates: CertificateItem[] = [
     {
         id: "1",
-        title: "หนังสือรับรองการทำงาน (พนักงานปัจจุบัน)",
+        title: "หนังสือรับรองการทำงาน",
         description: "ออกให้พนักงานปัจจุบัน เพื่อรับรองการทำงาน",
         category: "employment",
+        type: "EMPLOYMENT_CERTIFICATE"
     },
     {
         id: "2",
@@ -48,64 +47,36 @@ const certificates: CertificateItem[] = [
         description:
             "ออกให้กับพนักงานปัจจุบัน เพื่อรับรองการทำงานและเงินเดือนจากบริษัท",
         category: "salary",
-    },
-    {
-        id: "3",
-        title: "หนังสือรับรองการทำงาน (ลาออก)",
-        description:
-            "ออกให้กับพนักงานที่ลาออกแล้วเพื่อรับรองการทำงานและเงินเดือนจากบริษัท",
-        category: "employment",
-    },
-    {
-        id: "4",
-        title: "ทว 50",
-        description: "รายงานสรุปเงินเดือนที่จ่ายและภาษีเงินได้สำหรับปีของพนักงาน",
-        category: "tax",
-    },
-    {
-        id: "5",
-        title: "ประกันสังคม",
-        description: "หนังสือรับรองการขึ้นทะเบียนผู้ประกันตน",
-        category: "social",
-    },
-    {
-        id: "6",
-        title: "หนังสืออนุญาตทำงาน",
-        description: "สำหรับพนักงานต่างชาติที่ต้องการต่อใบอนุญาตทำงาน",
-        category: "work_permit",
-    },
-];
-
-const mockHistory: RequestHistory[] = [
-    {
-        id: "1",
-        certificateType: "หนังสือรับรองการทำงาน",
-        requestDate: "2025-01-28",
-        status: "completed",
-        downloadUrl: "#",
-    },
-    {
-        id: "2",
-        certificateType: "หนังสือรับรองเงินเดือน",
-        requestDate: "2025-01-25",
-        status: "completed",
-        downloadUrl: "#",
-    },
-    {
-        id: "3",
-        certificateType: "ทว 50",
-        requestDate: "2025-01-20",
-        status: "pending",
+        type: "SALARY_CERTIFICATE"
     },
 ];
 
 export default function Certificates() {
+    const queryClient = useQueryClient();
     const [historyDialogOpen, setHistoryDialogOpen] = useState(false);
     const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
-    const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(
-        null
-    );
-    const [history] = useState<RequestHistory[]>(mockHistory);
+    const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
+    const [language, setLanguage] = useState("TH");
+    const [reason, setReason] = useState("");
+
+    const { data: history = [], isLoading: isHistoryLoading } = useQuery({
+        queryKey: ['my-document-requests'],
+        queryFn: documentRequestApi.getMyRequests
+    });
+
+    const requestMutation = useMutation({
+        mutationFn: (data: { type: string, language: string, reason: string }) => documentRequestApi.create(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['my-document-requests'] });
+            toast.success(`ส่งคำขอเรียบร้อย`);
+            setPreviewDialogOpen(false);
+            setSelectedCert(null);
+            setReason("");
+        },
+        onError: () => {
+            toast.error("เกิดข้อผิดพลาดในการส่งคำขอ");
+        }
+    });
 
     const handleRequestCertificate = (cert: CertificateItem) => {
         setSelectedCert(cert);
@@ -114,41 +85,37 @@ export default function Certificates() {
 
     const handleConfirmRequest = () => {
         if (selectedCert) {
-            toast.success(`ส่งคำขอ "${selectedCert.title}" เรียบร้อย`);
-            setPreviewDialogOpen(false);
-            setSelectedCert(null);
+            requestMutation.mutate({
+                type: selectedCert.type,
+                language: language,
+                reason: reason || "General Request"
+            });
         }
     };
 
-    const handleDownload = (cert: CertificateItem) => {
-        toast.success(`กำลังดาวน์โหลด "${cert.title}"`);
+    const handleDownload = (url?: string) => {
+        if (!url) return;
+        window.open(`http://localhost:5001${url}`, '_blank');
     };
 
-    const getStatusBadge = (status: RequestHistory["status"]) => {
-        const config = {
-            pending: {
-                label: "รอดำเนินการ",
-                className: "bg-yellow-100 text-yellow-700",
-                icon: Clock,
-            },
-            completed: {
-                label: "เสร็จสิ้น",
-                className: "bg-green-100 text-green-700",
-                icon: CheckCircle,
-            },
-            rejected: {
-                label: "ปฏิเสธ",
-                className: "bg-red-100 text-red-700",
-                icon: AlertCircle,
-            },
-        };
-        const { label, className, icon: Icon } = config[status];
-        return (
-            <Badge variant="outline" className={className}>
-                <Icon className="h-3 w-3 mr-1" />
-                {label}
-            </Badge>
-        );
+    const getStatusBadge = (status: string) => {
+        switch (status) {
+            case 'PENDING':
+                return <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100"><Clock className="h-3 w-3 mr-1" /> รอดำเนินการ</Badge>;
+            case 'COMPLETED':
+            case 'APPROVED': // Treat approved as completed for docs often
+                return <Badge className="bg-green-100 text-green-700 hover:bg-green-100"><CheckCircle className="h-3 w-3 mr-1" /> เสร็จสิ้น</Badge>;
+            case 'REJECTED':
+                return <Badge className="bg-red-100 text-red-700 hover:bg-red-100"><AlertCircle className="h-3 w-3 mr-1" /> ปฏิเสธ</Badge>;
+            default:
+                return <Badge variant="outline">{status}</Badge>;
+        }
+    };
+
+    const getCertTitle = (type: string) => {
+        if (type === 'SALARY_CERTIFICATE') return "หนังสือรับรองเงินเดือน";
+        if (type === 'EMPLOYMENT_CERTIFICATE') return "หนังสือรับรองการทำงาน";
+        return type;
     };
 
     return (
@@ -188,7 +155,7 @@ export default function Certificates() {
                                         onClick={() => setHistoryDialogOpen(true)}
                                     >
                                         <History className="h-4 w-4 mr-1" />
-                                        ประวัติการขอ ({history.length})
+                                        ประวัติการขอ
                                     </Button>
                                 </div>
                             </div>
@@ -220,15 +187,6 @@ export default function Certificates() {
                                                 <Send className="h-3 w-3 mr-1" />
                                                 ขอเอกสาร
                                             </Button>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                className="flex-1 h-8 text-xs border-orange-300 text-orange-600 hover:bg-orange-50"
-                                                onClick={() => handleDownload(cert)}
-                                            >
-                                                <Download className="h-3 w-3 mr-1" />
-                                                ดาวน์โหลด
-                                            </Button>
                                         </div>
                                     </div>
                                 ))}
@@ -245,9 +203,9 @@ export default function Certificates() {
                         <DialogTitle>ประวัติการขอเอกสาร</DialogTitle>
                     </DialogHeader>
                     <div className="py-4">
-                        <div className="border rounded-lg overflow-hidden">
+                        <div className="border rounded-lg overflow-hidden max-h-[400px] overflow-y-auto">
                             <table className="w-full text-sm">
-                                <thead className="bg-gray-50">
+                                <thead className="bg-gray-50 sticky top-0">
                                     <tr className="border-b">
                                         <th className="px-4 py-3 text-left font-medium text-gray-700">
                                             ประเภทเอกสาร
@@ -264,29 +222,33 @@ export default function Certificates() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
-                                    {history.map((item) => (
+                                    {isHistoryLoading ? (
+                                        <tr><td colSpan={4} className="text-center p-4">Loading...</td></tr>
+                                    ) : history.length === 0 ? (
+                                        <tr><td colSpan={4} className="text-center p-4 text-gray-500">ไม่มีประวัติการขอ</td></tr>
+                                    ) : history.map((item) => (
                                         <tr key={item.id} className="hover:bg-gray-50">
                                             <td className="px-4 py-3 font-medium text-gray-800">
-                                                {item.certificateType}
+                                                {getCertTitle(item.type)} ({item.language})
                                             </td>
                                             <td className="px-4 py-3 text-gray-600">
-                                                {item.requestDate}
+                                                {new Date(item.createdAt).toLocaleDateString('th-TH')}
                                             </td>
                                             <td className="px-4 py-3">{getStatusBadge(item.status)}</td>
                                             <td className="px-4 py-3 text-center">
-                                                {item.status === "completed" && (
+                                                {item.generatedPdfUrl ? (
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
                                                         className="h-8 text-xs text-orange-600 hover:bg-orange-50"
+                                                        onClick={() => handleDownload(item.generatedPdfUrl)}
                                                     >
                                                         <Download className="h-3 w-3 mr-1" />
                                                         ดาวน์โหลด
                                                     </Button>
-                                                )}
-                                                {item.status === "pending" && (
+                                                ) : (
                                                     <span className="text-xs text-gray-400">
-                                                        รอดำเนินการ
+                                                        -
                                                     </span>
                                                 )}
                                             </td>
@@ -311,8 +273,8 @@ export default function Certificates() {
                         <DialogTitle>ยืนยันการขอเอกสาร</DialogTitle>
                     </DialogHeader>
                     {selectedCert && (
-                        <div className="py-4">
-                            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-4">
+                        <div className="py-4 space-y-4">
+                            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
                                 <div className="flex items-start gap-3">
                                     <FileText className="h-5 w-5 text-orange-500 mt-0.5" />
                                     <div>
@@ -325,9 +287,38 @@ export default function Certificates() {
                                     </div>
                                 </div>
                             </div>
-                            <p className="text-sm text-gray-600">
-                                เมื่อยืนยันแล้ว ระบบจะส่งคำขอไปยังฝ่ายบุคคลเพื่อดำเนินการ
-                                โดยปกติจะใช้เวลา 1-3 วันทำการ
+                            
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <Label>ภาษาของเอกสาร</Label>
+                                    <Select value={language} onValueChange={setLanguage}>
+                                        <SelectTrigger>
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="TH">ภาษาไทย</SelectItem>
+                                            <SelectItem value="EN">ภาษาอังกฤษ</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label>เหตุผลการขอ (ระบุได้)</Label>
+                                    <Select onValueChange={(v) => setReason(v)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="เลือกเหตุผล" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                           <SelectItem value="VISA">ยื่นวีซ่า (Visa)</SelectItem>
+                                           <SelectItem value="LOAN">ขอสินเชื่อ (Loan)</SelectItem>
+                                           <SelectItem value="CREDIT_CARD">สมัครบัตรเครดิต</SelectItem>
+                                           <SelectItem value="OTHER">อื่นๆ</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+
+                            <p className="text-xs text-gray-500 mt-2">
+                                * ระบบจะทำการสร้างเอกสาร PDF ให้โดยอัตโนมัติทันที
                             </p>
                         </div>
                     )}
@@ -338,8 +329,9 @@ export default function Certificates() {
                         <Button
                             className="bg-[#D97706] hover:bg-[#B45309]"
                             onClick={handleConfirmRequest}
+                            disabled={requestMutation.isPending}
                         >
-                            <Send className="h-4 w-4 mr-2" />
+                            {requestMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             ยืนยันการขอ
                         </Button>
                     </DialogFooter>

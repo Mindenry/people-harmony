@@ -266,6 +266,91 @@ export const userApi = {
   },
   delete: async (id: number): Promise<void> => {
     await api.delete(`/users/${id}`);
+  },
+  importFromCsv: async (file: File): Promise<{
+    message: string;
+    createdCount: number;
+    skippedCount: number;
+    errorCount: number;
+  }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await api.post('/import/users', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return res.data;
+  }
+};
+
+// ... existing code ...
+
+// Expenses
+export interface Expense {
+  id: number;
+  userId: number;
+  userName?: string;
+  amount: number;
+  date: string;
+  category: string;
+  description?: string;
+  receiptUrl?: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "PAID";
+  rejectionReason?: string;
+  approverId?: number;
+  createdAt: string;
+}
+
+export const expenseApi = {
+  create: async (data: FormData): Promise<Expense> => {
+    const res = await api.post('/expenses', data, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return res.data;
+  },
+  getMyStats: async (): Promise<any> => {
+    const res = await api.get('/expenses/stats/my');
+    return res.data;
+  },
+  getMyExpenses: async (): Promise<Expense[]> => {
+    const res = await api.get('/expenses/my');
+    return res.data;
+  },
+  getAll: async (status?: string): Promise<Expense[]> => {
+    const res = await api.get('/expenses', { params: { status } });
+    return res.data;
+  },
+  updateStatus: async (id: number, status: string, rejectionReason?: string): Promise<Expense> => {
+    const res = await api.put(`/expenses/${id}/status`, { status, rejectionReason });
+    return res.data;
+  }
+};
+
+// Documents
+export interface DocumentRequest {
+  id: number;
+  userId: number;
+  type: string;
+  language: string;
+  reason?: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "COMPLETED";
+  generatedPdfUrl?: string;
+  createdAt: string;
+}
+
+export const documentRequestApi = {
+  create: async (data: any): Promise<DocumentRequest> => {
+    const res = await api.post('/documents', data);
+    return res.data;
+  },
+  getMyRequests: async (): Promise<DocumentRequest[]> => {
+    const res = await api.get('/documents/my-requests');
+    return res.data;
+  },
+  getAll: async (): Promise<DocumentRequest[]> => {
+    const res = await api.get('/documents');
+    return res.data;
   }
 };
 
@@ -636,6 +721,84 @@ export const attendanceApi = {
   }
 };
 
+// Overtime
+export interface OTRequest {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  hours: number;
+  reason: string;
+  status: "Pending" | "Approved" | "Rejected";
+  approvedBy?: number;
+  approvedAt?: string;
+}
+
+export const otApi = {
+  getAll: async (): Promise<OTRequest[]> => {
+    const res = await api.get('/ot/all');
+    return res.data.map((ot: any) => ({
+      id: ot.id,
+      employeeId: ot.userId,
+      employeeName: ot.user ? `${ot.user.firstName} ${ot.user.lastName}` : "Unknown",
+      date: ot.date ? ot.date.split('T')[0] : "",
+      startTime: ot.startTime || "",
+      endTime: ot.endTime || "",
+      hours: ot.hours || 0,
+      reason: ot.reason || "",
+      status: ot.status.charAt(0).toUpperCase() + ot.status.slice(1).toLowerCase() as any,
+      approvedBy: ot.approvedBy,
+      approvedAt: ot.approvedAt ? ot.approvedAt.split('T')[0] : undefined
+    }));
+  },
+  getMy: async (): Promise<OTRequest[]> => {
+    const res = await api.get('/ot/my');
+    return res.data.map((ot: any) => ({
+      id: ot.id,
+      employeeId: ot.userId,
+      employeeName: "Me",
+      date: ot.date ? ot.date.split('T')[0] : "",
+      startTime: ot.startTime || "",
+      endTime: ot.endTime || "",
+      hours: ot.hours || 0,
+      reason: ot.reason || "",
+      status: ot.status.charAt(0).toUpperCase() + ot.status.slice(1).toLowerCase() as any,
+      approvedBy: ot.approvedBy,
+      approvedAt: ot.approvedAt ? ot.approvedAt.split('T')[0] : undefined
+    }));
+  },
+  create: async (data: any): Promise<OTRequest> => {
+    const res = await api.post('/ot', data);
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Me",
+      date: res.data.date.split('T')[0],
+      startTime: res.data.startTime || "",
+      endTime: res.data.endTime || "",
+      hours: res.data.hours || 0,
+      reason: res.data.reason || "",
+      status: "Pending" as const,
+    };
+  },
+  updateStatus: async (id: number, status: "APPROVED" | "REJECTED"): Promise<OTRequest> => {
+    const res = await api.put(`/ot/${id}/status`, { status });
+    return {
+      id: res.data.id,
+      employeeId: res.data.userId,
+      employeeName: "Unknown",
+      date: res.data.date.split('T')[0],
+      startTime: res.data.startTime || "",
+      endTime: res.data.endTime || "",
+      hours: res.data.hours || 0,
+      reason: res.data.reason || "",
+      status: res.data.status.charAt(0).toUpperCase() + res.data.status.slice(1).toLowerCase() as any,
+    };
+  }
+};
+
 // Shifts
 export const shiftApi = {
   getAll: async (): Promise<Shift[]> => {
@@ -821,7 +984,7 @@ export const resignationApi = {
 };
 
 // Payroll Records
-export const payrollApi = {
+export const payrollRecordApi = {
   getAll: async (): Promise<PayrollRecord[]> => {
     const res = await api.get('/payroll-records');
     return res.data.map((p: any) => ({
@@ -875,6 +1038,32 @@ export const payrollApi = {
       calculatedAt: res.data.calculatedAt ? res.data.calculatedAt.split('T')[0] : undefined,
       paidAt: res.data.paidAt ? res.data.paidAt.split('T')[0] : undefined
     };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/payroll-records/${id}`);
+  }
+};
+
+// Payroll (Payslips)
+export const payrollApi = {
+  getAll: async (): Promise<PayrollRecord[]> => {
+    const res = await api.get('/payroll');
+    return res.data;
+  },
+  exportBank: async (period: string, format: string = 'SCB'): Promise<Blob> => {
+    const res = await api.get(`/payroll/export/bank?period=${period}&format=${format}`, {
+      responseType: 'blob'
+    });
+    return res.data;
+  },
+  exportPND: async (year: number, month?: number): Promise<Blob> => {
+    const url = month 
+      ? `/payroll/export/pnd?year=${year}&month=${month}`
+      : `/payroll/export/pnd?year=${year}`;
+    const res = await api.get(url, {
+      responseType: 'blob'
+    });
+    return res.data;
   }
 };
 
@@ -1161,5 +1350,152 @@ export const notificationApi = {
     const notifications = await notificationApi.getAll();
     const unread = notifications.filter(n => !n.read);
     await Promise.all(unread.map(n => notificationApi.markRead(n.id)));
+  }
+};
+
+// Asset API
+export interface Asset {
+  id: number;
+  name: string;
+  code: string;
+  category: string;
+  description?: string;
+  serialNo?: string;
+  qrCode?: string;
+  status: 'AVAILABLE' | 'ASSIGNED' | 'MAINTENANCE' | 'RETIRED';
+  purchaseDate?: string;
+  purchasePrice?: number;
+  currentAssignment?: {
+    user: {
+      id: number;
+      firstName: string;
+      lastName: string;
+      employeeId: string;
+    };
+    assignedAt: string;
+  };
+}
+
+export const assetApi = {
+  getAll: async (params?: { category?: string; status?: string }): Promise<Asset[]> => {
+    const queryParams = new URLSearchParams();
+    if (params?.category) queryParams.append('category', params.category);
+    if (params?.status) queryParams.append('status', params.status);
+    
+    const url = `/assets${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data.map((a: any) => ({
+      id: a.id,
+      name: a.name,
+      code: a.code,
+      category: a.category,
+      description: a.description,
+      serialNo: a.serialNo,
+      qrCode: a.qrCode ? `http://localhost:5001${a.qrCode}` : undefined,
+      status: a.status,
+      purchaseDate: a.purchaseDate ? a.purchaseDate.split('T')[0] : undefined,
+      purchasePrice: a.purchasePrice,
+      currentAssignment: a.currentAssignment ? {
+        user: a.currentAssignment.user,
+        assignedAt: a.currentAssignment.assignedAt
+      } : undefined
+    }));
+  },
+  create: async (data: any): Promise<Asset> => {
+    const res = await api.post('/assets', data);
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      code: res.data.code,
+      category: res.data.category,
+      description: res.data.description,
+      serialNo: res.data.serialNo,
+      qrCode: res.data.qrCode ? `http://localhost:5001${res.data.qrCode}` : undefined,
+      status: res.data.status,
+      purchaseDate: res.data.purchaseDate ? res.data.purchaseDate.split('T')[0] : undefined,
+      purchasePrice: res.data.purchasePrice
+    };
+  },
+  update: async (id: number, data: any): Promise<Asset> => {
+    const res = await api.put(`/assets/${id}`, data);
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      code: res.data.code,
+      category: res.data.category,
+      description: res.data.description,
+      serialNo: res.data.serialNo,
+      qrCode: res.data.qrCode ? `http://localhost:5001${res.data.qrCode}` : undefined,
+      status: res.data.status,
+      purchaseDate: res.data.purchaseDate ? res.data.purchaseDate.split('T')[0] : undefined,
+      purchasePrice: res.data.purchasePrice
+    };
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/assets/${id}`);
+  },
+  assign: async (assetId: number, userId: number): Promise<Asset> => {
+    const res = await api.post(`/assets/${assetId}/assign`, { userId });
+    return res.data;
+  },
+  return: async (assetId: number): Promise<Asset> => {
+    const res = await api.post(`/assets/${assetId}/return`);
+    return res.data;
+  },
+  getMy: async (): Promise<Asset[]> => {
+    const res = await api.get('/assets/my');
+    return res.data;
+  },
+  getByCode: async (code: string): Promise<Asset> => {
+    const res = await api.get(`/assets/code/${code}`);
+    return res.data;
+  }
+};
+
+// OCR API
+export interface OCRResult {
+  success: boolean;
+  documentId: number;
+  data: {
+    documentNo?: string;
+    firstName?: string;
+    lastName?: string;
+    firstNameTh?: string;
+    lastNameTh?: string;
+    dateOfBirth?: string;
+    address?: string;
+  };
+  confidence: number;
+  rawText: string;
+}
+
+export const ocrApi = {
+  scanIdCard: async (imageFile: File): Promise<OCRResult> => {
+    const formData = new FormData();
+    formData.append('image', imageFile);
+    const res = await api.post('/ocr/scan-id', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return res.data;
+  },
+  scanPassport: async (imageFile: File): Promise<OCRResult> => {
+    const formData = new FormData();
+    formData.append('image', imageFile);
+    const res = await api.post('/ocr/scan-passport', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return res.data;
+  },
+  getDocument: async (id: number) => {
+    const res = await api.get(`/ocr/documents/${id}`);
+    return res.data;
+  },
+  linkDocument: async (documentId: number, userId: number) => {
+    const res = await api.post('/ocr/documents/link', { documentId, userId });
+    return res.data;
   }
 };

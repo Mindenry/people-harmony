@@ -84,6 +84,12 @@ const navigation: NavItem[] = [
         href: "/organization/positions",
         allowedRoles: ["HR_ADMIN", "CEO"],
       },
+      {
+        key: "menu.orgChart",
+        icon: GitBranch,
+        href: "/organization/chart",
+        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
     ],
   },
 
@@ -138,12 +144,6 @@ const navigation: NavItem[] = [
         icon: FileText,
         href: "/attendance/monthly",
         allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
-      },
-      {
-        key: "menu.shiftManagement",
-        icon: Clock,
-        href: "/attendance/shifts",
-        allowedRoles: ["HR_ADMIN", "CEO"],
       },
     ],
   },
@@ -233,22 +233,56 @@ const navigation: NavItem[] = [
   {
     key: "menu.documentDownloads",
     icon: FileSpreadsheet,
-    allowedRoles: ["HR_ADMIN", "CEO"],
     children: [
       {
         key: "menu.governmentDocs",
         icon: FileText,
         href: "/documents/government",
-        allowedRoles: ["HR_ADMIN", "CEO"],
       },
       {
         key: "menu.certificates",
         icon: FileCheck,
         href: "/documents/certificates",
-        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
+      {
+        key: "menu.myRequests",
+        icon: FileDown,
+        href: "/documents/my-requests",
       },
     ],
   },
+  
+  // 💸 เบิกจ่าย (ทุกคน)
+  {
+    key: "menu.expenseManagement",
+    icon: Receipt,
+    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
+    children: [
+       {
+         key: "menu.myExpenses",
+         icon: Wallet,
+         href: "/expenses/my-requests",
+       },
+       {
+         key: "menu.expenseApprovals",
+         icon: FileCheck,
+         href: "/expenses/approvals",
+         allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
+       }
+    ]
+  },
+
+  // 📦 ทรัพย์สิน (HR_ADMIN, CEO, MANAGER)
+  {
+    key: "menu.assetManagement",
+    icon: Briefcase,
+    href: "/assets",
+    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
+  },
+
+
+
+
 
   // ⚙️ ตั้งค่า (HR_ADMIN, CEO) - รวม User Management กับ Invite เข้าด้วยกัน
   {

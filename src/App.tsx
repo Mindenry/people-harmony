@@ -20,7 +20,7 @@ import Register from "@/pages/auth/Register";
 // Attendance Pages
 import TimeRecord from "@/pages/attendance/TimeRecord";
 import TimeSettings from "@/pages/attendance/TimeSettings";
-import ShiftSettings from "@/pages/attendance/ShiftSettings";
+// import ShiftSettings from "@/pages/attendance/ShiftSettings";
 import DailyAttendance from "@/pages/attendance/DailyAttendance";
 import MonthlyAttendance from "@/pages/attendance/MonthlyAttendance";
 import OriginalPhotos from "@/pages/attendance/OriginalPhotos";
@@ -40,15 +40,12 @@ import OTHistory from "@/pages/ot/OTHistory";
 // Pages
 import Dashboard from "@/pages/Dashboard";
 import Employees from "@/pages/Employees";
-import EmployeeForm from "@/pages/employees/EmployeeForm";
+import OCROnboarding from "@/pages/employees/OCROnboarding";
 import ProbationManagement from "@/pages/probation/ProbationManagement";
 import ResignationManagement from "@/pages/resignation/ResignationManagement";
 import ApprovalList from "@/pages/approvals/ApprovalList";
 import ApprovalSettings from "@/pages/approvals/ApprovalSettings";
 import PayrollList from "@/pages/payroll/PayrollList";
-import EmployeeSalary from "@/pages/payroll/EmployeeSalary";
-import PayrollItems from "@/pages/payroll/PayrollItems";
-import CalculationFormat from "@/pages/payroll/CalculationFormat";
 import Payslip from "@/pages/payroll/Payslip";
 import PayrollCalculate from "@/pages/payroll/PayrollCalculate";
 import DocumentCenter from "@/pages/DocumentCenter";
@@ -66,6 +63,15 @@ import Departments from "@/pages/Departments";
 import Positions from "@/pages/Positions";
 import CompanyNews from "@/pages/CompanyNews";
 // import Appointments from "@/pages/Appointments";
+
+// New Enhanced Features
+import OrgChart from "@/pages/OrgChart";
+import AssetManagement from "@/pages/assets/AssetManagement";
+// import Helpdesk from "@/pages/helpdesk/Helpdesk";
+// import ShiftScheduler from "@/pages/shifts/ShiftScheduler";
+import ContractSign from "@/pages/contracts/ContractSign";
+import ExpensePage from "@/pages/expenses/ExpensePage";
+
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -81,7 +87,7 @@ const pageTitles: Record<string, string> = {
   "/news": "menu.companyNews",
   //   "/appointments": "menu.appointments",
   "/attendance/settings": "menu.timeAttendance",
-  "/attendance/shifts": "menu.shiftManagement",
+  // "/attendance/shifts": "menu.shiftManagement",
   "/attendance/daily": "menu.dailyOperations",
   "/attendance/monthly": "menu.attendanceList",
   "/attendance/photos": "menu.shiftManagement",
@@ -174,16 +180,24 @@ const App = () => (
 
                 {/* Employee Management */}
                 <Route path="/employees" element={<Employees />} />
-                <Route path="/employees/new" element={<EmployeeForm />} />
-                <Route path="/employees/:id" element={<EmployeeForm />} />
+                <Route path="/employees/new" element={<OCROnboarding />} />
                 <Route path="/employees/probation" element={<ProbationManagement />} />
                 <Route path="/employees/resignation" element={<ResignationManagement />} />
 
                 {/* Organization */}
                 <Route path="/organization/departments" element={<Departments />} />
                 <Route path="/organization/positions" element={<Positions />} />
+                <Route path="/organization/chart" element={<OrgChart />} />
                 <Route path="/news" element={<CompanyNews />} />
                 {/* <Route path="/appointments" element={<Appointments />} /> */}
+
+                {/* Assets & Helpdesk */}
+                <Route path="/assets" element={<AssetManagement />} />
+                {/* <Route path="/helpdesk" element={<Helpdesk />} /> */}
+
+                {/* Shifts & Contracts */}
+                {/* <Route path="/shifts/scheduler" element={<ShiftScheduler />} /> */}
+                <Route path="/contracts/:id" element={<ContractSign />} />
 
                 {/* Attendance */}
                 <Route path="/attendance/daily" element={<DailyAttendance />} />
@@ -191,7 +205,7 @@ const App = () => (
                 <Route path="/attendance/monthly" element={<MonthlyAttendance />} />
                 <Route path="/attendance/original" element={<OriginalPhotos />} />
                 <Route path="/attendance/settings" element={<TimeSettings />} />
-                <Route path="/attendance/shifts" element={<ShiftSettings />} />
+                {/* <Route path="/attendance/shifts" element={<ShiftSettings />} /> */}
                 <Route path="/attendance/time-groups" element={<TimeGroupForm />} />
                 <Route path="/attendance/time-groups/:id" element={<TimeGroupForm />} />
                 <Route path="/attendance/daily-operations" element={<DailyOperations />} />
@@ -216,14 +230,19 @@ const App = () => (
                 <Route path="/payroll" element={<PayrollList />} />
                 <Route path="/payroll/employees" element={<PayrollList />} />
                 <Route path="/payroll/calculate" element={<PayrollCalculate />} />
-                <Route path="/payroll/items" element={<PayrollItems />} />
-                <Route path="/payroll/format" element={<CalculationFormat />} />
                 <Route path="/payroll/payslip" element={<Payslip />} />
 
                 {/* Documents */}
                 <Route path="/documents" element={<DocumentCenter />} />
                 <Route path="/documents/government" element={<GovernmentDocs />} />
                 <Route path="/documents/certificates" element={<Certificates />} />
+                <Route path="/documents/settings" element={<FormSettings />} />
+                <Route path="/documents/my-requests" element={<DocumentCenter />} /> {/* Reuse for now */}
+
+                {/* Expenses */}
+                <Route path="/expenses/my-requests" element={<ExpensePage />} />
+                <Route path="/expenses/approvals" element={<ExpensePage />} />
+                
                 <Route path="/documents/settings" element={<FormSettings />} />
 
                 {/* Profile */}

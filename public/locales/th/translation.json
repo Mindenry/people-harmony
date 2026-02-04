@@ -159,7 +159,12 @@
         "payslipDistribution": "นำส่งสลิปเงินเดือน",
         "taxDocuments": "เอกสารภาษี",
         "myRequests": "คำขอของฉัน",
-        "approvals": "รายการอนุมัติ"
+        "approvals": "รายการอนุมัติ",
+        "orgChart": "ผังองค์กร",
+        "assetManagement": "จัดการทรัพย์สิน",
+        "helpdesk": "ศูนย์ช่วยเหลือ",
+        "shiftScheduler": "ตารางกะงาน",
+        "questManagement": "Quest & รางวัล"
     },
     "dashboard": {
         "title": "ภาพรวมระบบ",
@@ -263,7 +268,22 @@
                 "employment": "ข้อมูลการจ้างงาน"
             }
         },
-        "editEmployee": "แก้ไขพนักงาน"
+        "editEmployee": "แก้ไขพนักงาน",
+        "import": {
+            "button": "นำเข้าจากไฟล์ Excel/CSV",
+            "title": "นำเข้าข้อมูลพนักงาน",
+            "description": "อัปโหลดไฟล์ CSV ที่มีข้อมูลพนักงาน ระบบจะสร้างผู้ใช้งานให้โดยอัตโนมัติ (รหัสผ่านเริ่มต้น: password123)",
+            "selectFile": "เลือกไฟล์ CSV",
+            "selectedFile": "ไฟล์ที่เลือก: {{name}}",
+            "requiredColumnsTitle": "คอลัมน์ที่จำเป็นในไฟล์",
+            "requiredColumnsHint": "ต้องมีครบทุกคอลัมน์เพื่อให้ระบบสามารถเพิ่มพนักงานได้อย่างถูกต้อง",
+            "optionalColumns": "คอลัมน์เสริมที่สามารถใส่เพิ่มได้",
+            "noFile": "กรุณาเลือกไฟล์ CSV ก่อน",
+            "processing": "กำลังนำเข้าข้อมูล...",
+            "confirm": "เริ่มนำเข้าข้อมูล",
+            "success": "นำเข้าพนักงานสำเร็จ {{created}} รายการ (ข้าม {{skipped}} รายการ)",
+            "error": "ไม่สามารถนำเข้าข้อมูลพนักงานได้ กรุณาลองใหม่อีกครั้ง"
+        }
     },
     "departments": {
         "title": "การจัดการองค์กร",

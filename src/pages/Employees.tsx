@@ -13,6 +13,8 @@ import {
   LogOut,
   X,
   ArrowRightLeft,
+  FileSpreadsheet,
+  UploadCloud,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -113,6 +115,30 @@ export default function Employees() {
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(null);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [isImporting, setIsImporting] = useState(false);
+
+  const importMutation = useMutation({
+    mutationFn: userApi.importFromCsv,
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      toast.success(
+        t('employees.import.success', {
+          created: result.createdCount,
+          skipped: result.skippedCount,
+        })
+      );
+      setImportDialogOpen(false);
+      setImportFile(null);
+    },
+    onError: () => {
+      toast.error(t('employees.import.error'));
+    },
+    onSettled: () => {
+      setIsImporting(false);
+    }
+  });
 
 
   // Form state
@@ -128,6 +154,15 @@ export default function Employees() {
     status: "Active" as Employee["status"],
     joinDate: new Date().toISOString().split("T")[0],
   });
+
+  const handleImportSubmit = () => {
+    if (!importFile) {
+      toast.error(t('employees.import.noFile'));
+      return;
+    }
+    setIsImporting(true);
+    importMutation.mutate(importFile);
+  };
 
   const filteredEmployees = employees
     .filter(
@@ -275,12 +310,22 @@ export default function Employees() {
 
             {/* Buttons Row */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex-1"></div>
+              <div className="flex-1" />
 
-              <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
-                <Download className="h-4 w-4 mr-2" />
-                {t('employees.download')}
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="h-10 px-4 rounded-lg border-dashed border-orange-300 text-orange-700 bg-orange-50/40 hover:bg-orange-50"
+                  onClick={() => setImportDialogOpen(true)}
+                >
+                  <UploadCloud className="h-4 w-4 mr-2" />
+                  {t('employees.import.button')}
+                </Button>
+                <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
+                  <Download className="h-4 w-4 mr-2" />
+                  {t('employees.download')}
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -717,6 +762,88 @@ export default function Employees() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Import CSV Dialog */}
+      <Dialog open={importDialogOpen} onOpenChange={setImportDialogOpen}>
+        <DialogContent className="sm:max-w-[520px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSpreadsheet className="h-5 w-5 text-[#D97706]" />
+              {t('employees.import.title')}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-gray-600">
+              {t('employees.import.description')}
+            </p>
+
+            <div className="border-2 border-dashed border-orange-200 rounded-lg p-4 bg-orange-50/40">
+              <Label className="text-sm text-gray-600 mb-2 block">
+                {t('employees.import.selectFile')}
+              </Label>
+              <input
+                type="file"
+                accept=".csv"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] || null;
+                  setImportFile(file);
+                }}
+                className="block w-full text-sm text-gray-700
+                  file:mr-3 file:py-2 file:px-4
+                  file:rounded-md file:border-0
+                  file:text-sm file:font-semibold
+                  file:bg-[#D97706] file:text-white
+                  hover:file:bg-[#B45309]"
+              />
+              {importFile && (
+                <p className="mt-2 text-xs text-gray-500">
+                  {t('employees.import.selectedFile', { name: importFile.name })}
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-md bg-orange-50 border border-orange-100 p-3 text-xs text-gray-700 space-y-1">
+              <p className="font-semibold text-orange-800">
+                {t('employees.import.requiredColumnsTitle')}
+              </p>
+              <p>
+                <span className="font-medium">
+                  employeeId, email, firstName, lastName
+                </span>
+                {" "}
+                {t('employees.import.requiredColumnsHint')}
+              </p>
+              <p>
+                {t('employees.import.optionalColumns')}
+                {" "}
+                <span className="font-medium">
+                  firstNameTh, lastNameTh, phone, department, position, startDate, baseSalary
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setImportDialogOpen(false);
+                setImportFile(null);
+              }}
+            >
+              {t('employees.dialog.actions.cancel')}
+            </Button>
+            <Button
+              className="bg-[#D97706] hover:bg-[#B45309]"
+              onClick={handleImportSubmit}
+              disabled={isImporting}
+            >
+              {isImporting ? t('employees.import.processing') : t('employees.import.confirm')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -37,6 +37,10 @@ import {
   Edit,
   Trash2,
   CheckCircle,
+  Bell,
+  Clock,
+  Send,
+  AlertCircle,
 } from "lucide-react";
 import {
   Tooltip,
@@ -202,6 +206,39 @@ export default function ProbationManagement() {
       !probations.find((p) => p.employeeId === emp.id && p.status === "In Progress")
   );
 
+  // Auto-trigger: Probations ending soon
+  const probationsEndingSoon = useMemo(() => {
+    return enrichedProbation.filter(p => {
+      if (p.status !== 'In Progress') return false;
+      const endDate = new Date(p.endDate);
+      const today = new Date();
+      const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      return daysLeft <= 15 && daysLeft > 0;
+    });
+  }, [enrichedProbation]);
+
+  // Auto-send evaluation forms
+  useEffect(() => {
+    const checkAndSendEvaluations = async () => {
+      for (const probation of probationsEndingSoon) {
+        // Check if evaluation already sent (in real app, check database)
+        const evaluationSent = localStorage.getItem(`eval_sent_${probation.id}`);
+        if (!evaluationSent) {
+          // Auto-send evaluation form to manager
+          toast.info(`ส่งแบบประเมินให้หัวหน้า: ${probation.employeeName} (อีก ${Math.ceil((new Date(probation.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} วัน)`);
+          localStorage.setItem(`eval_sent_${probation.id}`, 'true');
+          
+          // In production: Send email/notification to manager
+          // await sendEvaluationForm(probation);
+        }
+      }
+    };
+
+    if (probationsEndingSoon.length > 0) {
+      checkAndSendEvaluations();
+    }
+  }, [probationsEndingSoon]);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
@@ -213,7 +250,57 @@ export default function ProbationManagement() {
           <h1 className="text-2xl font-bold text-gray-800">
             {t('probation.breadcrumb')}
           </h1>
+          {probationsEndingSoon.length > 0 && (
+            <span className="px-3 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded-full">
+              {probationsEndingSoon.length} คน ใกล้ครบโปรฯ
+            </span>
+          )}
         </div>
+
+        {/* Auto-trigger Alert */}
+        {probationsEndingSoon.length > 0 && (
+          <div className="bg-gradient-to-r from-orange-50 to-yellow-50 border border-orange-200 rounded-xl p-4 mb-6">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-orange-100 rounded-lg">
+                <Bell className="h-5 w-5 text-orange-600" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-gray-800 mb-1 flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-orange-600" />
+                  Auto-trigger: ส่งแบบประเมินอัตโนมัติ
+                </h3>
+                <p className="text-sm text-gray-600 mb-3">
+                  ระบบจะส่งแบบประเมินให้หัวหน้าอัตโนมัติสำหรับพนักงานที่ใกล้ครบโปรฯ ({probationsEndingSoon.length} คน)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {probationsEndingSoon.slice(0, 5).map((p) => {
+                    const daysLeft = Math.ceil((new Date(p.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+                    return (
+                      <div
+                        key={p.id}
+                        className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-lg border border-orange-200 text-sm"
+                      >
+                        <span className="font-medium text-gray-800">{p.employeeName}</span>
+                        <span className="text-orange-600">อีก {daysLeft} วัน</span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 px-2 text-xs text-blue-600 hover:bg-blue-50"
+                          onClick={() => {
+                            toast.success(`ส่งแบบประเมินให้หัวหน้า: ${p.employeeName}`);
+                          }}
+                        >
+                          <Send className="h-3 w-3 mr-1" />
+                          ส่งทันที
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Main Content Card */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[600px]">

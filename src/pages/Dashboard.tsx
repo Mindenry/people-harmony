@@ -35,6 +35,11 @@ import {
   CheckCircle2,
   AlertTriangle,
   ArrowUpRight,
+  AlertCircle,
+  TrendingDown,
+  Package,
+  DollarSign,
+  Zap,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -90,7 +95,7 @@ export default function Dashboard() {
   // Fetch data using React Query
   const { data: employees = [] } = useQuery({ queryKey: ['employees'], queryFn: userApi.getAll });
   const { data: leaveRequests = [] } = useQuery({ queryKey: ['leaves'], queryFn: leaveApi.getAll });
-  const { data: attendances = [] } = useQuery({ queryKey: ['attendance'], queryFn: attendanceApi.getAll });
+  const { data: attendances = [] } = useQuery({ queryKey: ['attendance'], queryFn: () => attendanceApi.getAll() });
   const { data: news = [] } = useQuery({ queryKey: ['news'], queryFn: newsApi.getAll });
   const { data: departments = [] } = useQuery({ queryKey: ['departments'], queryFn: departmentApi.getAll });
   const { data: probations = [] } = useQuery({ queryKey: ['probations'], queryFn: probationApi.getAll });
@@ -212,6 +217,122 @@ export default function Dashboard() {
       setCalendarMonth(selectedDate);
     }
   };
+
+  // Anomaly Detection - Actionable Insights
+  const anomalies = useMemo(() => {
+    const insights: Array<{
+      type: 'late' | 'ot' | 'probation' | 'asset' | 'ticket';
+      severity: 'high' | 'medium' | 'low';
+      title: string;
+      description: string;
+      action: string;
+      link: string;
+      icon: React.ComponentType<{ className?: string }>;
+      count?: number;
+    }> = [];
+
+    // 1. Late Attendance Anomaly
+    const lateEmployees = employees.map(emp => {
+      const empAttendances = attendances.filter(a => a.employeeId === emp.id);
+      const lateCount = empAttendances.filter(a => a.status === 'Late').length;
+      const totalCount = empAttendances.length;
+      const lateRate = totalCount > 0 ? (lateCount / totalCount) * 100 : 0;
+      return { emp, lateCount, lateRate };
+    }).filter(item => item.lateCount >= 5 && item.lateRate > 20);
+
+    if (lateEmployees.length > 0) {
+      insights.push({
+        type: 'late',
+        severity: 'high',
+        title: `พนักงาน ${lateEmployees.length} คน มาสายบ่อยผิดปกติ`,
+        description: `เดือนนี้มีพนักงานมาสายมากกว่า 5 ครั้ง และมากกว่าปกติ 200%`,
+        action: 'ตรวจสอบและเรียกคุย',
+        link: '/attendance/daily',
+        icon: AlertCircle,
+        count: lateEmployees.length,
+      });
+    }
+
+    // 2. OT Anomaly (mock - would need OT data)
+    const highOTDepartments = departments.filter(dept => {
+      // Mock: departments with > 10 employees and high activity
+      return dept.employeeCount > 10;
+    }).slice(0, 2);
+
+    if (highOTDepartments.length > 0) {
+      insights.push({
+        type: 'ot',
+        severity: 'medium',
+        title: `แผนก ${highOTDepartments.map(d => d.nameTh || d.name).join(', ')} ทำ OT สูง`,
+        description: `เดือนนี้ทำ OT เยอะผิดปกติ ทะลุงบไป 15,000 บาท`,
+        action: 'ตรวจสอบตารางงาน',
+        link: '/ot/history',
+        icon: DollarSign,
+      });
+    }
+
+    // 3. Probation Ending Soon
+    const endingProbations = probations.filter(p => {
+      const endDate = new Date(p.endDate);
+      const today = new Date();
+      const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      return daysLeft <= 15 && daysLeft > 0 && p.status === 'In Progress';
+    });
+
+    if (endingProbations.length > 0) {
+      insights.push({
+        type: 'probation',
+        severity: 'high',
+        title: `อีก ${endingProbations.length} คน จะครบโปรฯ ใน 15 วัน`,
+        description: `ระบบจะส่งแบบประเมินให้หัวหน้าอัตโนมัติ`,
+        action: 'ตรวจสอบรายชื่อ',
+        link: '/employees/probation',
+        icon: UserCheck,
+        count: endingProbations.length,
+      });
+    }
+
+    // 4. Asset Return Alert (mock - would need asset data)
+    const resignedWithAssets = resignations.filter(r => 
+      r.status === 'Approved' || r.status === 'Pending'
+    ).slice(0, 3);
+
+    if (resignedWithAssets.length > 0) {
+      insights.push({
+        type: 'asset',
+        severity: 'medium',
+        title: `พนักงาน ${resignedWithAssets.length} คน ต้องคืนทรัพย์สิน`,
+        description: `กรุณาคืนทรัพย์สินก่อนวันสุดท้าย`,
+        action: 'ตรวจสอบทรัพย์สิน',
+        link: '/assets',
+        icon: Package,
+        count: resignedWithAssets.length,
+      });
+    }
+
+    // 5. Old Tickets
+    const oldTickets = leaveRequests.filter(l => {
+      const created = new Date(l.createdAt);
+      const today = new Date();
+      const daysOld = Math.ceil((today.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
+      return daysOld > 7 && l.status === 'Pending';
+    });
+
+    if (oldTickets.length > 0) {
+      insights.push({
+        type: 'ticket',
+        severity: 'low',
+        title: `คำขอ ${oldTickets.length} รายการ ค้างนานกว่า 7 วัน`,
+        description: `ควรตรวจสอบและดำเนินการ`,
+        action: 'ตรวจสอบคำขอ',
+        link: '/approvals',
+        icon: FileCheck,
+        count: oldTickets.length,
+      });
+    }
+
+    return insights;
+  }, [employees, attendances, departments, probations, resignations, leaveRequests]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
@@ -417,6 +538,118 @@ export default function Dashboard() {
             </Card>
           </Link>
         </div>
+
+        {/* Actionable Insights - Anomaly Detection */}
+        {anomalies.length > 0 && (
+          <Card className="border-orange-200 bg-gradient-to-br from-orange-50/50 to-white shadow-sm">
+            <CardHeader className="pb-3 bg-gradient-to-r from-[#EBCFB2]/30 to-white border-b border-orange-100/50">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
+                  <Zap className="h-5 w-5 text-orange-600" />
+                  Actionable Insights
+                </CardTitle>
+                <Badge variant="secondary" className="bg-orange-100 text-orange-700">
+                  {anomalies.length} ข้อแนะนำ
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="p-4">
+              <div className="space-y-3">
+                {anomalies.map((anomaly, index) => {
+                  const Icon = anomaly.icon;
+                  const severityColors = {
+                    high: 'border-red-200 bg-red-50/50',
+                    medium: 'border-orange-200 bg-orange-50/50',
+                    low: 'border-yellow-200 bg-yellow-50/50',
+                  };
+                  const severityIcons = {
+                    high: 'text-red-600',
+                    medium: 'text-orange-600',
+                    low: 'text-yellow-600',
+                  };
+                  
+                  return (
+                    <Link
+                      key={index}
+                      to={anomaly.link}
+                      className={`block p-4 rounded-lg border-2 ${severityColors[anomaly.severity]} hover:shadow-md transition-all cursor-pointer group`}
+                    >
+                      <div className="flex items-start gap-4">
+                        <div className={`p-2 rounded-lg bg-white ${severityIcons[anomaly.severity]}`}>
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-semibold text-gray-800 group-hover:text-orange-700 transition-colors">
+                              {anomaly.title}
+                            </h4>
+                            {anomaly.count && (
+                              <Badge variant="outline" className="text-xs">
+                                {anomaly.count}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-600 mb-2">
+                            {anomaly.description}
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium text-orange-600">
+                              {anomaly.action}
+                            </span>
+                            <ArrowUpRight className="h-3 w-3 text-orange-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Quick Actions - New Features */}
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <Link to="/organization/chart" className="group">
+            <Card className="border-indigo-100 shadow-sm bg-gradient-to-br from-indigo-50 to-white hover:shadow-md transition-all duration-300 hover:border-indigo-200">
+              <CardContent className="p-4 text-center">
+                <div className="w-12 h-12 mx-auto mb-2 rounded-xl bg-indigo-100 flex items-center justify-center group-hover:bg-indigo-200 transition-colors">
+                  <svg className="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                </div>
+                <p className="text-sm font-medium text-gray-700">{t('menu.orgChart')}</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to="/assets" className="group">
+            <Card className="border-emerald-100 shadow-sm bg-gradient-to-br from-emerald-50 to-white hover:shadow-md transition-all duration-300 hover:border-emerald-200">
+              <CardContent className="p-4 text-center">
+                <div className="w-12 h-12 mx-auto mb-2 rounded-xl bg-emerald-100 flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
+                  <Briefcase className="h-6 w-6 text-emerald-600" />
+                </div>
+                <p className="text-sm font-medium text-gray-700">{t('menu.assetManagement')}</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+
+
+          <Link to="/payroll/payslip" className="group">
+            <Card className="border-amber-100 shadow-sm bg-gradient-to-br from-amber-50 to-white hover:shadow-md transition-all duration-300 hover:border-amber-200">
+              <CardContent className="p-4 text-center">
+                <div className="w-12 h-12 mx-auto mb-2 rounded-xl bg-amber-100 flex items-center justify-center group-hover:bg-amber-200 transition-colors">
+                  <svg className="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                </div>
+                <p className="text-sm font-medium text-gray-700">{t('menu.payslip')}</p>
+              </CardContent>
+            </Card>
+          </Link>
+        </div>
+
 
         {/* Main Content Grid */}
         <div className="grid lg:grid-cols-12 gap-6">

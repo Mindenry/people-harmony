@@ -10,6 +10,8 @@ import {
     RefreshCw,
     Eye,
     FileText,
+    Building2,
+    FileSpreadsheet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +23,9 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { useData } from "@/contexts/DataContext";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { userApi, payrollRecordApi, payrollApi, attendanceApi, otApi, leaveApi } from "@/services/apiService";
 import { toast } from "sonner";
 
 interface PayrollPeriod {
@@ -94,9 +98,96 @@ const mockPayrollPeriods: PayrollPeriod[] = [
 ];
 
 export default function PayrollCalculate() {
-    const { employees, payrollRecords, calculatePayroll, fetchData } = useData();
+    const queryClient = useQueryClient();
     const [searchTerm, setSearchTerm] = useState("");
     const [activeTab, setActiveTab] = useState<"leave" | "overtime">("leave");
+    const [exportFormat, setExportFormat] = useState("excel");
+    
+    // Fetch data from API
+    const { data: employees = [] } = useQuery({
+        queryKey: ['employees'],
+        queryFn: userApi.getAll
+    });
+
+    const { data: payrollRecords = [], isLoading } = useQuery({
+        queryKey: ['payroll-records'],
+        queryFn: payrollRecordApi.getAll
+    });
+
+    const calculateMutation = useMutation({
+        mutationFn: async ({ employeeId, period }: { employeeId: number; period: string }) => {
+            const employee = employees.find(e => e.id === employeeId);
+            if (!employee) throw new Error('Employee not found');
+            
+            // Parse period (YYYY-MM)
+            const [year, month] = period.split('-').map(Number);
+            const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
+            const endDate = `${year}-${String(month).padStart(2, '0')}-${new Date(year, month, 0).getDate()}`;
+            
+            // Fetch attendance, OT, leave data, and leave types for the period
+            const [attendanceData, otData, leaveData, leaveTypes] = await Promise.all([
+                attendanceApi.getAll({ startDate, endDate, userId: employeeId }),
+                otApi.getAll().then(ots => ots.filter(ot => {
+                    const otDate = new Date(ot.date);
+                    return ot.employeeId === employeeId && 
+                           ot.status === 'Approved' &&
+                           otDate.getFullYear() === year &&
+                           otDate.getMonth() + 1 === month;
+                })),
+                leaveApi.getAll().then(leaves => leaves.filter(leave => {
+                    const leaveStart = new Date(leave.startDate);
+                    const leaveEnd = new Date(leave.endDate);
+                    return leave.employeeId === employeeId &&
+                           leave.status === 'Approved' &&
+                           ((leaveStart.getFullYear() === year && leaveStart.getMonth() + 1 === month) ||
+                            (leaveEnd.getFullYear() === year && leaveEnd.getMonth() + 1 === month));
+                })),
+                leaveApi.getAll().then(() => []) // We'll get leave types separately if needed
+            ]);
+            
+            // Calculate base salary (monthly)
+            const baseSalary = employee.salary || 0;
+            
+            // Calculate overtime pay (OT hours * hourly rate * 1.5 for overtime)
+            const hourlyRate = baseSalary / (22 * 8); // Assume 22 working days, 8 hours per day
+            const totalOTHours = otData.reduce((sum, ot) => sum + (ot.hours || 0), 0);
+            const overtime = totalOTHours * hourlyRate * 1.5; // 1.5x for overtime
+            
+            // Calculate deductions (unpaid leave)
+            // For now, assume all leave types are paid unless specified otherwise
+            // In production, this should check leave type's paidLeave property
+            const dailyRate = baseSalary / 22; // Daily rate (assuming 22 working days per month)
+            const deductions = 0; // Can be calculated based on unpaid leave types if needed
+            
+            // Calculate allowances (transportation, meal, etc.) - can be configured
+            const allowances = 0; // Can be added from employee settings or department settings
+            
+            // Bonus (can be added manually)
+            const bonus = 0;
+            
+            // Calculate net salary
+            const netSalary = baseSalary + allowances + bonus + overtime - deductions;
+            
+            return await payrollRecordApi.create({
+                userId: employeeId,
+                period,
+                baseSalary,
+                allowances,
+                deductions,
+                overtime,
+                bonus,
+                netSalary,
+                status: 'Calculated'
+            });
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['payroll-records'] });
+            toast.success('คำนวณเงินเดือนสำเร็จ');
+        },
+        onError: (error: any) => {
+            toast.error(error.message || 'เกิดข้อผิดพลาดในการคำนวณเงินเดือน');
+        }
+    });
     
     // Group records by period to create "Periods" list dynamically
     const periods: PayrollPeriod[] = useMemo(() => {
@@ -184,13 +275,57 @@ export default function PayrollCalculate() {
             // Calculate for all active employees
             await Promise.all(
                 activeEmployees.map((emp) => 
-                    calculatePayroll(emp.id, selectedItem.period, true)
+                    calculateMutation.mutateAsync({ employeeId: emp.id, period: selectedItem.period })
                 )
             );
             
-            // Refresh data
-            await fetchData();
             toast.success("คำนวณเงินเดือนใหม่เรียบร้อย");
+        }
+    };
+
+    const handleExportBank = async () => {
+        if (!selectedItem) {
+            toast.error('กรุณาเลือกรอบเงินเดือน');
+            return;
+        }
+        
+        try {
+            const format = exportFormat === 'bank' ? 'SCB' : 'KCASH';
+            const blob = await payrollApi.exportBank(selectedItem.period, format);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `BANK_${selectedItem.period}_${new Date().toISOString().split('T')[0]}.${format === 'SCB' ? 'txt' : 'csv'}`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            toast.success('ดาวน์โหลดไฟล์ Bank Export สำเร็จ');
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || 'เกิดข้อผิดพลาดในการ Export');
+        }
+    };
+
+    const handleExportPND = async () => {
+        if (!selectedItem) {
+            toast.error('กรุณาเลือกรอบเงินเดือน');
+            return;
+        }
+        
+        try {
+            const [year, month] = selectedItem.period.split('-').map(Number);
+            const blob = await payrollApi.exportPND(year, month);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PND1_${year}${String(month).padStart(2, '0')}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            toast.success('ดาวน์โหลดไฟล์ PND 1 สำเร็จ');
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || 'เกิดข้อผิดพลาดในการ Export');
         }
     };
 
@@ -364,9 +499,29 @@ export default function PayrollCalculate() {
 
                                             <div className="flex-1"></div>
 
+                                            <Select value={exportFormat} onValueChange={setExportFormat}>
+                                                <SelectTrigger className="w-[200px] h-9 border-gray-300">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="excel">Excel Report</SelectItem>
+                                                    <SelectItem value="bank">Bank File (SCB/K-Cash)</SelectItem>
+                                                    <SelectItem value="pnd">PND 1 (ยื่นภาษี)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+
                                             <Button
                                                 variant="outline"
                                                 className="border-gray-300 text-gray-600 hover:bg-gray-50 h-9 px-3 rounded-lg text-sm"
+                                                onClick={() => {
+                                                    if (exportFormat === 'bank') {
+                                                        handleExportBank();
+                                                    } else if (exportFormat === 'pnd') {
+                                                        handleExportPND();
+                                                    } else {
+                                                        toast.info("กำลังสร้างไฟล์ Excel...");
+                                                    }
+                                                }}
                                             >
                                                 <Download className="h-4 w-4 mr-1" />
                                                 ดาวน์โหลด
@@ -460,6 +615,24 @@ export default function PayrollCalculate() {
                                                 >
                                                     <Eye className="h-4 w-4 mr-1" />
                                                     ดูผลการคำนวณ
+                                                </Button>
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-9 px-4 text-sm border-blue-300 text-blue-600 hover:bg-blue-50"
+                                                    onClick={handleExportBank}
+                                                >
+                                                    <Building2 className="h-4 w-4 mr-1" />
+                                                    Export Bank File
+                                                </Button>
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-9 px-4 text-sm border-green-300 text-green-600 hover:bg-green-50"
+                                                    onClick={handleExportPND}
+                                                >
+                                                    <FileSpreadsheet className="h-4 w-4 mr-1" />
+                                                    Export PND 1
                                                 </Button>
                                                 <Button
                                                     variant="outline"
