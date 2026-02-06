@@ -164,7 +164,10 @@
         "assetManagement": "Asset Management",
         "helpdesk": "Helpdesk",
         "shiftScheduler": "Shift Scheduler",
-        "questManagement": "Quests & Badges"
+        "questManagement": "Quests & Badges",
+        "expenseManagement": "Expense Management",
+        "myExpenses": "My Expenses",
+        "expenseApprovals": "Expense Approvals"
     },
     "dashboard": {
         "title": "System Overview",
@@ -870,5 +873,48 @@
             "daysPerYearValue": "Days/Year",
             "statusLabel": "Status"
         }
+    },
+    "expense": {
+        "title": "Expense Management",
+        "subtitle": "Manage claims and reimbursements",
+        "newClaim": "New Claim",
+        "pendingClaims": "Pending Claims",
+        "approvedUnpaid": "Approved (Unpaid)",
+        "paidThisMonth": "Paid (This Month)",
+        "total": "Total",
+        "myRequests": "My Requests",
+        "approvals": "Approvals",
+        "noClaims": "No expense claims found.",
+        "createFirstClaim": "Create your first claim",
+        "receipt": "Receipt",
+        "employee": "Employee",
+        "date": "Date",
+        "category": "Category",
+        "description": "Description",
+        "amount": "Amount",
+        "noPendingApprovals": "No pending approvals found.",
+        "amountLabel": "Amount (THB)",
+        "descPlaceholder": "e.g. Lunch with client...",
+        "receiptOptional": "Receipt (Optional)",
+        "clickToUpload": "Click to upload receipt",
+        "submitClaim": "Submit Claim",
+        "submitSuccess": "Expense claim submitted successfully",
+        "submitError": "Failed to submit expense claim",
+        "statusUpdateSuccess": "Expense status updated",
+        "statusUpdateError": "Failed to update status",
+        "validationError": "Please fill in all required fields",
+        "cat": {
+            "travel": "Travel",
+            "food": "Food",
+            "officeSupplies": "Office Supplies",
+            "accommodation": "Accommodation",
+            "other": "Other"
+        }
+    },
+    "status": {
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "paid": "Paid",
+        "pending": "Pending"
     }
 }

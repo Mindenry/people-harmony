@@ -164,7 +164,10 @@
         "assetManagement": "จัดการทรัพย์สิน",
         "helpdesk": "ศูนย์ช่วยเหลือ",
         "shiftScheduler": "ตารางกะงาน",
-        "questManagement": "Quest & รางวัล"
+        "questManagement": "Quest & รางวัล",
+        "expenseManagement": "การจัดการค่าใช้จ่าย",
+        "myExpenses": "ค่าใช้จ่ายของฉัน",
+        "expenseApprovals": "อนุมัติค่าใช้จ่าย"
     },
     "dashboard": {
         "title": "ภาพรวมระบบ",
@@ -876,5 +879,48 @@
             "daysPerYearValue": "จำนวนวัน/ปี",
             "statusLabel": "สถานะ"
         }
+    },
+    "expense": {
+        "title": "การจัดการค่าใช้จ่าย",
+        "subtitle": "จัดการการเบิกจ่ายและการคืนเงิน",
+        "newClaim": "เบิกค่าใช้จ่ายใหม่",
+        "pendingClaims": "รออนุมัติ",
+        "approvedUnpaid": "อนุมัติแล้ว (รอจ่าย)",
+        "paidThisMonth": "จ่ายแล้ว (เดือนนี้)",
+        "total": "รวม",
+        "myRequests": "รายการของฉัน",
+        "approvals": "การอนุมัติ",
+        "noClaims": "ไม่พบรายการเบิกค่าใช้จ่าย",
+        "createFirstClaim": "สร้างรายการเบิกแรกของคุณ",
+        "receipt": "ใบเสร็จ",
+        "employee": "พนักงาน",
+        "date": "วันที่",
+        "category": "หมวดหมู่",
+        "description": "รายละเอียด",
+        "amount": "จำนวนเงิน",
+        "noPendingApprovals": "ไม่มีรายการรออนุมัติ",
+        "amountLabel": "จำนวนเงิน (บาท)",
+        "descPlaceholder": "เช่น ค่าอาหารกลางวันลูกค้า...",
+        "receiptOptional": "ใบเสร็จ (ไม่บังคับ)",
+        "clickToUpload": "คลิกเพื่ออัปโหลดใบเสร็จ",
+        "submitClaim": "ส่งรายการเบิก",
+        "submitSuccess": "ส่งรายการเบิกค่าใช้จ่ายสำเร็จ",
+        "submitError": "ไม่สามารถส่งรายการเบิกค่าใช้จ่ายได้",
+        "statusUpdateSuccess": "อัปเดตสถานะค่าใช้จ่ายสำเร็จ",
+        "statusUpdateError": "ไม่สามารถอัปเดตสถานะได้",
+        "validationError": "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน",
+        "cat": {
+            "travel": "การเดินทาง",
+            "food": "อาหาร",
+            "officeSupplies": "อุปกรณ์สำนักงาน",
+            "accommodation": "ที่พัก",
+            "other": "อื่นๆ"
+        }
+    },
+    "status": {
+        "approved": "อนุมัติ",
+        "rejected": "ไม่อนุมัติ",
+        "paid": "จ่ายแล้ว",
+        "pending": "รอดำเนินการ"
     }
 }

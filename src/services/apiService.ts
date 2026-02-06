@@ -300,6 +300,13 @@ export interface Expense {
   rejectionReason?: string;
   approverId?: number;
   createdAt: string;
+  user?: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    employeeId: string;
+    department?: string;
+  };
 }
 
 export const expenseApi = {
@@ -322,7 +329,7 @@ export const expenseApi = {
     return res.data;
   },
   updateStatus: async (id: number, status: string, rejectionReason?: string): Promise<Expense> => {
-    const res = await api.put(`/expenses/${id}/status`, { status, rejectionReason });
+    const res = await api.patch(`/expenses/${id}/status`, { status, rejectionReason });
     return res.data;
   }
 };
@@ -1470,6 +1477,14 @@ export interface OCRResult {
 }
 
 export const ocrApi = {
+  scanReceipt: async (file: File): Promise<{ success: boolean; text: string; amount: number; date: string }> => {
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await api.post('/ocr/scan-receipt', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
   scanIdCard: async (imageFile: File): Promise<OCRResult> => {
     const formData = new FormData();
     formData.append('image', imageFile);

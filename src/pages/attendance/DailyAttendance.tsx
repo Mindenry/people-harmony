@@ -208,6 +208,17 @@ export default function DailyAttendance() {
         return `${user.firstName} ${user.lastName}`;
     };
 
+    // Format full date helper
+    const formatFullDate = (dateStr: string) => {
+        try {
+            const date = new Date(dateStr);
+            const locale = i18n.language === 'th' ? th : enUS;
+            return format(date, 'EEEE d MMMM yyyy', { locale });
+        } catch {
+            return dateStr;
+        }
+    };
+
     // View detail handler
     const handleViewDetail = (record: AttendanceRecord) => {
         setSelectedRecord(record);
@@ -606,7 +617,7 @@ export default function DailyAttendance() {
                             <div className="space-y-3">
                                 <div className="flex justify-between py-2 border-b border-gray-100">
                                     <span className="text-gray-500">วันที่</span>
-                                    <span className="font-medium">{selectedRecord.date}</span>
+                                    <span className="font-medium">{formatFullDate(selectedRecord.date)}</span>
                                 </div>
                                 <div className="flex justify-between py-2 border-b border-gray-100">
                                     <span className="text-gray-500">ชั่วโมงทำงาน</span>

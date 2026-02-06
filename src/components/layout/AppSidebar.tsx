@@ -256,20 +256,8 @@ const navigation: NavItem[] = [
   {
     key: "menu.expenseManagement",
     icon: Receipt,
+    href: "/expenses/my-requests",
     allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
-    children: [
-       {
-         key: "menu.myExpenses",
-         icon: Wallet,
-         href: "/expenses/my-requests",
-       },
-       {
-         key: "menu.expenseApprovals",
-         icon: FileCheck,
-         href: "/expenses/approvals",
-         allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
-       }
-    ]
   },
 
   // 📦 ทรัพย์สิน (HR_ADMIN, CEO, MANAGER)
