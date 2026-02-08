@@ -166,7 +166,7 @@
         "expenseManagement": "Expense Management",
         "myExpenses": "My Expenses",
         "expenseApprovals": "Expense Approvals",
-        "kpiAnalytics": "KPI Analytics"
+        "employeePerformance": "Performance Evaluation"
     },
     "dashboard": {
         "title": "System Overview",

@@ -602,18 +602,6 @@ export default function Dashboard() {
 
 
 
-          <Link to="/payroll/payslip" className="group">
-            <Card className="border-amber-100 shadow-sm bg-gradient-to-br from-amber-50 to-white hover:shadow-md transition-all duration-300 hover:border-amber-200">
-              <CardContent className="p-4 text-center">
-                <div className="w-12 h-12 mx-auto mb-2 rounded-xl bg-amber-100 flex items-center justify-center group-hover:bg-amber-200 transition-colors">
-                  <svg className="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-                <p className="text-sm font-medium text-gray-700">{t('menu.payslip')}</p>
-              </CardContent>
-            </Card>
-          </Link>
         </div>
 
 

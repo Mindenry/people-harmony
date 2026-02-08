@@ -45,14 +45,10 @@ import ProbationManagement from "@/pages/probation/ProbationManagement";
 import ResignationManagement from "@/pages/resignation/ResignationManagement";
 import ApprovalList from "@/pages/approvals/ApprovalList";
 import ApprovalSettings from "@/pages/approvals/ApprovalSettings";
-import PayrollList from "@/pages/payroll/PayrollList";
-import Payslip from "@/pages/payroll/Payslip";
-import PayrollCalculate from "@/pages/payroll/PayrollCalculate";
 import DocumentCenter from "@/pages/DocumentCenter";
 import GovernmentDocs from "@/pages/documents/GovernmentDocs";
 import Certificates from "@/pages/documents/Certificates";
 import FormSettings from "@/pages/documents/FormSettings";
-import OrganizationSettings from "@/pages/settings/OrganizationSettings";
 import CompanySettings from "@/pages/settings/CompanySettings";
 import InviteMembers from "@/pages/settings/InviteMembers";
 import PrivacyPolicy from "@/pages/settings/PrivacyPolicy";
@@ -70,7 +66,7 @@ import AssetManagement from "@/pages/assets/AssetManagement";
 // import ShiftScheduler from "@/pages/shifts/ShiftScheduler";
 import ContractSign from "@/pages/contracts/ContractSign";
 import ExpensePage from "@/pages/expenses/ExpensePage";
-import KPIAnalytics from "@/pages/kpi/KPIAnalytics";
+import EmployeePerformance from "@/pages/kpi/EmployeePerformance";
 
 import NotFound from "@/pages/NotFound";
 
@@ -93,16 +89,10 @@ const pageTitles: Record<string, string> = {
   "/attendance/photos": "menu.shiftManagement",
   "/approvals": "menu.approvalRecords",
   "/approvals/settings": "menu.approvalSettings",
-  "/payroll/employees": "menu.employeeSalary",
-  "/payroll/items": "menu.payrollItems",
-  "/payroll/format": "menu.calculationFormat",
-  "/payroll/calculate": "menu.calculateSalary",
-  "/payroll/payslip": "menu.payslip",
   "/documents": "menu.documentDownloads",
   "/documents/government": "menu.governmentDocs",
   "/documents/certificates": "menu.certificates",
   "/documents/settings": "menu.formSettings",
-  "/settings/organization": "menu.organizationManagement",
   "/settings/company": "menu.companySettings",
   "/settings/privacy": "menu.privacyPolicy",
   "/settings/invite": "menu.inviteMembers",
@@ -112,7 +102,7 @@ const pageTitles: Record<string, string> = {
   "/ot/request": "menu.otRequest",
   "/ot/history": "menu.otHistory",
   "/operations": "menu.dailyOperations",
-  "/kpi/analytics": "menu.kpiAnalytics",
+  "/kpi/performance": "menu.employeePerformance",
 };
 
 function ProtectedRoute() {
@@ -226,11 +216,6 @@ const App = () => (
                 <Route path="/ot/request" element={<OTRequest />} />
                 <Route path="/ot/history" element={<OTHistory />} />
 
-                {/* Payroll */}
-                <Route path="/payroll" element={<PayrollList />} />
-                <Route path="/payroll/employees" element={<PayrollList />} />
-                <Route path="/payroll/calculate" element={<PayrollCalculate />} />
-                <Route path="/payroll/payslip" element={<Payslip />} />
 
                 {/* Documents */}
                 <Route path="/documents" element={<DocumentCenter />} />
@@ -242,8 +227,8 @@ const App = () => (
                 <Route path="/expenses/my-requests" element={<ExpensePage />} />
                 <Route path="/expenses/approvals" element={<ExpensePage />} />
                 
-                {/* KPI Analytics */}
-                <Route path="/kpi/analytics" element={<KPIAnalytics />} />
+                {/* Employee Performance */}
+                <Route path="/kpi/performance" element={<EmployeePerformance />} />
                 
                 <Route path="/documents/settings" element={<FormSettings />} />
 
@@ -252,7 +237,6 @@ const App = () => (
 
                 {/* Settings */}
 
-                <Route path="/settings/organization" element={<OrganizationSettings />} />
                 <Route path="/settings/company" element={<CompanySettings />} />
                 <Route path="/settings/privacy" element={<PrivacyPolicy />} />
                 <Route path="/settings/invite" element={<InviteMembers />} />

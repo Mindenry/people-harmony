@@ -165,51 +165,10 @@ export interface NewsItem {
   imageUrl?: string;
 }
 
-export interface PayrollRecord {
-  id: number;
-  employeeId: number;
-  employeeName: string;
-  period: string;
-  baseSalary: number;
-  allowances: number;
-  deductions: number;
-  overtime: number;
-  bonus: number;
-  netSalary: number;
-  status: "Draft" | "Calculated" | "Approved" | "Paid";
-  calculatedAt?: string;
-  paidAt?: string;
-}
 
 // ==================== API SERVICE ====================
 
 // Users/Employees
-export interface OrgChartNode {
-  id: number;
-  employeeId: string;
-  firstName: string;
-  lastName: string;
-  firstNameTh?: string;
-  lastNameTh?: string;
-  email?: string;
-  phone?: string;
-  role: string;
-  department?: string;
-  departmentId?: number;
-  position?: string;
-  positionId?: number;
-  profileImage?: string;
-  baseSalary?: number;
-  startDate?: string;
-  managerId?: number | null;
-  subordinates?: OrgChartNode[];
-}
-
-export interface OrgChartResponse {
-  tree: OrgChartNode;
-  totalEmployees: number;
-  totalDepartments: number;
-}
 
 export const userApi = {
   getAll: async (): Promise<Employee[]> => {
@@ -313,10 +272,6 @@ export const userApi = {
     });
     return res.data;
   },
-  getOrgChart: async (): Promise<OrgChartResponse> => {
-    const res = await api.get('/users/org-chart');
-    return res.data;
-  }
 };
 
 // ... existing code ...
@@ -1088,117 +1043,7 @@ export const resignationApi = {
   }
 };
 
-// Payroll Records
-export const payrollRecordApi = {
-  getAll: async (): Promise<PayrollRecord[]> => {
-    const res = await api.get('/payroll-records');
-    return res.data.map((p: any) => ({
-      id: p.id,
-      employeeId: p.userId,
-      employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
-      period: p.period,
-      baseSalary: p.baseSalary,
-      allowances: p.allowances,
-      deductions: p.deductions,
-      overtime: p.overtime,
-      bonus: p.bonus,
-      netSalary: p.netSalary,
-      status: p.status,
-      calculatedAt: p.calculatedAt ? p.calculatedAt.split('T')[0] : undefined,
-      paidAt: p.paidAt ? p.paidAt.split('T')[0] : undefined
-    }));
-  },
-  create: async (data: any): Promise<PayrollRecord> => {
-    const res = await api.post('/payroll-records', data);
-    return {
-      id: res.data.id,
-      employeeId: res.data.userId,
-      employeeName: "Unknown",
-      period: res.data.period,
-      baseSalary: res.data.baseSalary,
-      allowances: res.data.allowances,
-      deductions: res.data.deductions,
-      overtime: res.data.overtime,
-      bonus: res.data.bonus,
-      netSalary: res.data.netSalary,
-      status: res.data.status,
-      calculatedAt: res.data.calculatedAt ? res.data.calculatedAt.split('T')[0] : undefined,
-      paidAt: res.data.paidAt ? res.data.paidAt.split('T')[0] : undefined
-    };
-  },
-  update: async (id: number, data: any): Promise<PayrollRecord> => {
-    const res = await api.put(`/payroll-records/${id}`, data);
-    return {
-      id: res.data.id,
-      employeeId: res.data.userId,
-      employeeName: "Unknown",
-      period: res.data.period,
-      baseSalary: res.data.baseSalary,
-      allowances: res.data.allowances,
-      deductions: res.data.deductions,
-      overtime: res.data.overtime,
-      bonus: res.data.bonus,
-      netSalary: res.data.netSalary,
-      status: res.data.status,
-      calculatedAt: res.data.calculatedAt ? res.data.calculatedAt.split('T')[0] : undefined,
-      paidAt: res.data.paidAt ? res.data.paidAt.split('T')[0] : undefined
-    };
-  },
-  delete: async (id: number): Promise<void> => {
-    await api.delete(`/payroll-records/${id}`);
-  }
-};
 
-// Payroll (Payslips)
-export const payrollApi = {
-  getAll: async (): Promise<PayrollRecord[]> => {
-    const res = await api.get('/payroll');
-    return res.data;
-  },
-  exportBank: async (period: string, format: string = 'SCB'): Promise<Blob> => {
-    const res = await api.get(`/payroll/export/bank?period=${period}&format=${format}`, {
-      responseType: 'blob'
-    });
-    return res.data;
-  },
-  exportPND: async (year: number, month?: number): Promise<Blob> => {
-    const url = month 
-      ? `/payroll/export/pnd?year=${year}&month=${month}`
-      : `/payroll/export/pnd?year=${year}`;
-    const res = await api.get(url, {
-      responseType: 'blob'
-    });
-    return res.data;
-  }
-};
-
-// Organization/Company Settings
-export interface Organization {
-  id?: number;
-  companyName: string;
-  currency: string;
-  businessType?: string | null;
-  businessSize?: string | null;
-  taxPayerName?: string | null;
-  businessCode?: string | null;
-  taxIdNumber?: string | null;
-  fax?: string | null;
-  taxPayerContact?: string | null;
-  branch?: string | null;
-  employerAccountSocialSecurity?: string | null;
-  branchOrderSocialSecurity?: string | null;
-}
-
-export const organizationApi = {
-  get: async (): Promise<Organization> => {
-    const res = await api.get('/organization');
-    return res.data;
-  },
-  update: async (data: Partial<Organization>): Promise<Organization> => {
-    const res = await api.put('/organization', data);
-    return res.data;
-  }
-};
 
 // Company Config (for attendance settings)
 export interface CompanyConfig {
@@ -1230,201 +1075,6 @@ export const companyApi = {
   }
 };
 
-// Payslip Types
-export interface Payslip {
-  id: number;
-  userId: number;
-  user?: {
-    firstName: string;
-    lastName: string;
-    firstNameTh?: string;
-    lastNameTh?: string;
-    employeeId: string;
-  };
-  period: string;
-  month: number;
-  year: number;
-  fileName: string;
-  fileUrl: string;
-  documentType: 'PAYSLIP' | 'TAX' | 'BONUS';
-  generatedAt: string;
-  createdAt: string;
-}
-
-export interface PayslipFormTemplate {
-  id: string;
-  name: string;
-  type: string;
-  taxType: string;
-}
-
-// Payslip API
-export const payslipApi = {
-  // Get my payslips (for employees)
-  getMy: async (): Promise<Payslip[]> => {
-    const res = await api.get('/payroll/my');
-    return res.data.map((p: any) => ({
-      id: p.id,
-      userId: p.userId,
-      period: p.period,
-      month: p.month,
-      year: p.year,
-      fileName: p.fileName,
-      fileUrl: p.fileUrl.startsWith('http') ? p.fileUrl : `${FILE_BASE_URL}${p.fileUrl}`,
-      documentType: p.documentType,
-      generatedAt: p.generatedAt,
-      createdAt: p.createdAt
-    }));
-  },
-
-  // Get all payslips (for HR Admin)
-  getAll: async (): Promise<Payslip[]> => {
-    const res = await api.get('/payroll');
-    return res.data.map((p: any) => ({
-      id: p.id,
-      userId: p.userId,
-      user: p.user ? {
-        firstName: p.user.firstName,
-        lastName: p.user.lastName,
-        firstNameTh: p.user.firstNameTh,
-        lastNameTh: p.user.lastNameTh,
-        employeeId: p.user.employeeId
-      } : undefined,
-      period: p.period,
-      month: p.month,
-      year: p.year,
-      fileName: p.fileName,
-      fileUrl: p.fileUrl.startsWith('http') ? p.fileUrl : `${FILE_BASE_URL}${p.fileUrl}`,
-      documentType: p.documentType,
-      generatedAt: p.generatedAt,
-      createdAt: p.createdAt
-    }));
-  },
-
-  // Upload payslip
-  upload: async (file: File, data: {
-    userId: number;
-    period: string;
-    month: number;
-    year: number;
-    type?: 'PAYSLIP' | 'TAX' | 'BONUS';
-  }): Promise<Payslip> => {
-    const formData = new FormData();
-    formData.append('document', file);
-    formData.append('userId', data.userId.toString());
-    formData.append('period', data.period);
-    formData.append('month', data.month.toString());
-    formData.append('year', data.year.toString());
-    if (data.type) {
-      formData.append('type', data.type);
-    }
-
-    const res = await api.post('/payroll/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-
-    return {
-      id: res.data.id,
-      userId: res.data.userId,
-      period: res.data.period,
-      month: res.data.month,
-      year: res.data.year,
-      fileName: res.data.fileName,
-      fileUrl: res.data.fileUrl.startsWith('http') ? res.data.fileUrl : `http://localhost:5001${res.data.fileUrl}`,
-      documentType: res.data.documentType,
-      generatedAt: res.data.generatedAt,
-      createdAt: res.data.createdAt
-    };
-  },
-
-  // Download payslip
-  download: async (id: number): Promise<Blob> => {
-    const res = await api.get(`/payroll/${id}/download`, {
-      responseType: 'blob',
-      validateStatus: (status) => status < 500 // Don't throw on 4xx, we'll handle it
-    });
-
-    // Check if response is an error (JSON blob)
-    if (res.status >= 400) {
-      try {
-        const text = await res.data.text();
-        const error = JSON.parse(text);
-        throw new Error(error.message || 'Download failed');
-      } catch (parseError) {
-        throw new Error('Download failed');
-      }
-    }
-
-    // Return the blob
-    return res.data;
-  },
-
-  // Generate payslip PDF from payroll record
-  generate: async (recordId: number): Promise<{ payroll: Payslip; downloadUrl: string }> => {
-    const res = await api.post('/payroll/generate', { recordId });
-    return {
-      payroll: {
-        id: res.data.payroll.id,
-        userId: res.data.payroll.userId,
-        period: res.data.payroll.period,
-        month: res.data.payroll.month,
-        year: res.data.payroll.year,
-        fileName: res.data.payroll.fileName,
-        fileUrl: res.data.payroll.fileUrl.startsWith('http') ? res.data.payroll.fileUrl : `http://localhost:5001${res.data.payroll.fileUrl}`,
-        documentType: res.data.payroll.documentType,
-        generatedAt: res.data.payroll.generatedAt,
-        createdAt: res.data.payroll.createdAt
-      },
-      downloadUrl: res.data.downloadUrl
-    };
-  },
-
-  // Generate bulk payslips
-  generateBulk: async (recordIds: number[], period?: string): Promise<{
-    success: number;
-    failed: number;
-    results: Array<{ recordId: number; payrollId: number; employeeId: string; employeeName: string }>;
-    errors: Array<{ recordId: number; error: string }>;
-  }> => {
-    const res = await api.post('/payroll/generate/bulk', { recordIds, period });
-    return res.data;
-  },
-
-  // Delete payslip
-  delete: async (id: number): Promise<void> => {
-    await api.delete(`/payroll/${id}`);
-  },
-
-  // Send payslip to employee
-  send: async (id: number): Promise<Payslip> => {
-    const res = await api.post(`/payroll/${id}/send`);
-    return {
-      id: res.data.payroll.id,
-      userId: res.data.payroll.userId,
-      period: res.data.payroll.period,
-      month: res.data.payroll.month,
-      year: res.data.payroll.year,
-      fileName: res.data.payroll.fileName,
-      fileUrl: res.data.payroll.fileUrl.startsWith('http') ? res.data.payroll.fileUrl : `http://localhost:5001${res.data.payroll.fileUrl}`,
-      documentType: res.data.payroll.documentType,
-      generatedAt: res.data.payroll.generatedAt,
-      createdAt: res.data.payroll.createdAt
-    };
-  },
-
-  // Send bulk payslips
-  sendBulk: async (payslipIds: number[]): Promise<{
-    success: number;
-    failed: number;
-    results: Array<{ payslipId: number; userId: number; employeeName: string }>;
-    errors: Array<{ payslipId: number; error: string }>;
-  }> => {
-    const res = await api.post('/payroll/send/bulk', { payslipIds });
-    return res.data;
-  }
-};
 
 // ==================== NOTIFICATION API ====================
 export interface Notification {
@@ -1725,35 +1375,6 @@ export interface EmployeeKPI {
   }>;
 }
 
-export interface PayrollKPI {
-  summary: {
-    totalRecords: number;
-    totalBaseSalary: number;
-    totalAllowances: number;
-    totalDeductions: number;
-    totalOvertime: number;
-    totalBonus: number;
-    totalNetSalary: number;
-    avgNetSalary: number;
-  };
-  departmentBreakdown: Array<{
-    department: string;
-    count: number;
-    totalSalary: number;
-    avgSalary: number;
-    percentage: number;
-  }>;
-  monthlyTrend: Array<{
-    month: string;
-    count: number;
-    totalSalary: number;
-  }>;
-  salaryDistribution: Array<{
-    range: string;
-    count: number;
-    percentage: number;
-  }>;
-}
 
 export interface LeaveKPI {
   summary: {
@@ -1792,7 +1413,6 @@ export interface DashboardKPI {
   attendance: any;
   expense: any;
   employee: any;
-  payroll: any;
   leave: any;
 }
 
@@ -1828,16 +1448,6 @@ export const kpiApi = {
     return res.data;
   },
   
-  getPayrollKPI: async (params?: { startDate?: string; endDate?: string; departmentId?: number }): Promise<PayrollKPI> => {
-    const queryParams = new URLSearchParams();
-    if (params?.startDate) queryParams.append('startDate', params.startDate);
-    if (params?.endDate) queryParams.append('endDate', params.endDate);
-    if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
-    
-    const url = `/kpi/payroll${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
-    const res = await api.get(url);
-    return res.data;
-  },
   
   getLeaveKPI: async (params?: { startDate?: string; endDate?: string; departmentId?: number }): Promise<LeaveKPI> => {
     const queryParams = new URLSearchParams();
@@ -1896,6 +1506,137 @@ export const aiAnalysisApi = {
     if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
     
     const url = `/ai/insights${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data;
+  }
+};
+
+// Employee Performance KPI (AI-Powered)
+export interface PerformanceMetrics {
+  workingDays: number;
+  presentCount: number;
+  lateCount: number;
+  absentCount: number;
+  leaveDays: number;
+  expenseAmount: number;
+  expenseCount: number;
+  otHours: number;
+  attendanceRate: number;
+}
+
+export interface PerformanceInsight {
+  type: 'success' | 'warning' | 'critical' | 'info';
+  title: string;
+  titleTh: string;
+  description: string;
+  descriptionTh: string;
+  recommendation: string;
+  recommendationTh: string;
+  actionable: boolean;
+  actionItems?: string[];
+  actionItemsTh?: string[];
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  data?: any;
+}
+
+export interface PerformanceScore {
+  attendanceScore: number;
+  punctualityScore: number;
+  leaveScore: number;
+  expenseScore: number;
+  otScore: number;
+  productivityScore: number;
+  overallScore: number;
+  grade: 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
+  insights: string[]; // Simple string array for backward compatibility
+  enhancedInsights?: PerformanceInsight[]; // Enhanced insights with actionable items
+  trends: {
+    attendance: 'improving' | 'stable' | 'declining';
+    productivity: 'improving' | 'stable' | 'declining';
+  };
+}
+
+export interface EmployeePerformance {
+  employee: {
+    id: number;
+    employeeId: string;
+    name: string;
+    nameTh: string;
+    department: string;
+    position: string;
+    profileImage?: string;
+    role: string;
+  };
+  metrics: PerformanceMetrics;
+  performance: PerformanceScore;
+}
+
+export interface EmployeePerformanceResponse {
+  period: {
+    start: string;
+    end: string;
+  };
+  summary: {
+    totalEmployees: number;
+    avgScore: number;
+    gradeDistribution: {
+      S: number;
+      A: number;
+      B: number;
+      C: number;
+      D: number;
+      F: number;
+    };
+  };
+  employees: EmployeePerformance[];
+}
+
+export interface EmployeePerformanceDetail {
+  employee: {
+    id: number;
+    employeeId: string;
+    name: string;
+    nameTh: string;
+    department: string;
+    position: string;
+    profileImage?: string;
+    role: string;
+    startDate: string;
+  };
+  monthlyData: Array<{
+    month: string;
+    monthName: string;
+    metrics: PerformanceMetrics;
+    performance: PerformanceScore;
+  }>;
+}
+
+export const employeePerformanceApi = {
+  getAll: async (params?: { 
+    userId?: number; 
+    startDate?: string; 
+    endDate?: string; 
+    departmentId?: number 
+  }): Promise<EmployeePerformanceResponse> => {
+    const queryParams = new URLSearchParams();
+    if (params?.userId) queryParams.append('userId', params.userId.toString());
+    if (params?.startDate) queryParams.append('startDate', params.startDate);
+    if (params?.endDate) queryParams.append('endDate', params.endDate);
+    if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
+    
+    const url = `/kpi/performance${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data;
+  },
+  getDetail: async (id: number, params?: { 
+    startDate?: string; 
+    endDate?: string 
+  }): Promise<EmployeePerformanceDetail> => {
+    const queryParams = new URLSearchParams();
+    if (params?.startDate) queryParams.append('startDate', params.startDate);
+    if (params?.endDate) queryParams.append('endDate', params.endDate);
+    
+    const url = `/kpi/performance/${id}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
     const res = await api.get(url);
     return res.data;
   }

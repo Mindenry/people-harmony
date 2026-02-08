@@ -42,6 +42,7 @@ import {
   FileSpreadsheet,
   UserSearch,
   BarChart3,
+  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -67,12 +68,11 @@ const navigation: NavItem[] = [
     href: "/",
   },
 
-  // 📈 KPI วิเคราะห์ (HR_ADMIN, CEO, MANAGER)
+  // 🎯 ประเมินประสิทธิภาพ - ทุกคนดูได้
   {
-    key: "menu.kpiAnalytics",
-    icon: BarChart3,
-    href: "/kpi/analytics",
-    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
+    key: "menu.employeePerformance",
+    icon: Target,
+    href: "/kpi/performance",
   },
 
   // 🏢 โครงสร้างองค์กร (HR_ADMIN, CEO)
@@ -205,32 +205,6 @@ const navigation: NavItem[] = [
     ],
   },
 
-  // 💰 เงินเดือน (HR_ADMIN, CEO) - ลดรายการให้เหลือแค่ที่จำเป็น
-  {
-    key: "menu.payroll",
-    icon: CreditCard,
-    allowedRoles: ["HR_ADMIN", "CEO"],
-    children: [
-      {
-        key: "menu.employeeSalary",
-        icon: Users,
-        href: "/payroll",
-        allowedRoles: ["HR_ADMIN", "CEO"],
-      },
-      {
-        key: "menu.calculateSalary",
-        icon: Calculator,
-        href: "/payroll/calculate",
-        allowedRoles: ["HR_ADMIN", "CEO"],
-      },
-      {
-        key: "menu.payslip",
-        icon: Send,
-        href: "/payroll/payslip",
-        allowedRoles: ["HR_ADMIN", "CEO"],
-      },
-    ],
-  },
 
   // 📄 เอกสาร (HR_ADMIN, CEO)
   {

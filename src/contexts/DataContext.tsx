@@ -171,21 +171,6 @@ export interface NewsItem {
     imageUrl?: string;
 }
 
-export interface PayrollRecord {
-    id: number;
-    employeeId: number;
-    employeeName: string;
-    period: string;
-    baseSalary: number;
-    allowances: number;
-    deductions: number;
-    overtime: number;
-    bonus: number;
-    netSalary: number;
-    status: "Draft" | "Calculated" | "Approved" | "Paid";
-    calculatedAt?: string;
-    paidAt?: string;
-}
 
 export interface OTRequest {
     id: number;
@@ -250,7 +235,6 @@ interface DataContextType {
     probations: Probation[];
     resignations: Resignation[];
     news: NewsItem[];
-    payrollRecords: PayrollRecord[];
     otRequests: OTRequest[];
     isLoading: boolean;
 
@@ -317,12 +301,6 @@ interface DataContextType {
     deleteNews: (id: number) => void;
     toggleNewsPinned: (id: number) => void;
 
-    // Payroll Actions
-    addPayrollRecord: (record: Omit<PayrollRecord, "id">) => void;
-    updatePayrollRecord: (id: number, data: Partial<PayrollRecord>) => void;
-    calculatePayroll: (employeeId: number, period: string, skipFetch?: boolean) => void;
-    approvePayroll: (id: number) => void;
-    markPayrollPaid: (id: number) => void;
 
     // OT Request Actions
     addOTRequest: (req: Omit<OTRequest, "id" | "status" | "createdAt">) => void;
@@ -363,7 +341,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [probations, setProbations] = useState<Probation[]>([]);
     const [resignations, setResignations] = useState<Resignation[]>([]);
     const [news, setNews] = useState<NewsItem[]>([]);
-    const [payrollRecords, setPayrollRecords] = useState<PayrollRecord[]>([]);
     const [otRequests, setOTRequests] = useState<OTRequest[]>([]);
     const [overtimeRules, setOvertimeRules] = useState<OvertimeRule[]>([]);
     const [retroactivePolicy, setRetroactivePolicy] = useState<RetroactivePolicy | null>(null);
@@ -395,7 +372,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
             const [
                 usersRes, deptRes, posRes, newsRes, leaveTypesRes, leavesRes, attRes,
-                payrollRes, probRes, resigRes, shiftRes, tgRes, otRes
+                probRes, resigRes, shiftRes, tgRes, otRes
             ] = await Promise.all([
                 api.get('/users').catch(() => ({ data: [] })),
                 api.get('/departments').catch(() => ({ data: [] })),
@@ -407,7 +384,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     console.error('Failed to fetch attendance:', err);
                     return { data: [] };
                 }),
-                api.get('/payroll-records').catch(() => ({ data: [] })),
                 api.get('/probations').catch(() => ({ data: [] })),
                 api.get('/resignations').catch(() => ({ data: [] })),
                 api.get('/shifts').catch(() => ({ data: [] })),
@@ -500,24 +476,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             });
             setOTRequests(mappedOT);
 
-            // Payroll Records
-            if (payrollRes.data) {
-                setPayrollRecords(payrollRes.data.map((p: any) => ({
-                    id: p.id,
-                    employeeId: p.userId,
-                    employeeName: p.user ? `${p.user.firstName} ${p.user.lastName}` : "Unknown",
-                    period: p.period,
-                    baseSalary: p.baseSalary,
-                    allowances: p.allowances,
-                    deductions: p.deductions,
-                    overtime: p.overtime,
-                    bonus: p.bonus,
-                    netSalary: p.netSalary,
-                    status: p.status,
-                    calculatedAt: p.calculatedAt,
-                    paidAt: p.paidAt
-                })));
-            }
 
             // Resignations
             const mappedResig: Resignation[] = (resigRes.data || []).map((r: any) => ({
@@ -1061,89 +1019,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
         }
     };
-    const addPayrollRecord = () => { };
-    const updatePayrollRecord = async (id: number, data: Partial<PayrollRecord>) => {
-        try {
-            // Calculate netSalary if needed
-            const baseSalary = data.baseSalary ?? 0;
-            const allowances = data.allowances ?? 0;
-            const deductions = data.deductions ?? 0;
-            const overtime = data.overtime ?? 0;
-            const bonus = data.bonus ?? 0;
-            const netSalary = baseSalary + allowances + overtime + bonus - deductions;
-
-            const updateData: any = {};
-            if (data.baseSalary !== undefined) updateData.baseSalary = data.baseSalary;
-            if (data.allowances !== undefined) updateData.allowances = data.allowances;
-            if (data.deductions !== undefined) updateData.deductions = data.deductions;
-            if (data.overtime !== undefined) updateData.overtime = data.overtime;
-            if (data.bonus !== undefined) updateData.bonus = data.bonus;
-            if (data.status !== undefined) updateData.status = data.status;
-
-            // Always update netSalary when other fields change
-            updateData.netSalary = netSalary;
-
-            await api.put(`/payroll-records/${id}`, updateData);
-            toast.success("อัปเดตข้อมูลเงินเดือนเรียบร้อย");
-            fetchData();
-        } catch (e: any) {
-            console.error("Update payroll record error:", e);
-            toast.error(e.response?.data?.message || "อัปเดตไม่สำเร็จ");
-        }
-    };
-    const calculatePayroll = async (employeeId: number, period: string, skipFetch = false) => {
-        try {
-            const emp = employees.find(e => e.id === employeeId);
-            if (!emp) {
-                if (!skipFetch) toast.error("ไม่พบข้อมูลพนักงาน");
-                return;
-            }
-
-            // Check if payroll record already exists for this period
-            const existingRecord = payrollRecords.find(
-                record => record.employeeId === employeeId && record.period === period
-            );
-
-            if (existingRecord) {
-                // Recalculate existing record - use employee's current salary as base if not manually edited
-                // Backend will use user's baseSalary from User table if baseSalary is not provided
-                await api.post('/payroll-records', {
-                    userId: employeeId,
-                    period: period,
-                    // Don't send baseSalary - let backend get it from User table
-                    allowances: existingRecord.allowances || 0,
-                    deductions: existingRecord.deductions || 0,
-                    bonus: existingRecord.bonus || 0,
-                    overtime: existingRecord.overtime || 0,
-                    status: existingRecord.status || 'Draft'
-                });
-            } else {
-                // Create new record - backend will get baseSalary from User table automatically
-                await api.post('/payroll-records', {
-                    userId: employeeId,
-                    period: period,
-                    // Don't send baseSalary - let backend get it from User table
-                    allowances: 0,
-                    deductions: 0,
-                    bonus: 0,
-                    overtime: 0,
-                    status: 'Draft'
-                });
-            }
-
-            if (!skipFetch) {
-                fetchData();
-                toast.success(`คำนวณเงินเดือนสำหรับ ${emp.nameTh || emp.name} เรียบร้อย`);
-            }
-        } catch (e: any) {
-            console.error("Calculation failed", e);
-            if (!skipFetch) {
-                toast.error(e.response?.data?.message || "คำนวณเงินเดือนไม่สำเร็จ");
-            }
-        }
-    };
-    const approvePayroll = () => { };
-    const markPayrollPaid = () => { };
 
     // Overtime Rules
     const addOvertimeRule = async (rule: Omit<OvertimeRule, "id">) => {
@@ -1168,7 +1043,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return (
         <DataContext.Provider value={{
-            employees, users: employees, departments, positions, leaveTypes, leaveRequests, attendances, shifts, timeGroups, approvals, probations, resignations, news, payrollRecords, otRequests,
+            employees, users: employees, departments, positions, leaveTypes, leaveRequests, attendances, shifts, timeGroups, approvals, probations, resignations, news, otRequests,
             overtimeRules, retroactivePolicy, leaveQuotas, isLoading,
             addEmployee, updateEmployee, deleteEmployee,
             addDepartment, updateDepartment, deleteDepartment,
@@ -1181,7 +1056,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             addProbation, updateProbation, deleteProbation, evaluateProbation,
             addResignation, updateResignation, deleteResignation, updateResignationStatus, updateResignationChecklist,
             addNews, updateNews, deleteNews, toggleNewsPinned,
-            addPayrollRecord, updatePayrollRecord, calculatePayroll, approvePayroll, markPayrollPaid,
             addOTRequest, updateOTStatus,
             addOvertimeRule, updateOvertimeRule, deleteOvertimeRule,
             updateRetroactivePolicy,
