@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+// Get API URL from environment variable, fallback to localhost for development
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api';
+
 const api = axios.create({
-    baseURL: 'http://localhost:5001/api', // Web can access localhost
+    baseURL: API_BASE_URL,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -13,10 +16,13 @@ api.interceptors.request.use(
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
-        console.log('API Request:', config.method?.toUpperCase(), config.url, { 
-            hasToken: !!token,
-            baseURL: config.baseURL 
-        });
+        // Only log in development
+        if (import.meta.env.DEV) {
+            console.log('API Request:', config.method?.toUpperCase(), config.url, { 
+                hasToken: !!token,
+                baseURL: config.baseURL 
+            });
+        }
         return config;
     },
     (error) => {

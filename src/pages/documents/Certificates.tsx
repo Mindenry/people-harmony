@@ -95,7 +95,8 @@ export default function Certificates() {
 
     const handleDownload = (url?: string) => {
         if (!url) return;
-        window.open(`http://localhost:5001${url}`, '_blank');
+        const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5001';
+        window.open(`${baseUrl}${url}`, '_blank');
     };
 
     const getStatusBadge = (status: string) => {

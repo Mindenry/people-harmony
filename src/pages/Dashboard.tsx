@@ -293,7 +293,7 @@ export default function Dashboard() {
     }
 
     // 4. Asset Return Alert (mock - would need asset data)
-    const resignedWithAssets = resignations.filter(r => 
+    const resignedWithAssets = resignations.filter(r =>
       r.status === 'Approved' || r.status === 'Pending'
     ).slice(0, 3);
 
@@ -307,27 +307,6 @@ export default function Dashboard() {
         link: '/assets',
         icon: Package,
         count: resignedWithAssets.length,
-      });
-    }
-
-    // 5. Old Tickets
-    const oldTickets = leaveRequests.filter(l => {
-      const created = new Date(l.createdAt);
-      const today = new Date();
-      const daysOld = Math.ceil((today.getTime() - created.getTime()) / (1000 * 60 * 60 * 24));
-      return daysOld > 7 && l.status === 'Pending';
-    });
-
-    if (oldTickets.length > 0) {
-      insights.push({
-        type: 'ticket',
-        severity: 'low',
-        title: `คำขอ ${oldTickets.length} รายการ ค้างนานกว่า 7 วัน`,
-        description: `ควรตรวจสอบและดำเนินการ`,
-        action: 'ตรวจสอบคำขอ',
-        link: '/approvals',
-        icon: FileCheck,
-        count: oldTickets.length,
       });
     }
 
@@ -413,12 +392,12 @@ export default function Dashboard() {
                                     {notification.title}
                                   </p>
                                   <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap ${notification.type === 'approval' || notification.type === 'leave'
-                                      ? 'bg-orange-100 text-orange-700'
-                                      : notification.type === 'attendance'
-                                        ? 'bg-blue-100 text-blue-700'
-                                        : notification.type === 'news'
-                                          ? 'bg-green-100 text-green-700'
-                                          : 'bg-gray-100 text-gray-700'
+                                    ? 'bg-orange-100 text-orange-700'
+                                    : notification.type === 'attendance'
+                                      ? 'bg-blue-100 text-blue-700'
+                                      : notification.type === 'news'
+                                        ? 'bg-green-100 text-green-700'
+                                        : 'bg-gray-100 text-gray-700'
                                     }`}>
                                     {notification.type}
                                   </span>
@@ -567,7 +546,7 @@ export default function Dashboard() {
                     medium: 'text-orange-600',
                     low: 'text-yellow-600',
                   };
-                  
+
                   return (
                     <Link
                       key={index}
@@ -610,19 +589,6 @@ export default function Dashboard() {
 
         {/* Quick Actions - New Features */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <Link to="/organization/chart" className="group">
-            <Card className="border-indigo-100 shadow-sm bg-gradient-to-br from-indigo-50 to-white hover:shadow-md transition-all duration-300 hover:border-indigo-200">
-              <CardContent className="p-4 text-center">
-                <div className="w-12 h-12 mx-auto mb-2 rounded-xl bg-indigo-100 flex items-center justify-center group-hover:bg-indigo-200 transition-colors">
-                  <svg className="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-                <p className="text-sm font-medium text-gray-700">{t('menu.orgChart')}</p>
-              </CardContent>
-            </Card>
-          </Link>
-
           <Link to="/assets" className="group">
             <Card className="border-emerald-100 shadow-sm bg-gradient-to-br from-emerald-50 to-white hover:shadow-md transition-all duration-300 hover:border-emerald-200">
               <CardContent className="p-4 text-center">

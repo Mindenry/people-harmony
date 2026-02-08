@@ -41,6 +41,7 @@ import {
   Send,
   FileSpreadsheet,
   UserSearch,
+  BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,14 @@ const navigation: NavItem[] = [
     href: "/",
   },
 
+  // 📈 KPI วิเคราะห์ (HR_ADMIN, CEO, MANAGER)
+  {
+    key: "menu.kpiAnalytics",
+    icon: BarChart3,
+    href: "/kpi/analytics",
+    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
+  },
+
   // 🏢 โครงสร้างองค์กร (HR_ADMIN, CEO)
   {
     key: "menu.organization",
@@ -82,12 +91,6 @@ const navigation: NavItem[] = [
         key: "menu.positionManagement",
         icon: Medal,
         href: "/organization/positions",
-        allowedRoles: ["HR_ADMIN", "CEO"],
-      },
-      {
-        key: "menu.orgChart",
-        icon: GitBranch,
-        href: "/organization/chart",
         allowedRoles: ["HR_ADMIN", "CEO"],
       },
     ],
@@ -244,11 +247,6 @@ const navigation: NavItem[] = [
         icon: FileCheck,
         href: "/documents/certificates",
       },
-      {
-        key: "menu.myRequests",
-        icon: FileDown,
-        href: "/documents/my-requests",
-      },
     ],
   },
   
@@ -374,6 +372,10 @@ function SidebarItem({ item, isCollapsed, onToggle, isOpen, onOpenChange, itemKe
   // Custom active logic to handle overlapping paths (e.g. /employees and /employees/probation)
   const isItemActive = (href: string, pathname: string) => {
     if (pathname === href) return true;
+    // Special handling for expenses routes
+    if (href === '/expenses/my-requests') {
+      return pathname.startsWith('/expenses');
+    }
     if (pathname.startsWith(href + '/')) {
       // Exclude conflicts where a parent path matches a sibling's path
       if (href === '/employees') {

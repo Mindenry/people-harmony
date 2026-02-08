@@ -75,7 +75,8 @@ export default function Profile() {
       setIsUploading(true);
       try {
         const imageUrl = await uploadApi.upload(file, 'image');
-        const res = await api.put(`/users/${user?.id}`, { profileImage: imageUrl.replace('http://localhost:5001', '') });
+        const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5001';
+        const res = await api.put(`/users/${user?.id}`, { profileImage: imageUrl.replace(baseUrl, '') });
         return res.data;
       } finally {
         setIsUploading(false);

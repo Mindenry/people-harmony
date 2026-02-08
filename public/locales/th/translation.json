@@ -158,16 +158,15 @@
         "payrollDashboard": "ภาพรวมเงินเดือน",
         "payslipDistribution": "นำส่งสลิปเงินเดือน",
         "taxDocuments": "เอกสารภาษี",
-        "myRequests": "คำขอของฉัน",
         "approvals": "รายการอนุมัติ",
-        "orgChart": "ผังองค์กร",
         "assetManagement": "จัดการทรัพย์สิน",
         "helpdesk": "ศูนย์ช่วยเหลือ",
         "shiftScheduler": "ตารางกะงาน",
         "questManagement": "Quest & รางวัล",
         "expenseManagement": "การจัดการค่าใช้จ่าย",
         "myExpenses": "ค่าใช้จ่ายของฉัน",
-        "expenseApprovals": "อนุมัติค่าใช้จ่าย"
+        "expenseApprovals": "อนุมัติค่าใช้จ่าย",
+        "kpiAnalytics": "KPI วิเคราะห์ข้อมูล"
     },
     "dashboard": {
         "title": "ภาพรวมระบบ",

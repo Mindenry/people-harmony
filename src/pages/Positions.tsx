@@ -9,10 +9,13 @@ import {
   Briefcase,
   Users,
   TrendingUp,
+  Crown,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
   TooltipContent,
@@ -38,12 +41,61 @@ import {
 } from "@/components/ui/select";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
-
-import { useData, Position as ContextPosition } from "@/contexts/DataContext";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { positionApi, departmentApi, Position } from "@/services/apiService";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function Positions() {
   const { t } = useTranslation();
-  const { positions, addPosition, updatePosition, deletePosition, departments } = useData();
+  const queryClient = useQueryClient();
+
+  const { data: positions = [], isLoading: isPositionsLoading } = useQuery({
+    queryKey: ['positions'],
+    queryFn: positionApi.getAll
+  });
+
+  const { data: departments = [], isLoading: isDepartmentsLoading } = useQuery({
+    queryKey: ['departments'],
+    queryFn: departmentApi.getAll
+  });
+
+  const createMutation = useMutation({
+    mutationFn: positionApi.create,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['positions'] });
+      toast.success('เพิ่มตำแหน่งงานเรียบร้อย');
+    },
+    onError: () => toast.error('ไม่สามารถเพิ่มตำแหน่งงานได้')
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: any }) => positionApi.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['positions'] });
+      toast.success('อัปเดตตำแหน่งงานเรียบร้อย');
+    },
+    onError: () => toast.error('ไม่สามารถอัปเดตตำแหน่งงานได้')
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: positionApi.delete,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['positions'] });
+      toast.success('ลบตำแหน่งงานเรียบร้อย');
+    },
+    onError: () => toast.error('ไม่สามารถลบตำแหน่งงานได้')
+  });
+
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState("10");
   const [currentPage, setCurrentPage] = useState(1);
@@ -54,63 +106,92 @@ export default function Positions() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   // Selection State
-  const [selectedPosition, setSelectedPosition] = useState<ContextPosition | null>(null);
+  const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
 
   // Form State
   const [formData, setFormData] = useState({
     name: "",
     nameTh: "",
-    departmentId: 0
+    departmentId: 0,
+    level: 1,
+    isManager: false,
   });
 
   const { user } = useAuth();
 
+  const isManagerPosition = (pos: Position) => {
+    return (
+      pos.level >= 5 ||
+      pos.name?.toLowerCase().includes('manager') ||
+      pos.name?.toLowerCase().includes('head') ||
+      pos.name?.toLowerCase().includes('director') ||
+      pos.name?.toLowerCase().includes('chief') ||
+      pos.nameTh?.toLowerCase().includes('ผู้จัดการ') ||
+      pos.nameTh?.toLowerCase().includes('หัวหน้า') ||
+      pos.nameTh?.toLowerCase().includes('ผู้อำนวยการ')
+    );
+  };
+
   const handleAddPosition = () => {
-    if (!formData.name) return;
-    addPosition({
+    if (!formData.name) {
+      toast.error('กรุณากรอกชื่อตำแหน่ง');
+      return;
+    }
+    
+    const level = formData.isManager ? 5 : formData.level;
+    
+    createMutation.mutate({
       name: formData.name,
       nameTh: formData.nameTh || formData.name,
       departmentId: formData.departmentId || (departments[0]?.id || 1),
-      departmentName: departments.find(d => d.id === formData.departmentId)?.name || "",
-      level: 1,
+      level: level,
     });
+    
     setIsAddDialogOpen(false);
-    setFormData({ name: "", nameTh: "", departmentId: 0 });
+    setFormData({ name: "", nameTh: "", departmentId: 0, level: 1, isManager: false });
   };
 
   const handleEditPosition = () => {
     if (selectedPosition && formData.name) {
-      updatePosition(selectedPosition.id, {
-        name: formData.name,
-        nameTh: formData.nameTh,
-        departmentId: formData.departmentId,
-        departmentName: departments.find(d => d.id === formData.departmentId)?.name || "",
+      const level = formData.isManager ? 5 : formData.level;
+      
+      updateMutation.mutate({
+        id: selectedPosition.id,
+        data: {
+          name: formData.name,
+          nameTh: formData.nameTh,
+          departmentId: formData.departmentId,
+          level: level,
+        }
       });
+      
       setIsEditDialogOpen(false);
       setSelectedPosition(null);
-      setFormData({ name: "", nameTh: "", departmentId: 0 });
+      setFormData({ name: "", nameTh: "", departmentId: 0, level: 1, isManager: false });
     }
   };
 
   const handleDeletePosition = () => {
     if (selectedPosition) {
-      deletePosition(selectedPosition.id);
+      deleteMutation.mutate(selectedPosition.id);
       setIsDeleteDialogOpen(false);
       setSelectedPosition(null);
     }
   };
 
-  const openEditDialog = (pos: ContextPosition) => {
+  const openEditDialog = (pos: Position) => {
     setSelectedPosition(pos);
     setFormData({
       name: pos.name,
       nameTh: pos.nameTh || "",
-      departmentId: pos.departmentId
+      departmentId: pos.departmentId,
+      level: pos.level || 1,
+      isManager: isManagerPosition(pos),
     });
     setIsEditDialogOpen(true);
   };
 
-  const openDeleteDialog = (pos: ContextPosition) => {
+  const openDeleteDialog = (pos: Position) => {
     setSelectedPosition(pos);
     setIsDeleteDialogOpen(true);
   };
@@ -119,9 +200,13 @@ export default function Positions() {
     .filter(
       (pos) =>
         pos.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        pos.nameTh.toLowerCase().includes(searchTerm.toLowerCase())
+        pos.nameTh?.toLowerCase().includes(searchTerm.toLowerCase())
     )
-    .sort((a, b) => a.id - b.id); // Sort by id for stable ordering
+    .sort((a, b) => {
+      // Sort by level (higher first), then by name
+      if (b.level !== a.level) return b.level - a.level;
+      return a.name.localeCompare(b.name);
+    });
 
   // Pagination Logic
   const totalPages = Math.ceil(filtersPositions.length / Number(itemsPerPage));
@@ -129,6 +214,14 @@ export default function Positions() {
     (currentPage - 1) * Number(itemsPerPage),
     currentPage * Number(itemsPerPage)
   );
+
+  if (isPositionsLoading || isDepartmentsLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
@@ -166,7 +259,7 @@ export default function Positions() {
               <div>
                 <p className="text-sm text-gray-600 font-medium">{t('positions.stats.employees')}</p>
                 <p className="text-2xl font-bold text-gray-800">
-                  {positions.reduce((sum, p) => sum + p.employeeCount, 0)}
+                  {positions.reduce((sum, p) => sum + (p.employeeCount || 0), 0)}
                 </p>
               </div>
             </CardContent>
@@ -174,18 +267,20 @@ export default function Positions() {
 
           <Card className="border-orange-200/50 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-orange-50/30">
             <CardContent className="p-4 flex items-center gap-4">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <TrendingUp className="h-6 w-6 text-green-600" />
+              <div className="p-3 bg-yellow-100 rounded-lg">
+                <Crown className="h-6 w-6 text-yellow-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-600 font-medium">{t('positions.stats.topRank')}</p>
-                <p className="text-2xl font-bold text-gray-800">10</p>
+                <p className="text-sm text-gray-600 font-medium">ตำแหน่งหัวหน้า</p>
+                <p className="text-2xl font-bold text-gray-800">
+                  {positions.filter(p => isManagerPosition(p)).length}
+                </p>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Main Content Card - Clean White Style */}
+        {/* Main Content Card */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[600px] flex flex-col">
 
           {/* Top Action Section */}
@@ -228,33 +323,64 @@ export default function Positions() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>{t('positions.form.nameTh') || "ชื่อตำแหน่ง (ไทย)"}</Label>
+                        <Label>ชื่อตำแหน่ง (ไทย)</Label>
                         <Input
-                          placeholder="Ex. โปรแกรมเมอร์"
+                          placeholder="เช่น โปรแกรมเมอร์, ผู้จัดการ"
                           value={formData.nameTh}
                           onChange={(e) => setFormData({ ...formData, nameTh: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>{t('departments.title')}</Label>
+                        <Label>แผนก</Label>
                         <Select
                           value={String(formData.departmentId)}
                           onValueChange={(v) => setFormData({ ...formData, departmentId: Number(v) })}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select Department" />
+                            <SelectValue placeholder="เลือกแผนก" />
                           </SelectTrigger>
                           <SelectContent>
                             {departments.map(d => (
-                              <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
+                              <SelectItem key={d.id} value={String(d.id)}>
+                                {d.nameTh || d.name}
+                              </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
                       </div>
+                      <div className="space-y-2">
+                        <Label>ระดับตำแหน่ง</Label>
+                        <Select
+                          value={String(formData.level)}
+                          onValueChange={(v) => setFormData({ ...formData, level: Number(v), isManager: Number(v) >= 5 })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="เลือกระดับ" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="1">1 - พนักงานทั่วไป</SelectItem>
+                            <SelectItem value="2">2 - พนักงานอาวุโส</SelectItem>
+                            <SelectItem value="3">3 - หัวหน้างาน</SelectItem>
+                            <SelectItem value="4">4 - ผู้จัดการ</SelectItem>
+                            <SelectItem value="5">5 - ผู้จัดการระดับสูง</SelectItem>
+                            <SelectItem value="6">6 - ผู้อำนวยการ</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {formData.level >= 5 && (
+                        <div className="flex items-center gap-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                          <Crown className="w-5 h-5 text-yellow-600" />
+                          <span className="text-sm text-yellow-800 font-medium">ตำแหน่งหัวหน้า</span>
+                        </div>
+                      )}
                     </div>
                     <DialogFooter>
-                      <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>{t('employees.dialog.actions.cancel')}</Button>
-                      <Button className="bg-orange-600 hover:bg-orange-700 text-white" onClick={handleAddPosition}>{t('employees.dialog.actions.save')}</Button>
+                      <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                        {t('employees.dialog.actions.cancel')}
+                      </Button>
+                      <Button className="bg-orange-600 hover:bg-orange-700 text-white" onClick={handleAddPosition}>
+                        {t('employees.dialog.actions.save')}
+                      </Button>
                     </DialogFooter>
                   </DialogContent>
                 </Dialog>
@@ -268,80 +394,104 @@ export default function Positions() {
               <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100">
                   <th className="px-6 py-4 w-[30%]">{t('positions.table.name')}</th>
-                  <th className="px-6 py-4 text-center w-[20%]">{t('positions.table.employees')}</th>
-                  <th className="px-6 py-4 w-[30%]">{t('positions.table.type')}</th>
+                  <th className="px-6 py-4 text-center w-[15%]">{t('positions.table.employees')}</th>
+                  <th className="px-6 py-4 w-[20%]">{t('positions.table.type')}</th>
+                  <th className="px-6 py-4 text-center w-[15%]">ระดับ</th>
                   <th className="px-6 py-4 text-center w-[20%]">{t('positions.table.manage')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 bg-white">
-                {/* Table Body */}
-                {paginatedPositions.map((pos) => (
-                  <tr
-                    key={pos.id}
-                    className="border-b border-gray-50 hover:bg-orange-50/30 transition-colors group"
-                  >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-xs uppercase">
-                          {pos.name.substring(0, 2)}
+                {paginatedPositions.map((pos) => {
+                  const isManager = isManagerPosition(pos);
+                  return (
+                    <tr
+                      key={pos.id}
+                      className={`border-b border-gray-50 hover:bg-orange-50/30 transition-colors group ${
+                        isManager ? 'bg-yellow-50/50' : ''
+                      }`}
+                    >
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold uppercase ${
+                            isManager 
+                              ? 'bg-gradient-to-br from-yellow-400 to-yellow-500 text-white' 
+                              : 'bg-orange-100 text-orange-600'
+                          }`}>
+                            {isManager ? <Crown className="w-4 h-4" /> : pos.name.substring(0, 2)}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium text-gray-900">{pos.name}</p>
+                              {isManager && (
+                                <Badge className="bg-gradient-to-r from-yellow-400 to-yellow-500 text-white text-xs">
+                                  <Crown className="w-3 h-3 mr-1" />
+                                  หัวหน้า
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-xs text-gray-500">{pos.nameTh || "-"}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-medium text-gray-900">{pos.name}</p>
-                          <p className="text-xs text-gray-500">{pos.nameTh || "-"}</p>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex items-center justify-center gap-1 text-gray-500 text-sm">
+                          <Users className="h-3.5 w-3.5" />
+                          <span>{pos.employeeCount || 0} คน</span>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <div className="flex items-center justify-center gap-1 text-gray-500 text-sm">
-                        <Users className="h-3.5 w-3.5" />
-                        <span>{pos.employeeCount || 0} คน</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        {pos.departmentName || "-"}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <div className="flex items-center justify-center gap-1 opacity-100">
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300 transition-all"
-                                onClick={() => openEditDialog(pos)}
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>{t('employees.dialog.actions.edit')}</TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                          {pos.departmentName || "-"}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex items-center justify-center gap-2">
+                          <Badge variant="outline" className={isManager ? 'border-yellow-300 bg-yellow-50' : ''}>
+                            ระดับ {pos.level || 1}
+                          </Badge>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex items-center justify-center gap-1 opacity-100">
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300 transition-all"
+                                  onClick={() => openEditDialog(pos)}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>{t('employees.dialog.actions.edit')}</TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
 
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all"
-                                onClick={() => openDeleteDialog(pos)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>{t('delete')}</TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all"
+                                  onClick={() => openDeleteDialog(pos)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>{t('delete')}</TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {filtersPositions.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
                       <div className="flex flex-col items-center gap-2">
                         <Search className="h-12 w-12 text-gray-300" />
                         <p className="font-medium">{t('positions.notFound')}</p>
@@ -418,7 +568,7 @@ export default function Positions() {
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('positions.editTitle') || "Edit Position"}</DialogTitle>
+            <DialogTitle>{t('positions.editTitle') || "แก้ไขตำแหน่งงาน"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
@@ -429,32 +579,63 @@ export default function Positions() {
               />
             </div>
             <div className="space-y-2">
-              <Label>{t('positions.form.nameTh') || "ชื่อตำแหน่ง (ไทย)"}</Label>
+              <Label>ชื่อตำแหน่ง (ไทย)</Label>
               <Input
                 value={formData.nameTh}
                 onChange={(e) => setFormData({ ...formData, nameTh: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>{t('departments.title')}</Label>
+              <Label>แผนก</Label>
               <Select
                 value={String(formData.departmentId)}
                 onValueChange={(v) => setFormData({ ...formData, departmentId: Number(v) })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Department" />
+                  <SelectValue placeholder="เลือกแผนก" />
                 </SelectTrigger>
                 <SelectContent>
                   {departments.map(d => (
-                    <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
+                    <SelectItem key={d.id} value={String(d.id)}>
+                      {d.nameTh || d.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
+            <div className="space-y-2">
+              <Label>ระดับตำแหน่ง</Label>
+              <Select
+                value={String(formData.level)}
+                onValueChange={(v) => setFormData({ ...formData, level: Number(v), isManager: Number(v) >= 5 })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="เลือกระดับ" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1 - พนักงานทั่วไป</SelectItem>
+                  <SelectItem value="2">2 - พนักงานอาวุโส</SelectItem>
+                  <SelectItem value="3">3 - หัวหน้างาน</SelectItem>
+                  <SelectItem value="4">4 - ผู้จัดการ</SelectItem>
+                  <SelectItem value="5">5 - ผู้จัดการระดับสูง</SelectItem>
+                  <SelectItem value="6">6 - ผู้อำนวยการ</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {formData.level >= 5 && (
+              <div className="flex items-center gap-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <Crown className="w-5 h-5 text-yellow-600" />
+                <span className="text-sm text-yellow-800 font-medium">ตำแหน่งหัวหน้า</span>
+              </div>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>{t('employees.dialog.actions.cancel')}</Button>
-            <Button className="bg-orange-600 hover:bg-orange-700 text-white" onClick={handleEditPosition}>{t('employees.dialog.actions.save')}</Button>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+              {t('employees.dialog.actions.cancel')}
+            </Button>
+            <Button className="bg-orange-600 hover:bg-orange-700 text-white" onClick={handleEditPosition}>
+              {t('employees.dialog.actions.save')}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,5 +1,9 @@
 import api from './api';
 
+// Get API base URL for file URLs (without /api suffix)
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api';
+const FILE_BASE_URL = API_BASE_URL.replace('/api', '');
+
 // ==================== TYPES ====================
 export interface Employee {
   id: number;
@@ -180,6 +184,33 @@ export interface PayrollRecord {
 // ==================== API SERVICE ====================
 
 // Users/Employees
+export interface OrgChartNode {
+  id: number;
+  employeeId: string;
+  firstName: string;
+  lastName: string;
+  firstNameTh?: string;
+  lastNameTh?: string;
+  email?: string;
+  phone?: string;
+  role: string;
+  department?: string;
+  departmentId?: number;
+  position?: string;
+  positionId?: number;
+  profileImage?: string;
+  baseSalary?: number;
+  startDate?: string;
+  managerId?: number | null;
+  subordinates?: OrgChartNode[];
+}
+
+export interface OrgChartResponse {
+  tree: OrgChartNode;
+  totalEmployees: number;
+  totalDepartments: number;
+}
+
 export const userApi = {
   getAll: async (): Promise<Employee[]> => {
     const res = await api.get('/users');
@@ -197,7 +228,7 @@ export const userApi = {
       email: u.email,
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
-      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+      profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
       role: u.role || "EMPLOYEE"
     }));
   },
@@ -218,7 +249,7 @@ export const userApi = {
       email: u.email,
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
-      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+      profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
       role: u.role || "EMPLOYEE"
     };
   },
@@ -239,7 +270,7 @@ export const userApi = {
       email: u.email,
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
-      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+      profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
       role: u.role || "EMPLOYEE"
     };
   },
@@ -260,7 +291,7 @@ export const userApi = {
       email: u.email,
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
-      profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+      profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
       role: u.role || "EMPLOYEE"
     };
   },
@@ -280,6 +311,10 @@ export const userApi = {
         'Content-Type': 'multipart/form-data',
       },
     });
+    return res.data;
+  },
+  getOrgChart: async (): Promise<OrgChartResponse> => {
+    const res = await api.get('/users/org-chart');
     return res.data;
   }
 };
@@ -307,6 +342,11 @@ export interface Expense {
     employeeId: string;
     department?: string;
   };
+  fraudCheck?: {
+    isFraud: boolean;
+    warnings: string[];
+    riskLevel: 'low' | 'medium' | 'high';
+  };
 }
 
 export const expenseApi = {
@@ -317,19 +357,47 @@ export const expenseApi = {
     return res.data;
   },
   getMyStats: async (): Promise<any> => {
-    const res = await api.get('/expenses/stats/my');
-    return res.data;
+    try {
+      const res = await api.get('/expenses/stats/my');
+      return res.data;
+    } catch (error) {
+      console.error('Error fetching expense stats:', error);
+      return {
+        pendingCount: 0,
+        pendingAmount: 0,
+        approvedCount: 0,
+        approvedAmount: 0,
+        totalApprovedAmount: 0,
+        paidCount: 0,
+        paidAmount: 0
+      };
+    }
   },
   getMyExpenses: async (): Promise<Expense[]> => {
-    const res = await api.get('/expenses/my');
-    return res.data;
+    try {
+      const res = await api.get('/expenses/my');
+      return res.data || [];
+    } catch (error) {
+      console.error('Error fetching my expenses:', error);
+      return [];
+    }
   },
   getAll: async (status?: string): Promise<Expense[]> => {
-    const res = await api.get('/expenses', { params: { status } });
-    return res.data;
+    try {
+      const res = await api.get('/expenses', { params: { status } });
+      return res.data || [];
+    } catch (error) {
+      console.error('Error fetching all expenses:', error);
+      return [];
+    }
   },
-  updateStatus: async (id: number, status: string, rejectionReason?: string): Promise<Expense> => {
-    const res = await api.patch(`/expenses/${id}/status`, { status, rejectionReason });
+  updateStatus: async (id: number, status: string, rejectionReason?: string, paymentMethod?: string, paymentNote?: string): Promise<Expense> => {
+    const res = await api.patch(`/expenses/${id}/status`, { 
+      status, 
+      rejectionReason,
+      paymentMethod,
+      paymentNote
+    });
     return res.data;
   }
 };
@@ -344,19 +412,49 @@ export interface DocumentRequest {
   status: "PENDING" | "APPROVED" | "REJECTED" | "COMPLETED";
   generatedPdfUrl?: string;
   createdAt: string;
+  updatedAt: string;
+  user?: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    firstNameTh?: string;
+    lastNameTh?: string;
+    employeeId: string;
+    department?: string;
+    position?: string;
+  };
 }
 
 export const documentRequestApi = {
-  create: async (data: any): Promise<DocumentRequest> => {
+  create: async (data: { type: string; language: string; reason?: string }): Promise<DocumentRequest> => {
     const res = await api.post('/documents', data);
     return res.data;
   },
   getMyRequests: async (): Promise<DocumentRequest[]> => {
     const res = await api.get('/documents/my-requests');
+    return res.data || [];
+  },
+  getAll: async (params?: { status?: string; type?: string }): Promise<DocumentRequest[]> => {
+    const queryParams = new URLSearchParams();
+    if (params?.status) queryParams.append('status', params.status);
+    if (params?.type) queryParams.append('type', params.type);
+    
+    const url = `/documents${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data || [];
+  },
+  getById: async (id: number): Promise<DocumentRequest> => {
+    const res = await api.get(`/documents/${id}`);
     return res.data;
   },
-  getAll: async (): Promise<DocumentRequest[]> => {
-    const res = await api.get('/documents');
+  download: async (id: number): Promise<Blob> => {
+    const res = await api.get(`/documents/${id}/download`, {
+      responseType: 'blob'
+    });
+    return res.data;
+  },
+  updateStatus: async (id: number, status: "PENDING" | "APPROVED" | "REJECTED" | "COMPLETED"): Promise<DocumentRequest> => {
+    const res = await api.patch(`/documents/${id}/status`, { status });
     return res.data;
   }
 };
@@ -372,7 +470,7 @@ export const departmentApi = {
       parentId: null,
       managerId: d.managerId,
       managerName: d.manager ? `${d.manager.firstName} ${d.manager.lastName}` : undefined,
-      managerImage: d.manager?.profileImage ? `http://localhost:5001${d.manager.profileImage}` : undefined,
+      managerImage: d.manager?.profileImage ? `${FILE_BASE_URL}${d.manager.profileImage}` : undefined,
       employeeCount: d._count?.users || 0,
       createdAt: d.createdAt
     }));
@@ -415,7 +513,7 @@ export const uploadApi = {
         'Content-Type': 'multipart/form-data',
       },
     });
-    return `http://localhost:5001${res.data.url}`;
+    return `${FILE_BASE_URL}${res.data.url}`;
   }
 };
 
@@ -1172,7 +1270,7 @@ export const payslipApi = {
       month: p.month,
       year: p.year,
       fileName: p.fileName,
-      fileUrl: p.fileUrl.startsWith('http') ? p.fileUrl : `http://localhost:5001${p.fileUrl}`,
+      fileUrl: p.fileUrl.startsWith('http') ? p.fileUrl : `${FILE_BASE_URL}${p.fileUrl}`,
       documentType: p.documentType,
       generatedAt: p.generatedAt,
       createdAt: p.createdAt
@@ -1196,7 +1294,7 @@ export const payslipApi = {
       month: p.month,
       year: p.year,
       fileName: p.fileName,
-      fileUrl: p.fileUrl.startsWith('http') ? p.fileUrl : `http://localhost:5001${p.fileUrl}`,
+      fileUrl: p.fileUrl.startsWith('http') ? p.fileUrl : `${FILE_BASE_URL}${p.fileUrl}`,
       documentType: p.documentType,
       generatedAt: p.generatedAt,
       createdAt: p.createdAt
@@ -1398,7 +1496,7 @@ export const assetApi = {
       category: a.category,
       description: a.description,
       serialNo: a.serialNo,
-      qrCode: a.qrCode ? `http://localhost:5001${a.qrCode}` : undefined,
+      qrCode: a.qrCode ? `${FILE_BASE_URL}${a.qrCode}` : undefined,
       status: a.status,
       purchaseDate: a.purchaseDate ? a.purchaseDate.split('T')[0] : undefined,
       purchasePrice: a.purchasePrice,
@@ -1477,7 +1575,15 @@ export interface OCRResult {
 }
 
 export const ocrApi = {
-  scanReceipt: async (file: File): Promise<{ success: boolean; text: string; amount: number; date: string }> => {
+  scanReceipt: async (file: File): Promise<{ 
+    success: boolean; 
+    text?: string; 
+    amount: number; 
+    date?: string | null;
+    merchantName?: string | null;
+    confidence?: number;
+    warnings?: string[];
+  }> => {
     const formData = new FormData();
     formData.append('image', file);
     const res = await api.post('/ocr/scan-receipt', formData, {
@@ -1511,6 +1617,286 @@ export const ocrApi = {
   },
   linkDocument: async (documentId: number, userId: number) => {
     const res = await api.post('/ocr/documents/link', { documentId, userId });
+    return res.data;
+  }
+};
+
+// ==================== KPI API ====================
+export interface AttendanceKPI {
+  summary: {
+    totalRecords: number;
+    presentCount: number;
+    lateCount: number;
+    absentCount: number;
+    leaveCount: number;
+    attendanceRate: number;
+    lateRate: number;
+    absentRate: number;
+    avgWorkHours: number;
+  };
+  dailyTrend: Array<{
+    date: string;
+    present: number;
+    late: number;
+    absent: number;
+    leave: number;
+  }>;
+  departmentBreakdown: Array<{
+    department: string;
+    present: number;
+    late: number;
+    absent: number;
+    total: number;
+    attendanceRate: number;
+  }>;
+}
+
+export interface ExpenseKPI {
+  summary: {
+    totalExpenses: number;
+    totalAmount: number;
+    pendingAmount: number;
+    approvedAmount: number;
+    paidAmount: number;
+    rejectedAmount: number;
+    avgExpenseAmount: number;
+  };
+  categoryBreakdown: Array<{
+    category: string;
+    count: number;
+    amount: number;
+    percentage: number;
+  }>;
+  dailyTrend: Array<{
+    date: string;
+    count: number;
+    amount: number;
+  }>;
+  departmentBreakdown: Array<{
+    department: string;
+    count: number;
+    amount: number;
+    percentage: number;
+  }>;
+  statusBreakdown: {
+    PENDING: number;
+    APPROVED: number;
+    PAID: number;
+    REJECTED: number;
+  };
+}
+
+export interface EmployeeKPI {
+  summary: {
+    totalEmployees: number;
+    probationPassRate: number;
+    turnoverRate: number;
+    activeEmployees: number;
+  };
+  departmentBreakdown: Array<{
+    department: string;
+    count: number;
+    percentage: number;
+  }>;
+  positionBreakdown: Array<{
+    position: string;
+    count: number;
+    percentage: number;
+  }>;
+  roleBreakdown: Array<{
+    role: string;
+    count: number;
+    percentage: number;
+  }>;
+  probationStats: {
+    inProgress: number;
+    passed: number;
+    failed: number;
+    extended: number;
+  };
+  resignationStats: {
+    pending: number;
+    approved: number;
+    completed: number;
+  };
+  monthlyHires: Array<{
+    month: string;
+    count: number;
+  }>;
+}
+
+export interface PayrollKPI {
+  summary: {
+    totalRecords: number;
+    totalBaseSalary: number;
+    totalAllowances: number;
+    totalDeductions: number;
+    totalOvertime: number;
+    totalBonus: number;
+    totalNetSalary: number;
+    avgNetSalary: number;
+  };
+  departmentBreakdown: Array<{
+    department: string;
+    count: number;
+    totalSalary: number;
+    avgSalary: number;
+    percentage: number;
+  }>;
+  monthlyTrend: Array<{
+    month: string;
+    count: number;
+    totalSalary: number;
+  }>;
+  salaryDistribution: Array<{
+    range: string;
+    count: number;
+    percentage: number;
+  }>;
+}
+
+export interface LeaveKPI {
+  summary: {
+    totalRequests: number;
+    totalDays: number;
+    pendingCount: number;
+    approvedCount: number;
+    rejectedCount: number;
+    approvalRate: number;
+    avgDaysPerRequest: number;
+  };
+  typeBreakdown: Array<{
+    type: string;
+    count: number;
+    days: number;
+    percentage: number;
+  }>;
+  departmentBreakdown: Array<{
+    department: string;
+    count: number;
+    days: number;
+    percentage: number;
+  }>;
+  dailyTrend: Array<{
+    date: string;
+    count: number;
+    days: number;
+  }>;
+}
+
+export interface DashboardKPI {
+  period: {
+    start: string;
+    end: string;
+  };
+  attendance: any;
+  expense: any;
+  employee: any;
+  payroll: any;
+  leave: any;
+}
+
+export const kpiApi = {
+  getAttendanceKPI: async (params?: { startDate?: string; endDate?: string; departmentId?: number }): Promise<AttendanceKPI> => {
+    const queryParams = new URLSearchParams();
+    if (params?.startDate) queryParams.append('startDate', params.startDate);
+    if (params?.endDate) queryParams.append('endDate', params.endDate);
+    if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
+    
+    const url = `/kpi/attendance${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data;
+  },
+  
+  getExpenseKPI: async (params?: { startDate?: string; endDate?: string; departmentId?: number }): Promise<ExpenseKPI> => {
+    const queryParams = new URLSearchParams();
+    if (params?.startDate) queryParams.append('startDate', params.startDate);
+    if (params?.endDate) queryParams.append('endDate', params.endDate);
+    if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
+    
+    const url = `/kpi/expense${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data;
+  },
+  
+  getEmployeeKPI: async (params?: { departmentId?: number }): Promise<EmployeeKPI> => {
+    const queryParams = new URLSearchParams();
+    if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
+    
+    const url = `/kpi/employee${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data;
+  },
+  
+  getPayrollKPI: async (params?: { startDate?: string; endDate?: string; departmentId?: number }): Promise<PayrollKPI> => {
+    const queryParams = new URLSearchParams();
+    if (params?.startDate) queryParams.append('startDate', params.startDate);
+    if (params?.endDate) queryParams.append('endDate', params.endDate);
+    if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
+    
+    const url = `/kpi/payroll${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data;
+  },
+  
+  getLeaveKPI: async (params?: { startDate?: string; endDate?: string; departmentId?: number }): Promise<LeaveKPI> => {
+    const queryParams = new URLSearchParams();
+    if (params?.startDate) queryParams.append('startDate', params.startDate);
+    if (params?.endDate) queryParams.append('endDate', params.endDate);
+    if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
+    
+    const url = `/kpi/leave${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data;
+  },
+  
+  getDashboardKPI: async (params?: { startDate?: string; endDate?: string }): Promise<DashboardKPI> => {
+    const queryParams = new URLSearchParams();
+    if (params?.startDate) queryParams.append('startDate', params.startDate);
+    if (params?.endDate) queryParams.append('endDate', params.endDate);
+    
+    const url = `/kpi/dashboard${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
+    return res.data;
+  }
+};
+
+// ==================== AI ANALYSIS API ====================
+export interface AIInsight {
+  type: 'warning' | 'success' | 'info' | 'critical';
+  title: string;
+  titleTh: string;
+  description: string;
+  descriptionTh: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  recommendation: string;
+  recommendationTh: string;
+  impact: string;
+  impactTh: string;
+  data: any;
+}
+
+export interface AIInsightsResponse {
+  insights: AIInsight[];
+  summary: {
+    total: number;
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+  };
+  generatedAt: string;
+}
+
+export const aiAnalysisApi = {
+  getInsights: async (params?: { startDate?: string; endDate?: string; departmentId?: number }): Promise<AIInsightsResponse> => {
+    const queryParams = new URLSearchParams();
+    if (params?.startDate) queryParams.append('startDate', params.startDate);
+    if (params?.endDate) queryParams.append('endDate', params.endDate);
+    if (params?.departmentId) queryParams.append('departmentId', params.departmentId.toString());
+    
+    const url = `/ai/insights${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const res = await api.get(url);
     return res.data;
   }
 };

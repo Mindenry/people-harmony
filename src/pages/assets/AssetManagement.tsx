@@ -81,11 +81,10 @@ const statusColors: Record<string, string> = {
   RETIRED: 'bg-gray-100 text-gray-700',
 };
 
-const statusLabels: Record<string, string> = {
-  AVAILABLE: 'พร้อมใช้งาน',
-  ASSIGNED: 'ถูกมอบหมาย',
-  MAINTENANCE: 'กำลังซ่อมบำรุง',
-  RETIRED: 'ปลดระวาง',
+// Status labels will be translated using i18n
+const getStatusLabel = (status: string, t: any) => {
+  const statusKey = `asset.status.${status.toLowerCase()}`;
+  return t(statusKey, status); // Fallback to status if translation not found
 };
 
 export default function AssetManagement() {
@@ -415,7 +414,7 @@ export default function AssetManagement() {
                     </td>
                     <td className="px-6 py-3">
                       <span className={`px-2 py-1 text-xs font-medium rounded ${statusColors[asset.status]}`}>
-                        {statusLabels[asset.status] || asset.status}
+                        {getStatusLabel(asset.status, t)}
                       </span>
                     </td>
                     <td className="px-6 py-3">
@@ -588,7 +587,7 @@ export default function AssetManagement() {
                 <div>
                   <span className="text-gray-500">สถานะ:</span>
                   <span className={`ml-2 px-2 py-1 text-xs font-medium rounded ${statusColors[selectedAsset.status]}`}>
-                    {statusLabels[selectedAsset.status] || selectedAsset.status}
+                    {getStatusLabel(selectedAsset.status, t)}
                   </span>
                 </div>
                 <div>

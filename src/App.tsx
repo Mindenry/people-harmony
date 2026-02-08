@@ -65,12 +65,12 @@ import CompanyNews from "@/pages/CompanyNews";
 // import Appointments from "@/pages/Appointments";
 
 // New Enhanced Features
-import OrgChart from "@/pages/OrgChart";
 import AssetManagement from "@/pages/assets/AssetManagement";
 // import Helpdesk from "@/pages/helpdesk/Helpdesk";
 // import ShiftScheduler from "@/pages/shifts/ShiftScheduler";
 import ContractSign from "@/pages/contracts/ContractSign";
 import ExpensePage from "@/pages/expenses/ExpensePage";
+import KPIAnalytics from "@/pages/kpi/KPIAnalytics";
 
 import NotFound from "@/pages/NotFound";
 
@@ -112,6 +112,7 @@ const pageTitles: Record<string, string> = {
   "/ot/request": "menu.otRequest",
   "/ot/history": "menu.otHistory",
   "/operations": "menu.dailyOperations",
+  "/kpi/analytics": "menu.kpiAnalytics",
 };
 
 function ProtectedRoute() {
@@ -187,7 +188,6 @@ const App = () => (
                 {/* Organization */}
                 <Route path="/organization/departments" element={<Departments />} />
                 <Route path="/organization/positions" element={<Positions />} />
-                <Route path="/organization/chart" element={<OrgChart />} />
                 <Route path="/news" element={<CompanyNews />} />
                 {/* <Route path="/appointments" element={<Appointments />} /> */}
 
@@ -237,11 +237,13 @@ const App = () => (
                 <Route path="/documents/government" element={<GovernmentDocs />} />
                 <Route path="/documents/certificates" element={<Certificates />} />
                 <Route path="/documents/settings" element={<FormSettings />} />
-                <Route path="/documents/my-requests" element={<DocumentCenter />} /> {/* Reuse for now */}
 
                 {/* Expenses */}
                 <Route path="/expenses/my-requests" element={<ExpensePage />} />
                 <Route path="/expenses/approvals" element={<ExpensePage />} />
+                
+                {/* KPI Analytics */}
+                <Route path="/kpi/analytics" element={<KPIAnalytics />} />
                 
                 <Route path="/documents/settings" element={<FormSettings />} />
 

@@ -3,6 +3,9 @@ import { toast } from "sonner";
 import { useAuth } from "./AuthContext";
 import api from "@/services/api";
 
+// Get API base URL for file URLs (without /api suffix)
+const FILE_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5001';
+
 // ============================================================
 // TYPE DEFINITIONS
 // ============================================================
@@ -408,7 +411,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 api.get('/probations').catch(() => ({ data: [] })),
                 api.get('/resignations').catch(() => ({ data: [] })),
                 api.get('/shifts').catch(() => ({ data: [] })),
-                api.get('/time-groups').catch(() => ({ data: [] })),
+                // Time groups not used - removed to avoid 501 error
+                Promise.resolve({ data: [] }),
                 api.get(otEndpoint).catch(() => ({ data: [] }))
             ]);
 
@@ -428,7 +432,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 email: u.email,
                 phone: u.phone || "-",
                 salary: u.baseSalary || 0,
-                profileImage: u.profileImage ? `http://localhost:5001${u.profileImage}` : undefined,
+                profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
                 role: u.role || "EMPLOYEE"
             }));
             setEmployees(mappedEmployees);
@@ -439,7 +443,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     id: d.id, name: d.name, nameTh: d.nameTh || d.name,
                     parentId: null, managerId: d.managerId,
                     managerName: d.manager ? `${d.manager.firstName} ${d.manager.lastName}` : undefined,
-                    managerImage: d.manager?.profileImage ? `http://localhost:5001${d.manager.profileImage}` : undefined,
+                    managerImage: d.manager?.profileImage ? `${FILE_BASE_URL}${d.manager.profileImage}` : undefined,
                     employeeCount: d._count?.users || 0,
                     createdAt: d.createdAt
                 })));
