@@ -90,8 +90,8 @@ export default function ApprovalSettings() {
     return (
       <div className="bg-white rounded-xl shadow-sm border border-orange-100 overflow-hidden mb-6">
         {/* Category Header */}
-        <div className="bg-[#EBCFB2]/50 px-6 py-4 flex justify-between items-center border-b border-orange-100">
-           <h3 className="font-bold text-gray-800">{title}</h3>
+        <div className="bg-transparent px-6 py-4 flex justify-between items-center border-b border-orange-100">
+           <h3 className="font-bold text-foreground">{title}</h3>
            <div className="flex gap-2">
                <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600 hover:bg-orange-100 rounded-lg">
                    <Edit className="h-4 w-4" />
@@ -108,20 +108,20 @@ export default function ApprovalSettings() {
                 <div key={item.id} className="p-6 flex flex-col md:flex-row items-center justify-between hover:bg-orange-50/20 transition-colors gap-4">
                     {/* Icon & Name */}
                     <div className="flex items-center gap-4 flex-1 w-full md:w-auto">
-                        <div className="h-10 w-10 rounded-full border border-gray-200 flex items-center justify-center bg-white shadow-sm">
-                            <item.icon className="h-5 w-5 text-gray-700" />
+                        <div className="h-10 w-10 rounded-full border border-border flex items-center justify-center bg-white shadow-sm">
+                            <item.icon className="h-5 w-5 text-foreground" />
                         </div>
-                        <span className="font-medium text-gray-800">{item.name}</span>
+                        <span className="font-medium text-foreground">{item.name}</span>
                     </div>
 
                     {/* Scope */}
-                    <div className="flex-1 text-sm text-gray-600 hidden md:block">
+                    <div className="flex-1 text-sm text-muted-foreground hidden md:block">
                         <p className="font-medium">ขอบเขตที่มองเห็น</p>
                         <p>มองเห็นทุกคน</p>
                     </div>
 
                     {/* Last Update */}
-                    <div className="flex-1 text-sm text-gray-600 hidden md:block text-center">
+                    <div className="flex-1 text-sm text-muted-foreground hidden md:block text-center">
                         <p className="font-medium">อัพเดทล่าสุด</p>
                         <p>{item.lastUpdate}</p>
                     </div>
@@ -143,7 +143,7 @@ export default function ApprovalSettings() {
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-9 w-9 text-gray-400 hover:text-gray-600 hover:bg-gray-100 border border-gray-200 rounded-lg">
+                                    <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground/70 hover:text-muted-foreground hover:bg-muted border border-border rounded-lg">
                                         <RotateCcw className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
@@ -189,7 +189,7 @@ export default function ApprovalSettings() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Page Header */}
@@ -198,16 +198,16 @@ export default function ApprovalSettings() {
                 <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                     <Settings className="h-6 w-6 text-white" />
                 </div>
-                <h1 className="text-2xl font-bold text-gray-800">
-                    จัดการการอนุมัติ <span className="text-gray-400 mx-2">/</span> ตั้งค่าการอนุมัติ
+                <h1 className="text-2xl font-bold text-foreground">
+                    จัดการการอนุมัติ <span className="text-muted-foreground/70 mx-2">/</span> ตั้งค่าการอนุมัติ
                 </h1>
             </div>
 
             <div className="flex items-center gap-3">
-                <Button variant="outline" className="bg-white hover:bg-gray-50 text-gray-700 border-gray-300 shadow-sm h-10">
+                <Button variant="outline" className="bg-white hover:bg-muted/40 text-foreground border-gray-300 shadow-sm h-10">
                     สร้างกลุ่มการอนุมัติใหม่
                 </Button>
-                <Button className="bg-[#D97706] hover:bg-[#B45309] text-white shadow-sm h-10 px-6">
+                <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white shadow-sm h-10 px-6">
                     สร้างการอนุมัติ
                 </Button>
             </div>

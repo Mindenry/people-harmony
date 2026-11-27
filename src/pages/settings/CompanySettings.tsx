@@ -108,10 +108,10 @@ export default function CompanySettings() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 flex items-center justify-center">
+      <div className="min-h-screen p-6 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             {t("companySettings.loading") || t("loading")}
           </p>
         </div>
@@ -120,26 +120,26 @@ export default function CompanySettings() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1200px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
             <Building2 className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">
+          <h1 className="text-2xl font-bold text-foreground">
             {t("companySettings.title")}{" "}
-            <span className="text-gray-400 mx-2">/</span>{" "}
+            <span className="text-muted-foreground/70 mx-2">/</span>{" "}
             {t("companySettings.subtitle")}
           </h1>
         </div>
 
         {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
           <div className="p-6 space-y-6">
             {/* Company Name */}
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-base font-semibold text-gray-700">
+              <Label htmlFor="name" className="text-base font-semibold text-foreground">
                 {t("companySettings.companyName")}
               </Label>
               <Input
@@ -152,14 +152,14 @@ export default function CompanySettings() {
             </div>
 
             {/* Face Verification */}
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <div className="flex items-center justify-between p-4 bg-muted/40 rounded-lg border border-border">
               <div className="flex items-center gap-3">
                 <Shield className="h-5 w-5 text-orange-500" />
                 <div>
-                  <Label className="text-base font-semibold text-gray-700">
+                  <Label className="text-base font-semibold text-foreground">
                     {t("companySettings.faceVerification")}
                   </Label>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     {t("companySettings.faceVerificationDesc")}
                   </p>
                 </div>
@@ -173,14 +173,14 @@ export default function CompanySettings() {
             </div>
 
             {/* Location Verification */}
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <div className="flex items-center justify-between p-4 bg-muted/40 rounded-lg border border-border">
               <div className="flex items-center gap-3">
                 <MapPin className="h-5 w-5 text-orange-500" />
                 <div>
-                  <Label className="text-base font-semibold text-gray-700">
+                  <Label className="text-base font-semibold text-foreground">
                     {t("companySettings.locationVerification")}
                   </Label>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     {t("companySettings.locationVerificationDesc")}
                   </p>
                 </div>
@@ -198,14 +198,14 @@ export default function CompanySettings() {
               <div className="space-y-4 p-4 bg-orange-50/50 rounded-lg border border-orange-200">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="h-5 w-5 text-orange-600" />
-                  <h3 className="text-lg font-semibold text-gray-800">
+                  <h3 className="text-lg font-semibold text-foreground">
                     {t("companySettings.locationSectionTitle")}
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="lat" className="text-sm font-medium text-gray-700">
+                    <Label htmlFor="lat" className="text-sm font-medium text-foreground">
                       Latitude
                     </Label>
                     <Input
@@ -227,7 +227,7 @@ export default function CompanySettings() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lng" className="text-sm font-medium text-gray-700">
+                    <Label htmlFor="lng" className="text-sm font-medium text-foreground">
                       Longitude
                     </Label>
                     <Input
@@ -251,7 +251,7 @@ export default function CompanySettings() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="address" className="text-sm font-medium text-gray-700">
+                  <Label htmlFor="address" className="text-sm font-medium text-foreground">
                     {t("companySettings.addressLabel")}
                   </Label>
                   <Input
@@ -272,7 +272,7 @@ export default function CompanySettings() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="radius" className="text-sm font-medium text-gray-700">
+                  <Label htmlFor="radius" className="text-sm font-medium text-foreground">
                     {t("companySettings.radiusLabel")}
                   </Label>
                   <Input
@@ -291,7 +291,7 @@ export default function CompanySettings() {
                     placeholder="100"
                     className="text-base"
                   />
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-muted-foreground">
                     {t("companySettings.radiusHelper")}
                   </p>
                 </div>
@@ -302,14 +302,14 @@ export default function CompanySettings() {
             <div className="space-y-4 p-4 bg-blue-50/50 rounded-lg border border-blue-200">
               <div className="flex items-center gap-2 mb-4">
                 <Clock className="h-5 w-5 text-blue-600" />
-                <h3 className="text-lg font-semibold text-gray-800">
+                <h3 className="text-lg font-semibold text-foreground">
                   {t("companySettings.workingHoursSectionTitle")}
                 </h3>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="start" className="text-sm font-medium text-gray-700">
+                  <Label htmlFor="start" className="text-sm font-medium text-foreground">
                     {t("companySettings.workStartLabel")}
                   </Label>
                   <Input
@@ -327,7 +327,7 @@ export default function CompanySettings() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="end" className="text-sm font-medium text-gray-700">
+                  <Label htmlFor="end" className="text-sm font-medium text-foreground">
                     {t("companySettings.workEndLabel")}
                   </Label>
                   <Input
@@ -348,7 +348,7 @@ export default function CompanySettings() {
             </div>
 
             {/* Save Button */}
-            <div className="flex justify-end pt-4 border-t border-gray-200">
+            <div className="flex justify-end pt-4 border-t border-border">
               <Button
                 onClick={handleSave}
                 disabled={isSaving}

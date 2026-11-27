@@ -162,7 +162,7 @@ export default function DailyAttendance() {
             );
         }
         return (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-gray-100 text-gray-600 rounded-full">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-muted text-muted-foreground rounded-full">
                 <XCircle className="w-3 h-3" />
                 ไม่มีข้อมูล
             </span>
@@ -256,7 +256,7 @@ export default function DailyAttendance() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+        <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1400px] mx-auto space-y-6">
                 {/* Page Header */}
                 <div className="flex items-center justify-between">
@@ -265,8 +265,8 @@ export default function DailyAttendance() {
                             <Clock className="h-6 w-6 text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-800">รายการลงเวลา</h1>
-                            <p className="text-sm text-gray-500">ดูข้อมูลการลงเวลาเข้า-ออกของพนักงาน</p>
+                            <h1 className="text-2xl font-bold text-foreground">รายการลงเวลา</h1>
+                            <p className="text-sm text-muted-foreground">ดูข้อมูลการลงเวลาเข้า-ออกของพนักงาน</p>
                         </div>
                     </div>
                     <Button
@@ -280,7 +280,7 @@ export default function DailyAttendance() {
                 </div>
 
                 {/* Date Navigation */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                <div className="bg-white rounded-xl shadow-sm border border-border p-4">
                     <div className="flex items-center justify-between flex-wrap gap-4">
                         <div className="flex items-center gap-2">
                             <Button
@@ -294,7 +294,7 @@ export default function DailyAttendance() {
 
                             <div className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-50 to-orange-100/50 rounded-lg border border-orange-200">
                                 <Calendar className="h-5 w-5 text-orange-600" />
-                                <span className="font-semibold text-gray-800 min-w-[200px] text-center">
+                                <span className="font-semibold text-foreground min-w-[200px] text-center">
                                     {displayDate()}
                                 </span>
                             </div>
@@ -331,14 +331,14 @@ export default function DailyAttendance() {
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                    <Card className="border-border shadow-sm hover:shadow-md transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
-                            <div className="p-3 bg-gray-100 rounded-xl">
-                                <Users className="h-5 w-5 text-gray-600" />
+                            <div className="p-3 bg-muted rounded-xl">
+                                <Users className="h-5 w-5 text-muted-foreground" />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">จำนวนคนลงเวลา</p>
-                                <p className="text-2xl font-bold text-gray-800">{totalRecords}</p>
+                                <p className="text-sm text-muted-foreground">จำนวนคนลงเวลา</p>
+                                <p className="text-2xl font-bold text-foreground">{totalRecords}</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -349,7 +349,7 @@ export default function DailyAttendance() {
                                 <CheckCircle2 className="h-5 w-5 text-green-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">มาตรงเวลา</p>
+                                <p className="text-sm text-muted-foreground">มาตรงเวลา</p>
                                 <p className="text-2xl font-bold text-green-600">{presentCount}</p>
                             </div>
                         </CardContent>
@@ -361,7 +361,7 @@ export default function DailyAttendance() {
                                 <AlertCircle className="h-5 w-5 text-yellow-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">มาสาย</p>
+                                <p className="text-sm text-muted-foreground">มาสาย</p>
                                 <p className="text-2xl font-bold text-yellow-600">{lateCount}</p>
                             </div>
                         </CardContent>
@@ -373,7 +373,7 @@ export default function DailyAttendance() {
                                 <Clock className="h-5 w-5 text-blue-600" />
                             </div>
                             <div>
-                                <p className="text-sm text-gray-500">ลงเวลาครบ</p>
+                                <p className="text-sm text-muted-foreground">ลงเวลาครบ</p>
                                 <p className="text-2xl font-bold text-blue-600">{completedCount}</p>
                             </div>
                         </CardContent>
@@ -381,17 +381,17 @@ export default function DailyAttendance() {
                 </div>
 
                 {/* Main Table */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
                     {/* Search & Actions */}
-                    <div className="p-4 border-b border-gray-100">
+                    <div className="p-4 border-b border-border">
                         <div className="flex flex-wrap gap-3 items-center justify-between">
                             <div className="relative flex-1 max-w-md">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                                 <Input
                                     placeholder="ค้นหาชื่อ, รหัสพนักงาน, แผนก..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="pl-10 h-10 bg-gray-50 border-gray-200 focus:bg-white"
+                                    className="pl-10 h-10 bg-muted/40 border-border focus:bg-white"
                                 />
                             </div>
                             <Button
@@ -407,7 +407,7 @@ export default function DailyAttendance() {
 
                     {/* Table */}
                     {isLoading ? (
-                        <div className="p-16 text-center text-gray-500">
+                        <div className="p-16 text-center text-muted-foreground">
                             <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-100 rounded-full mb-4">
                                 <Clock className="h-6 w-6 animate-spin text-orange-600" />
                             </div>
@@ -416,27 +416,27 @@ export default function DailyAttendance() {
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full">
-                                <thead className="bg-gray-50 border-b border-gray-100">
+                                <thead className="bg-muted/40 border-b border-border">
                                     <tr>
-                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider w-16">#</th>
-                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider w-28">รหัส</th>
-                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ชื่อ-นามสกุล</th>
-                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">แผนก</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-24">เวลาเข้า</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-24">เวลาออก</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-28">ชั่วโมง</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-28">สถานะ</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-20">ดู</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-16">#</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider w-28">รหัส</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">ชื่อ-นามสกุล</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">แผนก</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider w-24">เวลาเข้า</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider w-24">เวลาออก</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider w-28">ชั่วโมง</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider w-28">สถานะ</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider w-20">ดู</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
                                     {paginatedRecords.length === 0 ? (
                                         <tr>
-                                            <td colSpan={9} className="px-4 py-16 text-center text-gray-500">
-                                                <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-                                                    <Users className="h-8 w-8 text-gray-400" />
+                                            <td colSpan={9} className="px-4 py-16 text-center text-muted-foreground">
+                                                <div className="inline-flex items-center justify-center w-16 h-16 bg-muted rounded-full mb-4">
+                                                    <Users className="h-8 w-8 text-muted-foreground/70" />
                                                 </div>
-                                                <p className="font-medium text-gray-700">ไม่พบข้อมูลการลงเวลา</p>
+                                                <p className="font-medium text-foreground">ไม่พบข้อมูลการลงเวลา</p>
                                                 <p className="text-sm mt-1">ยังไม่มีพนักงานลงเวลาในวันที่เลือก</p>
                                             </td>
                                         </tr>
@@ -446,21 +446,21 @@ export default function DailyAttendance() {
                                                 key={record.id}
                                                 className="hover:bg-orange-50/40 transition-colors"
                                             >
-                                                <td className="px-4 py-3.5 text-sm text-gray-500">
+                                                <td className="px-4 py-3.5 text-sm text-muted-foreground">
                                                     {(currentPage - 1) * perPage + index + 1}
                                                 </td>
-                                                <td className="px-4 py-3.5 text-sm font-mono text-gray-600">
+                                                <td className="px-4 py-3.5 text-sm font-mono text-muted-foreground">
                                                     {record.user.employeeId}
                                                 </td>
                                                 <td className="px-4 py-3.5">
-                                                    <div className="font-medium text-gray-800">
+                                                    <div className="font-medium text-foreground">
                                                         {getEmployeeName(record.user)}
                                                     </div>
-                                                    <div className="text-xs text-gray-400 mt-0.5">
+                                                    <div className="text-xs text-muted-foreground/70 mt-0.5">
                                                         {record.user.position || '-'}
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3.5 text-sm text-gray-600">
+                                                <td className="px-4 py-3.5 text-sm text-muted-foreground">
                                                     {record.user.department || '-'}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-center">
@@ -473,7 +473,7 @@ export default function DailyAttendance() {
                                                         {formatTime(record.clockOut)}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-3.5 text-center text-sm text-gray-600">
+                                                <td className="px-4 py-3.5 text-center text-sm text-muted-foreground">
                                                     {record.workHours ? `${record.workHours.toFixed(1)} ชม.` : '-'}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-center">
@@ -483,7 +483,7 @@ export default function DailyAttendance() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-gray-500 hover:text-orange-600 hover:bg-orange-50"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-orange-600 hover:bg-orange-50"
                                                         onClick={() => handleViewDetail(record)}
                                                     >
                                                         <Eye className="h-4 w-4" />
@@ -499,8 +499,8 @@ export default function DailyAttendance() {
 
                     {/* Pagination */}
                     {!isLoading && filteredRecords.length > 0 && (
-                        <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
-                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <div className="p-4 border-t border-border flex items-center justify-between bg-muted/40/50">
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <span>แสดงทีละ</span>
                                 <Select value={itemsPerPage} onValueChange={(v) => { setItemsPerPage(v); setCurrentPage(1); }}>
                                     <SelectTrigger className="w-[70px] h-8">
@@ -513,7 +513,7 @@ export default function DailyAttendance() {
                                         <SelectItem value="100">100</SelectItem>
                                     </SelectContent>
                                 </Select>
-                                <span className="text-gray-400">
+                                <span className="text-muted-foreground/70">
                                     (ทั้งหมด {filteredRecords.length} รายการ)
                                 </span>
                             </div>
@@ -530,7 +530,7 @@ export default function DailyAttendance() {
                                         <ChevronLeft className="h-4 w-4" />
                                     </Button>
 
-                                    <span className="px-3 text-sm text-gray-600 min-w-[80px] text-center">
+                                    <span className="px-3 text-sm text-muted-foreground min-w-[80px] text-center">
                                         {currentPage} / {totalPages}
                                     </span>
 
@@ -579,7 +579,7 @@ export default function DailyAttendance() {
                     {selectedRecord && (
                         <div className="space-y-4 py-4">
                             {/* Employee Info */}
-                            <div className="bg-gray-50 rounded-lg p-4">
+                            <div className="bg-muted/40 rounded-lg p-4">
                                 <div className="flex items-center gap-3">
                                     <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
                                         <span className="text-lg font-bold text-orange-600">
@@ -587,10 +587,10 @@ export default function DailyAttendance() {
                                         </span>
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-gray-800">
+                                        <p className="font-semibold text-foreground">
                                             {getEmployeeName(selectedRecord.user)}
                                         </p>
-                                        <p className="text-sm text-gray-500">
+                                        <p className="text-sm text-muted-foreground">
                                             {selectedRecord.user.employeeId} • {selectedRecord.user.department}
                                         </p>
                                     </div>
@@ -615,21 +615,21 @@ export default function DailyAttendance() {
 
                             {/* Details */}
                             <div className="space-y-3">
-                                <div className="flex justify-between py-2 border-b border-gray-100">
-                                    <span className="text-gray-500">วันที่</span>
+                                <div className="flex justify-between py-2 border-b border-border">
+                                    <span className="text-muted-foreground">วันที่</span>
                                     <span className="font-medium">{formatFullDate(selectedRecord.date)}</span>
                                 </div>
-                                <div className="flex justify-between py-2 border-b border-gray-100">
-                                    <span className="text-gray-500">ชั่วโมงทำงาน</span>
+                                <div className="flex justify-between py-2 border-b border-border">
+                                    <span className="text-muted-foreground">ชั่วโมงทำงาน</span>
                                     <span className="font-medium">{formatWorkHours(selectedRecord.workHours)}</span>
                                 </div>
-                                <div className="flex justify-between py-2 border-b border-gray-100">
-                                    <span className="text-gray-500">สถานะ</span>
+                                <div className="flex justify-between py-2 border-b border-border">
+                                    <span className="text-muted-foreground">สถานะ</span>
                                     {getStatusBadge(selectedRecord)}
                                 </div>
                                 {selectedRecord.address && (
-                                    <div className="flex justify-between py-2 border-b border-gray-100">
-                                        <span className="text-gray-500">ที่อยู่</span>
+                                    <div className="flex justify-between py-2 border-b border-border">
+                                        <span className="text-muted-foreground">ที่อยู่</span>
                                         <span className="font-medium text-right max-w-[200px] text-sm">
                                             {selectedRecord.address}
                                         </span>

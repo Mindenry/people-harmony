@@ -126,7 +126,7 @@ export default function LeaveSettings() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1200px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center justify-between">
@@ -135,14 +135,14 @@ export default function LeaveSettings() {
               <CalendarRange className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-800">ตั้งค่าประเภทการลา</h1>
-              <p className="text-sm text-gray-500">
+              <h1 className="text-2xl font-bold text-foreground">ตั้งค่าประเภทการลา</h1>
+              <p className="text-sm text-muted-foreground">
                 จัดการประเภทการลาและโควต้าการลาของพนักงาน
               </p>
             </div>
           </div>
           <Button
-            className="bg-[#D97706] hover:bg-[#B45309] text-white"
+            className="bg-[#C2410C] hover:bg-[#9A3412] text-white"
             onClick={openAddDialog}
           >
             <Plus className="mr-2 h-4 w-4" />
@@ -159,7 +159,7 @@ export default function LeaveSettings() {
             >
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
-                  <CardTitle className="text-lg font-semibold text-gray-800">
+                  <CardTitle className="text-lg font-semibold text-foreground">
                     {type.nameTh}
                   </CardTitle>
                   <div className="flex items-center gap-2">
@@ -168,46 +168,46 @@ export default function LeaveSettings() {
                       className={
                         type.paidLeave
                           ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-600"
+                          : "bg-muted text-muted-foreground"
                       }
                     >
                       {type.paidLeave ? "จ่ายเงินเดือน" : "ไม่จ่ายเงินเดือน"}
                     </Badge>
                   </div>
                 </div>
-                <p className="text-sm text-gray-500">{type.name}</p>
+                <p className="text-sm text-muted-foreground">{type.name}</p>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">โควต้าต่อปี</span>
-                    <span className="font-semibold text-gray-800">
+                    <span className="text-muted-foreground">โควต้าต่อปี</span>
+                    <span className="font-semibold text-foreground">
                       {type.quota > 0 ? `${type.quota} วัน` : "ไม่จำกัด"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">สะสมข้ามปี</span>
+                    <span className="text-muted-foreground">สะสมข้ามปี</span>
                     <Badge
                       variant={type.carryOver ? "default" : "secondary"}
                       className={
                         type.carryOver
                           ? "bg-blue-100 text-blue-700"
-                          : "bg-gray-100 text-gray-600"
+                          : "bg-muted text-muted-foreground"
                       }
                     >
                       {type.carryOver ? "ได้" : "ไม่ได้"}
                     </Badge>
                   </div>
 
-                  <div className="flex items-center justify-end gap-1 pt-2 border-t border-gray-100">
+                  <div className="flex items-center justify-end gap-1 pt-2 border-t border-border">
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50"
+                            className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40"
                             onClick={() => openViewDialog(type)}
                           >
                             <Eye className="h-4 w-4" />
@@ -258,7 +258,7 @@ export default function LeaveSettings() {
           ))}
 
           {leaveTypes.length === 0 && (
-            <div className="col-span-full text-center py-12 text-gray-500">
+            <div className="col-span-full text-center py-12 text-muted-foreground">
               <CalendarRange className="h-12 w-12 mx-auto mb-4 text-gray-300" />
               <p className="font-medium">ยังไม่มีประเภทการลา</p>
               <p className="text-sm">กดปุ่ม "เพิ่มประเภทการลา" เพื่อเริ่มต้น</p>
@@ -328,7 +328,7 @@ export default function LeaveSettings() {
             <Button variant="outline" onClick={() => setDialogMode(null)}>
               ยกเลิก
             </Button>
-            <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleSave}>
+            <Button className="bg-[#C2410C] hover:bg-[#9A3412]" onClick={handleSave}>
               บันทึก
             </Button>
           </DialogFooter>
@@ -345,32 +345,32 @@ export default function LeaveSettings() {
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-500">ชื่อ (EN):</span>
-                  <span className="ml-2 font-medium text-gray-800">
+                  <span className="text-muted-foreground">ชื่อ (EN):</span>
+                  <span className="ml-2 font-medium text-foreground">
                     {selectedType.name}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">ชื่อ (TH):</span>
-                  <span className="ml-2 font-medium text-gray-800">
+                  <span className="text-muted-foreground">ชื่อ (TH):</span>
+                  <span className="ml-2 font-medium text-foreground">
                     {selectedType.nameTh}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">โควต้าต่อปี:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">โควต้าต่อปี:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedType.quota > 0 ? `${selectedType.quota} วัน` : "ไม่จำกัด"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">จ่ายเงินเดือน:</span>
+                  <span className="text-muted-foreground">จ่ายเงินเดือน:</span>
                   <span className="ml-2">
                     <Badge
                       variant={selectedType.paidLeave ? "default" : "secondary"}
                       className={
                         selectedType.paidLeave
                           ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-600"
+                          : "bg-muted text-muted-foreground"
                       }
                     >
                       {selectedType.paidLeave ? "ใช่" : "ไม่"}
@@ -378,14 +378,14 @@ export default function LeaveSettings() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">สะสมข้ามปี:</span>
+                  <span className="text-muted-foreground">สะสมข้ามปี:</span>
                   <span className="ml-2">
                     <Badge
                       variant={selectedType.carryOver ? "default" : "secondary"}
                       className={
                         selectedType.carryOver
                           ? "bg-blue-100 text-blue-700"
-                          : "bg-gray-100 text-gray-600"
+                          : "bg-muted text-muted-foreground"
                       }
                     >
                       {selectedType.carryOver ? "ได้" : "ไม่ได้"}
@@ -400,7 +400,7 @@ export default function LeaveSettings() {
               ปิด
             </Button>
             <Button
-              className="bg-[#D97706] hover:bg-[#B45309]"
+              className="bg-[#C2410C] hover:bg-[#9A3412]"
               onClick={() => selectedType && openEditDialog(selectedType)}
             >
               <Edit className="h-4 w-4 mr-2" />

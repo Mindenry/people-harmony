@@ -1,135 +1,113 @@
-@import url('https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --font-sans: 'Prompt', sans-serif;
-  }
-}
-
-body {
-  font-family: var(--font-sans);
-}
-
-/* TakoHR Design System - Corporate Thai HRMS
-   Professional blue theme with bilingual support */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* ============================================================
+   TakoHR — design system
+   Direction: exact, quiet, institutional.
+   Warm paper ramp, ink text, one ember accent, hairline borders.
+   ============================================================ */
 
 @layer base {
   :root {
-    /* Background & Surface */
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
-    
+    --background: 38 30% 96%;          /* paper #f7f4ee */
+    --foreground: 30 14% 11%;          /* ink  #1f1b16 */
+
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    
+    --card-foreground: 30 14% 11%;
+
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 30 14% 11%;
 
-    /* Primary - Corporate Blue */
-    --primary: 217 91% 40%;
+    --primary: 21 90% 41%;             /* ember #c2410c */
     --primary-foreground: 0 0% 100%;
-    
-    /* Secondary - Light Blue Gray */
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 222 47% 11%;
-    
-    /* Muted - Subtle backgrounds */
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-    
-    /* Accent - Lighter Blue */
-    --accent: 217 91% 95%;
-    --accent-foreground: 217 91% 30%;
 
-    /* Semantic Colors */
-    --destructive: 0 84% 60%;
+    --secondary: 36 22% 91%;           /* raised #efe9df */
+    --secondary-foreground: 30 14% 11%;
+
+    --muted: 36 22% 93%;
+    --muted-foreground: 30 9% 36%;     /* #5e554a */
+
+    --accent: 36 24% 92%;
+    --accent-foreground: 21 90% 33%;
+
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
-    
-    --success: 142 76% 36%;
+
+    --success: 142 72% 30%;
     --success-foreground: 0 0% 100%;
-    
-    --warning: 38 92% 50%;
+
+    --warning: 32 90% 42%;
     --warning-foreground: 0 0% 100%;
-    
-    --info: 199 89% 48%;
+
+    --info: 210 55% 40%;
     --info-foreground: 0 0% 100%;
 
-    /* Borders & Inputs */
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 217 91% 40%;
+    --border: 32 12% 86%;
+    --input: 32 12% 86%;
+    --ring: 21 90% 41%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
-    /* Sidebar - Dark Blue Theme */
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
+    /* Sidebar: same paper ramp, one step lighter */
+    --sidebar-background: 38 30% 97%;
+    --sidebar-foreground: 30 14% 22%;
+    --sidebar-primary: 21 90% 41%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 47% 18%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 47% 18%;
-    --sidebar-ring: 217 91% 60%;
-    --sidebar-muted: 215 16% 60%;
+    --sidebar-accent: 36 24% 91%;
+    --sidebar-accent-foreground: 30 14% 12%;
+    --sidebar-border: 32 12% 88%;
+    --sidebar-ring: 21 90% 41%;
+    --sidebar-muted: 30 8% 42%;
 
-    /* Chart Colors */
-    --chart-1: 217 91% 40%;
-    --chart-2: 142 76% 36%;
-    --chart-3: 38 92% 50%;
-    --chart-4: 199 89% 48%;
-    --chart-5: 0 84% 60%;
-    --chart-6: 280 65% 60%;
+    /* Charts: one ember lead, the rest neutral steps */
+    --chart-1: 21 90% 45%;
+    --chart-2: 30 12% 38%;
+    --chart-3: 36 18% 62%;
+    --chart-4: 142 45% 36%;
+    --chart-5: 210 45% 45%;
+    --chart-6: 32 20% 75%;
   }
 
   .dark {
-    --background: 222 47% 8%;
-    --foreground: 210 40% 98%;
-    
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
+    --background: 30 10% 8%;
+    --foreground: 36 20% 94%;
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-    
-    --secondary: 222 47% 18%;
-    --secondary-foreground: 210 40% 98%;
-    
-    --muted: 222 47% 18%;
-    --muted-foreground: 215 20% 65%;
-    
-    --accent: 222 47% 18%;
-    --accent-foreground: 217 91% 70%;
+    --card: 30 10% 11%;
+    --card-foreground: 36 20% 94%;
 
-    --destructive: 0 62% 30%;
+    --popover: 30 10% 11%;
+    --popover-foreground: 36 20% 94%;
+
+    --primary: 21 88% 52%;
+    --primary-foreground: 30 10% 8%;
+
+    --secondary: 30 8% 17%;
+    --secondary-foreground: 36 20% 94%;
+
+    --muted: 30 8% 17%;
+    --muted-foreground: 32 10% 66%;
+
+    --accent: 30 8% 20%;
+    --accent-foreground: 21 88% 65%;
+
+    --destructive: 0 62% 42%;
     --destructive-foreground: 0 0% 100%;
-    
-    --success: 142 76% 30%;
-    --success-foreground: 0 0% 100%;
-    
-    --warning: 38 92% 40%;
-    --warning-foreground: 0 0% 100%;
 
-    --border: 222 47% 18%;
-    --input: 222 47% 18%;
-    --ring: 217 91% 60%;
+    --border: 30 8% 20%;
+    --input: 30 8% 20%;
+    --ring: 21 88% 52%;
 
-    --sidebar-background: 222 47% 6%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 47% 12%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 47% 12%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-background: 30 10% 7%;
+    --sidebar-foreground: 36 20% 90%;
+    --sidebar-primary: 21 88% 52%;
+    --sidebar-primary-foreground: 30 10% 8%;
+    --sidebar-accent: 30 8% 14%;
+    --sidebar-accent-foreground: 36 20% 94%;
+    --sidebar-border: 30 8% 16%;
+    --sidebar-ring: 21 88% 52%;
   }
 }
 
@@ -138,93 +116,177 @@ body {
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  
-  /* Thai-friendly typography adjustments */
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'IBM Plex Sans Thai', 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    letter-spacing: 0;
+  }
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold tracking-tight;
+    @apply font-semibold;
+    letter-spacing: -0.01em;
+  }
+
+  /* ตัวเลขทุกที่ในระบบใช้ความกว้างเท่ากัน */
+  table, .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer components {
-  /* Status badges */
   .badge-success {
     @apply bg-success/10 text-success border-success/20;
   }
-  
+
   .badge-warning {
     @apply bg-warning/10 text-warning border-warning/20;
   }
-  
+
   .badge-danger {
     @apply bg-destructive/10 text-destructive border-destructive/20;
   }
-  
+
   .badge-info {
     @apply bg-info/10 text-info border-info/20;
   }
-  
-  /* Data table styling */
+
   .data-table {
     @apply w-full text-sm;
   }
-  
+
   .data-table th {
-    @apply bg-muted/50 font-medium text-muted-foreground text-left px-4 py-3 border-b;
+    @apply border-b border-border bg-transparent px-4 py-3 text-left text-xs font-medium text-muted-foreground;
   }
-  
+
   .data-table td {
-    @apply px-4 py-3 border-b border-border/50;
+    @apply border-b border-border/60 px-4 py-3;
   }
-  
+
   .data-table tr:hover td {
-    @apply bg-muted/30;
+    @apply bg-muted/40;
   }
-  
-  /* Widget cards */
+
   .widget-card {
-    @apply bg-card rounded-lg border shadow-sm p-5 hover:shadow-md transition-shadow;
+    @apply rounded-xl border border-border bg-card p-5;
   }
-  
+
   .widget-card-header {
-    @apply flex items-center justify-between mb-4;
+    @apply mb-4 flex items-center justify-between;
   }
-  
+
   .widget-card-title {
-    @apply text-sm font-medium text-muted-foreground;
+    @apply text-xs font-medium text-muted-foreground;
   }
-  
+
   .widget-card-value {
-    @apply text-2xl font-bold text-foreground;
+    @apply text-2xl font-semibold text-foreground tabular;
   }
-  
-  /* Stat cards */
+
   .stat-card {
-    @apply bg-card rounded-lg border p-4 flex items-center gap-4;
+    @apply flex items-center gap-4 rounded-xl border border-border bg-card p-4;
   }
-  
+
   .stat-card-icon {
-    @apply w-12 h-12 rounded-lg flex items-center justify-center;
+    @apply flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground;
   }
-  
-  /* Page header */
+
   .page-header {
-    @apply flex flex-col gap-1 mb-6;
+    @apply mb-6 flex flex-col gap-1;
   }
-  
+
   .page-title {
-    @apply text-2xl font-bold text-foreground;
+    @apply text-xl font-semibold text-foreground;
   }
-  
+
   .page-subtitle {
-    @apply text-muted-foreground;
+    @apply text-sm text-muted-foreground;
   }
-  
-  /* Action bar */
+
   .action-bar {
-    @apply flex flex-wrap items-center gap-3 mb-4;
+    @apply mb-4 flex flex-wrap items-center gap-2;
   }
 }
+
+/* ============================================================
+   Normalization for the app shell
+   ============================================================ */
+
+/* หน้าเพจอยู่ใน <main class="px-6 py-5"> แล้ว — ไม่ต้องมี padding/min-height ซ้ำ */
+main > .min-h-screen {
+  min-height: calc(100vh - 7rem);
+  padding: 0;
+  /* ยกเลิกพื้นหลังไล่สีแบบเดิม ใช้สีกระดาษจาก body แทน */
+  background-image: none;
+}
+
+/* หัวตารางแบบเดิม (beige) ถูกยกเลิก — ใช้ hairline ของระบบ */
+main thead.bg-\[\#EBCFB2\]\/50,
+main thead {
+  background-color: transparent;
+}
+
+main thead th {
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+/* การ์ดเดิมที่ใช้ shadow หนัก ๆ ให้แบนลง */
+main .shadow-sm,
+main .shadow-md,
+main .shadow-lg {
+  box-shadow: none;
+}
+
+/* ============================================================
+   Accent discipline
+   หน้าดั้งเดิมใช้สีส้ม/เขียวกับทุกอย่าง — เหลือไว้เฉพาะจุดที่ควรเน้น
+   ============================================================ */
+main .text-orange-600,
+main .text-orange-500,
+main .text-orange-700,
+main .text-emerald-600,
+main .text-green-600 {
+  color: hsl(var(--muted-foreground));
+}
+
+main .bg-orange-50,
+main .bg-orange-100,
+main .bg-emerald-50,
+main .bg-emerald-100,
+main .bg-green-50,
+main .bg-green-100,
+main .bg-purple-100,
+main .bg-blue-100,
+main .bg-red-100 {
+  background-color: hsl(var(--muted));
+}
+
+main .border-orange-100,
+main .border-orange-200,
+main .border-emerald-100,
+main .border-emerald-200 {
+  border-color: hsl(var(--border));
+}
+
+main .from-orange-50\/50,
+main .from-orange-50\/30,
+main .to-white {
+  --tw-gradient-from: transparent;
+  --tw-gradient-to: transparent;
+}
+
+/* เก็บเฉพาะ hover ของแถว/การ์ดให้อยู่ในโทนหิน */
+main .hover\:bg-orange-50:hover,
+main .hover\:bg-orange-100:hover {
+  background-color: hsl(var(--muted));
+}
+

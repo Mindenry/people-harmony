@@ -237,7 +237,7 @@ export default function OCROnboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
@@ -256,21 +256,21 @@ export default function OCROnboarding() {
 
         {/* Progress Steps */}
         <div className="flex items-center justify-between mb-8">
-          <div className={`flex items-center gap-2 ${step >= 1 ? 'text-orange-600' : 'text-gray-400'}`}>
+          <div className={`flex items-center gap-2 ${step >= 1 ? 'text-orange-600' : 'text-muted-foreground/70'}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 1 ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}>
               {step > 1 ? <CheckCircle2 className="h-5 w-5" /> : <Camera className="h-4 w-4" />}
             </div>
             <span className="font-medium">ถ่ายรูปบัตร</span>
           </div>
           <div className={`flex-1 h-1 mx-4 ${step >= 2 ? 'bg-orange-500' : 'bg-gray-200'}`} />
-          <div className={`flex items-center gap-2 ${step >= 2 ? 'text-orange-600' : 'text-gray-400'}`}>
+          <div className={`flex items-center gap-2 ${step >= 2 ? 'text-orange-600' : 'text-muted-foreground/70'}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 2 ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}>
               {step > 2 ? <CheckCircle2 className="h-5 w-5" /> : <FileText className="h-4 w-4" />}
             </div>
             <span className="font-medium">ตรวจสอบข้อมูล</span>
           </div>
           <div className={`flex-1 h-1 mx-4 ${step >= 3 ? 'bg-orange-500' : 'bg-gray-200'}`} />
-          <div className={`flex items-center gap-2 ${step >= 3 ? 'text-orange-600' : 'text-gray-400'}`}>
+          <div className={`flex items-center gap-2 ${step >= 3 ? 'text-orange-600' : 'text-muted-foreground/70'}`}>
             <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 3 ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}>
               <User className="h-4 w-4" />
             </div>
@@ -328,10 +328,10 @@ export default function OCROnboarding() {
                       <Camera className="h-12 w-12 text-orange-600" />
                     </div>
                     <div>
-                      <p className="text-lg font-medium text-gray-700 mb-2">
+                      <p className="text-lg font-medium text-foreground mb-2">
                         คลิกเพื่อถ่ายรูปหรืออัปโหลดไฟล์
                       </p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-muted-foreground">
                         รองรับไฟล์ JPG, PNG (สูงสุด 5MB)
                       </p>
                     </div>
@@ -388,27 +388,27 @@ export default function OCROnboarding() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>ชื่อ (ไทย)</Label>
-                  <Input value={ocrResult.firstNameTh} readOnly className="bg-gray-50" />
+                  <Input value={ocrResult.firstNameTh} readOnly className="bg-muted/40" />
                 </div>
                 <div className="space-y-2">
                   <Label>นามสกุล (ไทย)</Label>
-                  <Input value={ocrResult.lastNameTh} readOnly className="bg-gray-50" />
+                  <Input value={ocrResult.lastNameTh} readOnly className="bg-muted/40" />
                 </div>
                 <div className="space-y-2">
                   <Label>ชื่อ (อังกฤษ)</Label>
-                  <Input value={ocrResult.firstName} readOnly className="bg-gray-50" />
+                  <Input value={ocrResult.firstName} readOnly className="bg-muted/40" />
                 </div>
                 <div className="space-y-2">
                   <Label>นามสกุล (อังกฤษ)</Label>
-                  <Input value={ocrResult.lastName} readOnly className="bg-gray-50" />
+                  <Input value={ocrResult.lastName} readOnly className="bg-muted/40" />
                 </div>
                 <div className="space-y-2">
                   <Label>เลขบัตรประชาชน</Label>
-                  <Input value={ocrResult.idCardNumber} readOnly className="bg-gray-50 font-mono" />
+                  <Input value={ocrResult.idCardNumber} readOnly className="bg-muted/40 font-mono" />
                 </div>
                 <div className="space-y-2">
                   <Label>วันเกิด</Label>
-                  <Input value={ocrResult.dateOfBirth} type="date" readOnly className="bg-gray-50" />
+                  <Input value={ocrResult.dateOfBirth} type="date" readOnly className="bg-muted/40" />
                 </div>
               </div>
 
@@ -420,31 +420,31 @@ export default function OCROnboarding() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>บ้านเลขที่</Label>
-                    <Input value={ocrResult.address.houseNo || ''} readOnly className="bg-gray-50" />
+                    <Input value={ocrResult.address.houseNo || ''} readOnly className="bg-muted/40" />
                   </div>
                   <div className="space-y-2">
                     <Label>หมู่บ้าน/อาคาร</Label>
-                    <Input value={ocrResult.address.village || ''} readOnly className="bg-gray-50" />
+                    <Input value={ocrResult.address.village || ''} readOnly className="bg-muted/40" />
                   </div>
                   <div className="space-y-2">
                     <Label>ถนน/ซอย</Label>
-                    <Input value={ocrResult.address.street || ''} readOnly className="bg-gray-50" />
+                    <Input value={ocrResult.address.street || ''} readOnly className="bg-muted/40" />
                   </div>
                   <div className="space-y-2">
                     <Label>จังหวัด</Label>
-                    <Input value={ocrResult.address.province || ''} readOnly className="bg-gray-50" />
+                    <Input value={ocrResult.address.province || ''} readOnly className="bg-muted/40" />
                   </div>
                   <div className="space-y-2">
                     <Label>อำเภอ/เขต</Label>
-                    <Input value={ocrResult.address.district || ''} readOnly className="bg-gray-50" />
+                    <Input value={ocrResult.address.district || ''} readOnly className="bg-muted/40" />
                   </div>
                   <div className="space-y-2">
                     <Label>ตำบล/แขวง</Label>
-                    <Input value={ocrResult.address.subDistrict || ''} readOnly className="bg-gray-50" />
+                    <Input value={ocrResult.address.subDistrict || ''} readOnly className="bg-muted/40" />
                   </div>
                   <div className="space-y-2">
                     <Label>รหัสไปรษณีย์</Label>
-                    <Input value={ocrResult.address.postalCode || ''} readOnly className="bg-gray-50" />
+                    <Input value={ocrResult.address.postalCode || ''} readOnly className="bg-muted/40" />
                   </div>
                 </div>
               </div>
@@ -583,21 +583,21 @@ export default function OCROnboarding() {
               <DialogTitle>เซ็นสัญญาจ้างงาน</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="border rounded-lg p-4 bg-gray-50 max-h-96 overflow-y-auto">
+              <div className="border rounded-lg p-4 bg-muted/40 max-h-96 overflow-y-auto">
                 <h3 className="font-semibold mb-2">สัญญาจ้างงาน</h3>
-                <p className="text-sm text-gray-600 mb-4">
+                <p className="text-sm text-muted-foreground mb-4">
                   สัญญานี้ทำขึ้นระหว่างบริษัท กับ {ocrResult?.firstNameTh} {ocrResult?.lastNameTh}
                 </p>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   ข้อกำหนดและเงื่อนไขต่างๆ...
                 </p>
               </div>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 bg-white">
-                <p className="text-center text-gray-500 mb-4">
+                <p className="text-center text-muted-foreground mb-4">
                   ลากเมาส์เพื่อเซ็นชื่อด้านล่าง
                 </p>
                 <canvas
-                  className="w-full h-32 border border-gray-200 rounded cursor-crosshair"
+                  className="w-full h-32 border border-border rounded cursor-crosshair"
                   onMouseDown={(e) => {
                     // Simple signature capture - in production, use a proper signature library
                     const canvas = e.currentTarget;

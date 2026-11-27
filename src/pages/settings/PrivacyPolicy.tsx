@@ -16,25 +16,25 @@ export default function PrivacyPolicy() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1200px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
             <Settings className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">
-            ตั้งค่า <span className="text-gray-400 mx-2">/</span>{" "}
+          <h1 className="text-2xl font-bold text-foreground">
+            ตั้งค่า <span className="text-muted-foreground/70 mx-2">/</span>{" "}
             ตั้งค่านโยบายข้อมูลส่วนตัว
           </h1>
         </div>
 
         {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
           <div className="p-6">
             {/* Card Header */}
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-gray-800">
+              <h2 className="text-lg font-semibold text-foreground">
                 ตั้งค่านโยบายข้อมูลส่วนตัว
               </h2>
               <Button
@@ -47,14 +47,14 @@ export default function PrivacyPolicy() {
 
             {/* Policy Content Box */}
             <div className="bg-[#EBCFB2]/40 rounded-lg p-4 mb-4">
-              <p className="text-gray-800 font-medium text-center">
+              <p className="text-foreground font-medium text-center">
                 นโยบายการคุ้มครองข้อมูลส่วนบุคคล
               </p>
             </div>
 
             {/* Last Updated */}
             <div className="mb-4">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 <span className="font-medium">เวลาอัปเดตล่าสุด:</span>{" "}
                 {lastUpdated}
               </p>
@@ -62,16 +62,16 @@ export default function PrivacyPolicy() {
 
             {/* Content Section */}
             <div className="space-y-2">
-              <p className="text-sm font-medium text-gray-700">เนื้อหา:</p>
+              <p className="text-sm font-medium text-foreground">เนื้อหา:</p>
               {isEditing ? (
                 <textarea
                   value={policyContent}
                   onChange={(e) => setPolicyContent(e.target.value)}
-                  className="w-full min-h-[400px] p-4 border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-y"
+                  className="w-full min-h-[400px] p-4 border border-border rounded-lg bg-white focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-y"
                   placeholder="กรอกเนื้อหานโยบาย..."
                 />
               ) : (
-                <div className="bg-gray-50 rounded-lg p-4 min-h-[200px] whitespace-pre-wrap text-gray-700">
+                <div className="bg-muted/40 rounded-lg p-4 min-h-[200px] whitespace-pre-wrap text-foreground">
                   {policyContent || "ยังไม่มีเนื้อหานโยบาย"}
                 </div>
               )}

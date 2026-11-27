@@ -126,15 +126,15 @@ export default function Departments() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans">
+    <div className="min-h-screen p-6 animate-fade-in font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
             <Building2 className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">
-            {t('departments.title')} <span className="text-gray-400 mx-2">/</span> {t('departments.subtitle')}
+          <h1 className="text-2xl font-bold text-foreground">
+            {t('departments.title')} <span className="text-muted-foreground/70 mx-2">/</span> {t('departments.subtitle')}
           </h1>
         </div>
 
@@ -146,8 +146,8 @@ export default function Departments() {
                 <Layers className="h-6 w-6 text-orange-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-600 font-medium">{t('departments.stats.total')}</p>
-                <p className="text-2xl font-bold text-gray-800">{departments.length}</p>
+                <p className="text-sm text-muted-foreground font-medium">{t('departments.stats.total')}</p>
+                <p className="text-2xl font-bold text-foreground">{departments.length}</p>
               </div>
             </CardContent>
           </Card>
@@ -158,8 +158,8 @@ export default function Departments() {
                 <Users className="h-6 w-6 text-blue-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-600 font-medium">{t('departments.stats.employees')}</p>
-                <p className="text-2xl font-bold text-gray-800">
+                <p className="text-sm text-muted-foreground font-medium">{t('departments.stats.employees')}</p>
+                <p className="text-2xl font-bold text-foreground">
                   {departments.reduce((sum, dept) => sum + dept.employeeCount, 0)}
                 </p>
               </div>
@@ -172,8 +172,8 @@ export default function Departments() {
                 <Database className="h-6 w-6 text-green-600" />
               </div>
               <div>
-                <p className="text-sm text-gray-600 font-medium">{t('departments.stats.avg')}</p>
-                <p className="text-2xl font-bold text-gray-800">
+                <p className="text-sm text-muted-foreground font-medium">{t('departments.stats.avg')}</p>
+                <p className="text-2xl font-bold text-foreground">
                   {departments.length > 0
                     ? Math.round(departments.reduce((sum, dept) => sum + dept.employeeCount, 0) / departments.length)
                     : 0}
@@ -184,26 +184,26 @@ export default function Departments() {
         </div>
 
         {/* Main Content Card (Matching Employees.tsx) */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[600px] flex flex-col">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[600px] flex flex-col">
 
           {/* Top Action Section */}
           <div className="p-6 space-y-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               {/* Search Bar */}
               <div className="relative flex-1 w-full md:max-w-md">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                 <Input
                   placeholder={t('departments.searchPlaceholder')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
+                  className="pl-10 h-11 border-border bg-muted/40 focus:bg-white rounded-lg w-full"
                 />
               </div>
 
               {/* Add Button */}
               <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm border border-transparent font-medium flex items-center gap-2">
+                  <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm border border-transparent font-medium flex items-center gap-2">
                     <Plus className="h-5 w-5" />
                     {t('departments.create')}
                   </Button>
@@ -246,7 +246,7 @@ export default function Departments() {
                           <SelectValue placeholder="Select Manager" />
                         </SelectTrigger>
                         <SelectContent className="max-h-[300px]">
-                          <SelectItem value="0" className="text-gray-400">None</SelectItem>
+                          <SelectItem value="0" className="text-muted-foreground/70">None</SelectItem>
                           {users
                             .filter(u => u.status === 'Active')
                             .map((user) => (
@@ -276,7 +276,7 @@ export default function Departments() {
           {/* Table */}
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+              <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100">
                   <th className="px-6 py-4 w-[25%]">{t('departments.table.name')}</th>
                   <th className="px-6 py-4 w-[25%]">{t('departments.table.headId')}</th>
@@ -300,12 +300,12 @@ export default function Departments() {
                       <td className="px-6 py-4">
                         {dept.managerId ? (
                            <div className="flex items-center gap-2">
-                            <span className="text-gray-500 font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">
+                            <span className="text-muted-foreground font-mono text-xs bg-muted px-1.5 py-0.5 rounded">
                               ID: {dept.managerId}
                             </span>
                            </div>
                         ) : (
-                          <span className="text-gray-400 text-sm">-</span>
+                          <span className="text-muted-foreground/70 text-sm">-</span>
                         )}
                       </td>
                       <td className="px-6 py-4">
@@ -317,10 +317,10 @@ export default function Departments() {
                                   {dept.managerName.substring(0, 2).toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
-                              <span className="font-medium text-gray-700">{dept.managerName}</span>
+                              <span className="font-medium text-foreground">{dept.managerName}</span>
                           </div>
                         ) : (
-                          <span className="text-gray-400 text-sm">-</span>
+                          <span className="text-muted-foreground/70 text-sm">-</span>
                         )}
                       </td>
                       <td className="px-6 py-4 text-center">
@@ -367,7 +367,7 @@ export default function Departments() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
                       <div className="flex flex-col items-center gap-2">
                         <Search className="h-12 w-12 text-gray-300" />
                         <p className="font-medium">{t('departments.notFound')}</p>
@@ -381,7 +381,7 @@ export default function Departments() {
 
           {/* Footer */}
           <div className="p-4 bg-white border-t border-orange-100">
-            <p className="text-sm text-gray-600 text-center">
+            <p className="text-sm text-muted-foreground text-center">
               {t('departments.footer.showing', { count: filteredDepartments.length, total: departments.length })}
             </p>
           </div>
@@ -425,7 +425,7 @@ export default function Departments() {
                     <SelectValue placeholder="Select Manager" />
                   </SelectTrigger>
                   <SelectContent className="max-h-[300px]">
-                    <SelectItem value="0" className="text-gray-400">None</SelectItem>
+                    <SelectItem value="0" className="text-muted-foreground/70">None</SelectItem>
                     {users
                       .filter(u => u.status === 'Active')
                       .map((user) => (
@@ -457,7 +457,7 @@ export default function Departments() {
               <DialogTitle className="text-xl font-bold text-gray-900">
                 {t('departments.deleteTitle')}
               </DialogTitle>
-              <DialogDescription className="text-base text-gray-600 py-3">
+              <DialogDescription className="text-base text-muted-foreground py-3">
                 <span dangerouslySetInnerHTML={{ __html: t('departments.deleteDesc', { name: selectedDepartment?.nameTh }) }} />
               </DialogDescription>
             </DialogHeader>
@@ -465,7 +465,7 @@ export default function Departments() {
               <Button
                 variant="outline"
                 onClick={() => setIsDeleteDialogOpen(false)}
-                className="border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                className="border-gray-300 text-foreground hover:bg-muted/40 font-medium"
               >
                 {t('employees.dialog.actions.cancel')}
               </Button>

@@ -223,7 +223,7 @@ export default function ShiftSettings() {
 
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+        <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1600px] mx-auto space-y-6">
 
                 {/* Page Header */}
@@ -232,33 +232,33 @@ export default function ShiftSettings() {
                         <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                             <Settings className="h-6 w-6 text-white" />
                         </div>
-                        <h1 className="text-2xl font-bold text-gray-800">
-                            {t('attendance.title')} <span className="text-gray-400 mx-2">/</span> {t('attendance.settings.title')}
+                        <h1 className="text-2xl font-bold text-foreground">
+                            {t('attendance.title')} <span className="text-muted-foreground/70 mx-2">/</span> {t('attendance.settings.title')}
                         </h1>
                     </div>
                 </div>
 
                 {/* Tab Navigation Card */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[600px] flex flex-col">
+                <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[600px] flex flex-col">
 
                     <Tabs defaultValue="leave" value={activeTab} onValueChange={setActiveTab} className="w-full flex-1 flex flex-col">
-                        <div className="px-6 pt-6 pb-0 border-b border-gray-100">
+                        <div className="px-6 pt-6 pb-0 border-b border-border">
                             <TabsList className="bg-transparent h-12 p-0 space-x-8 rounded-none w-full justify-start">
                                 <TabsTrigger
                                     value="leave"
-                                    className="h-full rounded-full px-8 data-[state=active]:bg-[#D97706] data-[state=active]:text-white data-[state=active]:shadow-sm border border-gray-200 text-gray-600 font-medium"
+                                    className="h-full rounded-full px-8 data-[state=active]:bg-[#C2410C] data-[state=active]:text-white data-[state=active]:shadow-sm border border-border text-muted-foreground font-medium"
                                 >
                                     {t('attendance.settings.tabs.leave')}
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="overtime"
-                                    className="h-full rounded-full px-8 data-[state=active]:bg-[#D97706] data-[state=active]:text-white data-[state=active]:shadow-sm border border-gray-200 text-gray-600 font-medium"
+                                    className="h-full rounded-full px-8 data-[state=active]:bg-[#C2410C] data-[state=active]:text-white data-[state=active]:shadow-sm border border-border text-muted-foreground font-medium"
                                 >
                                     {t('attendance.settings.tabs.overtime')}
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="retroactive"
-                                    className="h-full rounded-full px-8 data-[state=active]:bg-[#D97706] data-[state=active]:text-white data-[state=active]:shadow-sm border border-gray-200 text-gray-600 font-medium"
+                                    className="h-full rounded-full px-8 data-[state=active]:bg-[#C2410C] data-[state=active]:text-white data-[state=active]:shadow-sm border border-border text-muted-foreground font-medium"
                                 >
                                     {t('attendance.settings.tabs.retroactive')}
                                 </TabsTrigger>
@@ -266,17 +266,17 @@ export default function ShiftSettings() {
                         </div>
 
                         {/* Content Area */}
-                        <div className="flex-1 bg-white p-6">
+                        <div className="flex-1 bg-white">
 
                             {/* TAB: LEAVE */}
                             <TabsContent value="leave" className="space-y-6 mt-0">
                                 {/* Sub-tabs Navigation */}
-                                <div className="flex items-center gap-6 border-b border-gray-100 pb-2 mb-4">
+                                <div className="flex items-center gap-6 border-b border-border pb-2 mb-4">
                                     <button
                                         onClick={() => setActiveLeaveSubTab("settings")}
                                         className={`pb-2 font-medium transition-colors ${activeLeaveSubTab === "settings"
                                             ? "text-[#D97706] border-b-2 border-[#D97706]"
-                                            : "text-gray-500 hover:text-[#D97706]"
+                                            : "text-muted-foreground hover:text-[#D97706]"
                                             }`}
                                     >
                                         {t('attendance.settings.leave.settings')}
@@ -285,7 +285,7 @@ export default function ShiftSettings() {
                                         onClick={() => setActiveLeaveSubTab("quota")}
                                         className={`pb-2 font-medium transition-colors ${activeLeaveSubTab === "quota"
                                             ? "text-[#D97706] border-b-2 border-[#D97706]"
-                                            : "text-gray-500 hover:text-[#D97706]"
+                                            : "text-muted-foreground hover:text-[#D97706]"
                                             }`}
                                     >
                                         {t('attendance.settings.leave.quota')}
@@ -297,22 +297,22 @@ export default function ShiftSettings() {
                                     <>
                                         <div className="flex justify-between items-center mb-4">
                                             <div className="relative w-full md:w-96">
-                                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                                                 <Input
                                                     placeholder={t('departments.searchPlaceholder')}
                                                     value={searchTerm}
                                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                                    className="pl-10 h-10 border-gray-200 bg-white rounded-lg w-full"
+                                                    className="pl-10 h-10 border-border bg-white rounded-lg w-full"
                                                 />
                                             </div>
-                                            <Button className="bg-[#D97706] hover:bg-[#B45309] text-white" onClick={() => toast.info("Select a user to edit below")}>
+                                            <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white" onClick={() => toast.info("Select a user to edit below")}>
                                                 {t('employees.editEmployee')}
                                             </Button>
                                         </div>
 
                                         <div className="border border-orange-100 rounded-lg overflow-hidden">
                                             <table className="w-full text-left border-collapse">
-                                                <thead className="bg-[#EBCFB2]/50 text-xs font-semibold text-gray-800">
+                                                <thead className="bg-transparent text-xs font-semibold text-foreground">
                                                     <tr className="h-10 text-center border-b border-orange-100">
                                                         <th className="px-4 py-3 w-10 text-left">
                                                             <Checkbox
@@ -342,20 +342,20 @@ export default function ShiftSettings() {
                                                                 />
                                                             </td>
                                                             <td className="px-4">{index + 1}</td>
-                                                            <td className="px-4 text-left font-mono text-gray-600">{emp.employeeCode}</td>
-                                                            <td className="px-4 text-left font-medium text-gray-800">{emp.nameTh || emp.name}</td>
-                                                            <td className="px-4 text-left text-gray-600">{emp.joinDate?.split('T')[0]}</td>
+                                                            <td className="px-4 text-left font-mono text-muted-foreground">{emp.employeeCode}</td>
+                                                            <td className="px-4 text-left font-medium text-foreground">{emp.nameTh || emp.name}</td>
+                                                            <td className="px-4 text-left text-muted-foreground">{emp.joinDate?.split('T')[0]}</td>
                                                             {leaveTypes.map(lt => {
                                                                 const q = leaveQuotas.find(lq => lq.userId === emp.id && lq.leaveTypeId === lt.id);
                                                                 return (
-                                                                    <td key={lt.id} className="px-4 font-bold text-gray-800">
+                                                                    <td key={lt.id} className="px-4 font-bold text-foreground">
                                                                         {q ? q.quota : '-'}
                                                                     </td>
                                                                 );
                                                             })}
                                                             <td className="px-4">
                                                                 <Button variant="ghost" size="icon" onClick={() => handleEditQuotaClick(emp)}>
-                                                                    <Edit className="h-4 w-4 text-gray-400" />
+                                                                    <Edit className="h-4 w-4 text-muted-foreground/70" />
                                                                 </Button>
                                                             </td>
                                                         </tr>
@@ -371,7 +371,7 @@ export default function ShiftSettings() {
                                     <>
                                         <div className="flex justify-end gap-3 mb-4">
                                             <Button
-                                                className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
+                                                className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
                                                 onClick={handleAddLeaveTypeClick}
                                             >
                                                 <Plus className="h-4 w-4 mr-2" />
@@ -380,7 +380,7 @@ export default function ShiftSettings() {
                                         </div>
 
                                         <div className="border border-orange-100 rounded-lg overflow-hidden">
-                                            <div className="bg-[#EBCFB2]/50 px-6 py-4 grid grid-cols-12 gap-4 text-sm font-bold text-gray-800 border-b border-orange-100">
+                                            <div className="bg-transparent px-6 py-4 grid grid-cols-12 gap-4 text-sm font-bold text-foreground border-b border-orange-100">
                                                 <div className="col-span-2">{t('attendance.settings.leave.table.type')}</div>
                                                 <div className="col-span-2">{t('attendance.settings.leave.table.status')}</div>
                                                 <div className="col-span-2 text-center">{t('attendance.settings.leave.table.eligible')}</div>
@@ -391,19 +391,19 @@ export default function ShiftSettings() {
                                             <div className="divide-y divide-gray-100 bg-white">
                                                 {leaveTypes.length > 0 ? leaveTypes.map((item) => (
                                                     <div key={item.id} className="grid grid-cols-12 gap-4 px-6 py-4 items-center text-sm hover:bg-orange-50/10">
-                                                        <div className="col-span-2 font-medium text-gray-800">{item.nameTh}</div>
-                                                        <div className="col-span-2 text-gray-600">จำกัดสิทธิ์</div>
-                                                        <div className="col-span-2 text-center text-gray-600">{item.quota} วัน</div>
-                                                        <div className="col-span-2 text-gray-600">{item.paidLeave ? "ได้รับค่าจ้าง" : "ไม่ได้รับค่าจ้าง"}</div>
-                                                        <div className="col-span-2 text-gray-500 text-xs">-</div>
+                                                        <div className="col-span-2 font-medium text-foreground">{item.nameTh}</div>
+                                                        <div className="col-span-2 text-muted-foreground">จำกัดสิทธิ์</div>
+                                                        <div className="col-span-2 text-center text-muted-foreground">{item.quota} วัน</div>
+                                                        <div className="col-span-2 text-muted-foreground">{item.paidLeave ? "ได้รับค่าจ้าง" : "ไม่ได้รับค่าจ้าง"}</div>
+                                                        <div className="col-span-2 text-muted-foreground text-xs">-</div>
                                                         <div className="col-span-2 flex justify-end items-center gap-3">
                                                             <button
-                                                                className="text-gray-400 hover:text-orange-600 transition-colors"
+                                                                className="text-muted-foreground/70 hover:text-orange-600 transition-colors"
                                                                 onClick={() => handleEditLeaveTypeClick(item)}
                                                             >
                                                                 <Edit className="h-4 w-4" />
                                                             </button>
-                                                            <button className="text-gray-400 hover:text-red-600 transition-colors"
+                                                            <button className="text-muted-foreground/70 hover:text-red-600 transition-colors"
                                                                 onClick={() => handleDeleteClick(item.id, "LeaveType", item.nameTh || item.name)}
                                                             >
                                                                 <Trash2 className="h-4 w-4" />
@@ -411,7 +411,7 @@ export default function ShiftSettings() {
                                                         </div>
                                                     </div>
                                                 )) : (
-                                                    <div className="p-8 text-center text-gray-500">
+                                                    <div className="p-8 text-center text-muted-foreground">
                                                         No leave types found.
                                                     </div>
                                                 )}
@@ -424,13 +424,13 @@ export default function ShiftSettings() {
 
                             {/* TAB: OVERTIME */}
                             <TabsContent value="overtime" className="space-y-6 mt-0">
-                                <div className="flex items-center gap-6 border-b border-gray-100 pb-2 mb-4">
+                                <div className="flex items-center gap-6 border-b border-border pb-2 mb-4">
                                     <button className="text-[#D97706] border-b-2 border-[#D97706] pb-2 font-medium">{t('attendance.settings.overtime.title')}</button>
                                 </div>
 
                                 <div className="gap-3 mb-4 flex justify-end">
                                     <Button
-                                        className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
+                                        className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
                                         onClick={handleAddOtRuleClick}
                                     >
                                         <Plus className="h-4 w-4 mr-2" />
@@ -438,7 +438,7 @@ export default function ShiftSettings() {
                                     </Button>
                                 </div>
 
-                                <div className="bg-[#EBCFB2]/30 rounded-t-lg border border-orange-100 p-4 grid grid-cols-12 font-semibold text-sm text-gray-800">
+                                <div className="bg-[#EBCFB2]/30 rounded-t-lg border border-orange-100 p-4 grid grid-cols-12 font-semibold text-sm text-foreground">
                                     <div className="col-span-3">{t('attendance.settings.overtime.table.type')}</div>
                                     <div className="col-span-5">{t('attendance.settings.overtime.table.details')}</div>
                                     <div className="col-span-3">{t('attendance.settings.overtime.table.eligible')}</div>
@@ -446,20 +446,20 @@ export default function ShiftSettings() {
                                 </div>
                                 <div className="border-x border-b border-orange-100 rounded-b-lg">
                                     {overtimeRules.map((rule, idx) => (
-                                        <div key={rule.id} className="p-4 grid grid-cols-12 text-sm border-b border-gray-50 last:border-none hover:bg-orange-50/10 items-start">
-                                            <div className="col-span-3 text-gray-600 pt-1">{rule.type}</div>
+                                        <div key={rule.id} className="p-4 grid grid-cols-12 text-sm border-b border-border/60 last:border-none hover:bg-orange-50/10 items-start">
+                                            <div className="col-span-3 text-muted-foreground pt-1">{rule.type}</div>
                                             <div className="col-span-5 pr-4">
-                                                <p className="font-bold text-gray-800 mb-1">{rule.title}</p>
-                                                <p className="text-gray-600 text-xs leading-relaxed">{rule.description}</p>
+                                                <p className="font-bold text-foreground mb-1">{rule.title}</p>
+                                                <p className="text-muted-foreground text-xs leading-relaxed">{rule.description}</p>
                                             </div>
-                                            <div className="col-span-3 text-gray-600 pt-1">
+                                            <div className="col-span-3 text-muted-foreground pt-1">
                                                 By Request
                                             </div>
                                             <div className="col-span-1 flex justify-center gap-2 pt-1">
-                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-orange-600" onClick={() => handleEditOtRuleClick(rule)}>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70 hover:text-orange-600" onClick={() => handleEditOtRuleClick(rule)}>
                                                     <Edit className="h-4 w-4" />
                                                 </Button>
-                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-red-600" onClick={() => handleDeleteClick(rule.id, "OvertimeRule", rule.title)}>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70 hover:text-red-600" onClick={() => handleDeleteClick(rule.id, "OvertimeRule", rule.title)}>
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>
                                             </div>
@@ -470,11 +470,11 @@ export default function ShiftSettings() {
 
                             {/* TAB: RETROACTIVE */}
                             <TabsContent value="retroactive" className="space-y-6 mt-0">
-                                <div className="flex items-center gap-6 border-b border-gray-100 pb-2 mb-4">
+                                <div className="flex items-center gap-6 border-b border-border pb-2 mb-4">
                                     <button className="text-[#D97706] border-b-2 border-[#D97706] pb-2 font-medium">{t('attendance.settings.retroactive.title')}</button>
                                 </div>
 
-                                <div className="bg-[#EBCFB2]/50 p-4 rounded-t-lg font-semibold text-gray-800 border border-orange-100">
+                                <div className="bg-transparent p-4 rounded-t-lg font-semibold text-foreground border border-orange-100">
                                     {t('attendance.settings.retroactive.title')}
                                 </div>
                                 <div className="border-x border-b border-orange-100 rounded-b-lg p-6 space-y-6">
@@ -483,25 +483,25 @@ export default function ShiftSettings() {
                                     <div className="flex items-start gap-3">
                                         <Checkbox
                                             id="rule1"
-                                            className="mt-1 bg-gray-200 border-gray-300 data-[state=checked]:bg-[#D97706] data-[state=checked]:border-[#D97706]"
+                                            className="mt-1 bg-gray-200 border-gray-300 data-[state=checked]:bg-[#C2410C] data-[state=checked]:border-[#D97706]"
                                             checked={retroactivePolicy?.isFrequencyLimitEnabled || false}
                                             onCheckedChange={(c) => handleRetroChange('isFrequencyLimitEnabled', c)}
                                         />
                                         <div className="space-y-2">
-                                            <label htmlFor="rule1" className="font-medium text-gray-800 block">
+                                            <label htmlFor="rule1" className="font-medium text-foreground block">
                                                 {t('attendance.settings.retroactive.limitFrequency')}
                                             </label>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-sm text-gray-600">{t('attendance.settings.retroactive.canSubmit')}</span>
+                                                <span className="text-sm text-muted-foreground">{t('attendance.settings.retroactive.canSubmit')}</span>
                                                 <div className="w-20">
                                                     <Input
                                                         type="number"
-                                                        className="h-8 text-center bg-gray-50"
+                                                        className="h-8 text-center bg-muted/40"
                                                         value={retroactivePolicy?.frequencyLimit || 0}
                                                         onChange={(e) => handleRetroChange('frequencyLimit', parseInt(e.target.value))}
                                                     />
                                                 </div>
-                                                <span className="text-sm text-gray-600">{t('attendance.settings.retroactive.limitFrequencyUnit')}</span>
+                                                <span className="text-sm text-muted-foreground">{t('attendance.settings.retroactive.limitFrequencyUnit')}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -510,25 +510,25 @@ export default function ShiftSettings() {
                                     <div className="flex items-start gap-3">
                                         <Checkbox
                                             id="rule2"
-                                            className="mt-1 bg-gray-200 border-gray-300 data-[state=checked]:bg-[#D97706] data-[state=checked]:border-[#D97706]"
+                                            className="mt-1 bg-gray-200 border-gray-300 data-[state=checked]:bg-[#C2410C] data-[state=checked]:border-[#D97706]"
                                             checked={retroactivePolicy?.isDaysLimitEnabled || false}
                                             onCheckedChange={(c) => handleRetroChange('isDaysLimitEnabled', c)}
                                         />
                                         <div className="space-y-2">
-                                            <label htmlFor="rule2" className="font-medium text-gray-800 block">
+                                            <label htmlFor="rule2" className="font-medium text-foreground block">
                                                 {t('attendance.settings.retroactive.limitDays')}
                                             </label>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-sm text-gray-600">{t('attendance.settings.retroactive.canSubmitRetroactive')}</span>
+                                                <span className="text-sm text-muted-foreground">{t('attendance.settings.retroactive.canSubmitRetroactive')}</span>
                                                 <div className="w-20">
                                                     <Input
                                                         type="number"
-                                                        className="h-8 text-center bg-gray-50"
+                                                        className="h-8 text-center bg-muted/40"
                                                         value={retroactivePolicy?.daysLimit || 0}
                                                         onChange={(e) => handleRetroChange('daysLimit', parseInt(e.target.value))}
                                                     />
                                                 </div>
-                                                <span className="text-sm text-gray-600">{t('attendance.settings.retroactive.limitDaysUnit')} {t('attendance.settings.retroactive.daysNote')}</span>
+                                                <span className="text-sm text-muted-foreground">{t('attendance.settings.retroactive.limitDaysUnit')} {t('attendance.settings.retroactive.daysNote')}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -550,7 +550,7 @@ export default function ShiftSettings() {
                             <div className="grid gap-4 py-4">
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <Label className="text-sm text-gray-600">ชื่อ (EN)</Label>
+                                        <Label className="text-sm text-muted-foreground">ชื่อ (EN)</Label>
                                         <Input
                                             value={leaveTypeForm.name}
                                             onChange={(e) => setLeaveTypeForm({ ...leaveTypeForm, name: e.target.value })}
@@ -559,7 +559,7 @@ export default function ShiftSettings() {
                                         />
                                     </div>
                                     <div>
-                                        <Label className="text-sm text-gray-600">ชื่อ (TH)</Label>
+                                        <Label className="text-sm text-muted-foreground">ชื่อ (TH)</Label>
                                         <Input
                                             value={leaveTypeForm.nameTh}
                                             onChange={(e) => setLeaveTypeForm({ ...leaveTypeForm, nameTh: e.target.value })}
@@ -569,7 +569,7 @@ export default function ShiftSettings() {
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-between border p-3 rounded-lg">
-                                    <Label className="text-sm text-gray-600">จำนวนวันลาต่อปี (Quota)</Label>
+                                    <Label className="text-sm text-muted-foreground">จำนวนวันลาต่อปี (Quota)</Label>
                                     <Input
                                         type="number"
                                         value={leaveTypeForm.quota}
@@ -578,14 +578,14 @@ export default function ShiftSettings() {
                                     />
                                 </div>
                                 <div className="flex items-center justify-between border p-3 rounded-lg">
-                                    <Label className="text-sm text-gray-600">สะสมวันลาไปปีถัดไป (Carry Over)</Label>
+                                    <Label className="text-sm text-muted-foreground">สะสมวันลาไปปีถัดไป (Carry Over)</Label>
                                     <Switch
                                         checked={leaveTypeForm.carryOver}
                                         onCheckedChange={(c) => setLeaveTypeForm({ ...leaveTypeForm, carryOver: c })}
                                     />
                                 </div>
                                 <div className="flex items-center justify-between border p-3 rounded-lg">
-                                    <Label className="text-sm text-gray-600">ได้รับค่าจ้าง (Paid Leave)</Label>
+                                    <Label className="text-sm text-muted-foreground">ได้รับค่าจ้าง (Paid Leave)</Label>
                                     <Switch
                                         checked={leaveTypeForm.paidLeave}
                                         onCheckedChange={(c) => setLeaveTypeForm({ ...leaveTypeForm, paidLeave: c })}
@@ -596,7 +596,7 @@ export default function ShiftSettings() {
                                 <Button variant="outline" onClick={() => setLeaveTypeDialogOpen(false)}>
                                     {t('employees.dialog.actions.cancel')}
                                 </Button>
-                                <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleSaveLeaveType}>
+                                <Button className="bg-[#C2410C] hover:bg-[#9A3412]" onClick={handleSaveLeaveType}>
                                     {t('employees.dialog.actions.save')}
                                 </Button>
                             </DialogFooter>
@@ -630,7 +630,7 @@ export default function ShiftSettings() {
                             <div className="grid gap-4 py-4">
                                 {leaveTypes.map(lt => (
                                     <div key={lt.id} className="flex items-center justify-between">
-                                        <Label className="text-sm text-gray-600">{lt.nameTh || lt.name}</Label>
+                                        <Label className="text-sm text-muted-foreground">{lt.nameTh || lt.name}</Label>
                                         <Input
                                             type="number"
                                             value={quotaForm[lt.id] || 0}
@@ -642,7 +642,7 @@ export default function ShiftSettings() {
                             </div>
                             <DialogFooter>
                                 <Button variant="outline" onClick={() => setQuotaDialogOpen(false)}>Cancel</Button>
-                                <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleSaveQuota}>Save</Button>
+                                <Button className="bg-[#C2410C] hover:bg-[#9A3412]" onClick={handleSaveQuota}>Save</Button>
                             </DialogFooter>
                         </DialogContent>
                     </Dialog>
@@ -655,7 +655,7 @@ export default function ShiftSettings() {
                             </DialogHeader>
                             <div className="grid gap-4 py-4">
                                 <div>
-                                    <Label className="text-sm text-gray-600">Title (Condition)</Label>
+                                    <Label className="text-sm text-muted-foreground">Title (Condition)</Label>
                                     <Input
                                         value={otRuleForm.title}
                                         onChange={(e) => setOtRuleForm({ ...otRuleForm, title: e.target.value })}
@@ -664,7 +664,7 @@ export default function ShiftSettings() {
                                     />
                                 </div>
                                 <div>
-                                    <Label className="text-sm text-gray-600">Description</Label>
+                                    <Label className="text-sm text-muted-foreground">Description</Label>
                                     <Input
                                         value={otRuleForm.description}
                                         onChange={(e) => setOtRuleForm({ ...otRuleForm, description: e.target.value })}
@@ -673,7 +673,7 @@ export default function ShiftSettings() {
                                     />
                                 </div>
                                 <div>
-                                    <Label className="text-sm text-gray-600">Type</Label>
+                                    <Label className="text-sm text-muted-foreground">Type</Label>
                                     <Input
                                         value={otRuleForm.type}
                                         onChange={(e) => setOtRuleForm({ ...otRuleForm, type: e.target.value })}
@@ -685,7 +685,7 @@ export default function ShiftSettings() {
                                 <Button variant="outline" onClick={() => setOtRuleDialogOpen(false)}>
                                     Cancel
                                 </Button>
-                                <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleSaveOtRule}>
+                                <Button className="bg-[#C2410C] hover:bg-[#9A3412]" onClick={handleSaveOtRule}>
                                     Save
                                 </Button>
                             </DialogFooter>

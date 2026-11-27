@@ -1,925 +1,928 @@
 {
-    "welcome": "ยินดีต้อนรับ",
-    "loginButton": "เข้าสู่ระบบ",
-    "logout": "ออกจากระบบ",
+  "welcome": "ยินดีต้อนรับ",
+  "loginButton": "เข้าสู่ระบบ",
+  "logout": "ออกจากระบบ",
+  "email": "อีเมล",
+  "password": "รหัสผ่าน",
+  "confirm": "ยืนยัน",
+  "cancel": "ยกเลิก",
+  "save": "บันทึก",
+  "edit": "แก้ไข",
+  "delete": "ลบ",
+  "confirmDelete": "คุณต้องการลบข้อมูลนี้ใช่หรือไม่? การกระทำนี้ไม่สามารถยกเลิกได้",
+  "search": "ค้นหา",
+  "back": "กลับ",
+  "next": "ถัดไป",
+  "done": "เสร็จสิ้น",
+  "loading": "กำลังโหลด...",
+  "success": "สำเร็จ",
+  "error": "ข้อผิดพลาด",
+  "login": {
+    "title": "ลงชื่อเข้าใช้ TakoHR",
+    "subtitle": "ยินดีต้อนรับสู่ระบบจัดการทรัพยากรบุคคล",
     "email": "อีเมล",
     "password": "รหัสผ่าน",
-    "confirm": "ยืนยัน",
-    "cancel": "ยกเลิก",
-    "save": "บันทึก",
-    "edit": "แก้ไข",
-    "delete": "ลบ",
-    "confirmDelete": "คุณต้องการลบข้อมูลนี้ใช่หรือไม่? การกระทำนี้ไม่สามารถยกเลิกได้",
-    "search": "ค้นหา",
-    "back": "กลับ",
-    "next": "ถัดไป",
-    "done": "เสร็จสิ้น",
-    "loading": "กำลังโหลด...",
-    "success": "สำเร็จ",
-    "error": "ข้อผิดพลาด",
-    "login": {
-        "title": "ลงชื่อเข้าใช้ TakoHR",
-        "subtitle": "ยินดีต้อนรับสู่ระบบจัดการทรัพยากรบุคคล",
-        "email": "อีเมล",
-        "password": "รหัสผ่าน",
-        "phone": "เบอร์โทรศัพท์",
-        "phoneShort": "โทรศัพท์",
-        "emailPlaceholder": "name@company.com",
-        "passwordPlaceholder": "••••••••",
-        "phonePlaceholder": "กรุณากรอกเบอร์โทรศัพท์",
-        "otp": "รหัส OTP",
-        "otpPlaceholder": "กรอกรหัส OTP (6 หลัก)",
-        "sendOtp": "ส่ง OTP",
-        "otpExpire": "รหัส OTP จะหมดอายุใน 5 นาที",
-        "rememberMe": "จดจำฉัน",
-        "loginButton": "เข้าสู่ระบบ",
-        "loggingIn": "กำลังเข้าสู่ระบบ...",
-        "loggingInShort": "กำลังเข้าสู่ระบบ",
-        "verifyViaSms": "ยืนยันตัวผ่าน SMS",
-        "errors": {
-            "phoneRequired": "กรุณากรอกเบอร์โทรศัพท์",
-            "phoneInvalid": "กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (อย่างน้อย 9 หลัก)",
-            "otpRequired": "กรุณากรอกรหัส OTP",
-            "otpInvalid": "รหัส OTP ต้องมี 6 หลัก",
-            "emailRequired": "กรุณากรอกอีเมล",
-            "emailInvalid": "รูปแบบอีเมลไม่ถูกต้อง",
-            "passwordRequired": "กรุณากรอกรหัสผ่าน",
-            "passwordMin": "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
-            "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
-            "loginError": "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
-            "accessDenied": "ขออภัย เฉพาะ HR Admin, CEO และผู้จัดการ เท่านั้นที่สามารถเข้าใช้งานระบบ Website ได้ กรุณาใช้งานผ่าน Mobile App",
-            "phoneNotAvailable": "การเข้าสู่ระบบด้วยเบอร์โทรศัพท์ยังไม่พร้อมใช้งาน กรุณาใช้ E-mail"
-        },
-        "success": {
-            "loginSuccess": "เข้าสู่ระบบสำเร็จ",
-            "otpSent": "ส่งรหัส OTP ไปยัง {{phone}} แล้ว"
-        }
+    "phone": "เบอร์โทรศัพท์",
+    "phoneShort": "โทรศัพท์",
+    "emailPlaceholder": "name@company.com",
+    "passwordPlaceholder": "••••••••",
+    "phonePlaceholder": "กรุณากรอกเบอร์โทรศัพท์",
+    "otp": "รหัส OTP",
+    "otpPlaceholder": "กรอกรหัส OTP (6 หลัก)",
+    "sendOtp": "ส่ง OTP",
+    "otpExpire": "รหัส OTP จะหมดอายุใน 5 นาที",
+    "rememberMe": "จดจำฉัน",
+    "loginButton": "เข้าสู่ระบบ",
+    "loggingIn": "กำลังเข้าสู่ระบบ...",
+    "loggingInShort": "กำลังเข้าสู่ระบบ",
+    "verifyViaSms": "ยืนยันตัวผ่าน SMS",
+    "errors": {
+      "phoneRequired": "กรุณากรอกเบอร์โทรศัพท์",
+      "phoneInvalid": "กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (อย่างน้อย 9 หลัก)",
+      "otpRequired": "กรุณากรอกรหัส OTP",
+      "otpInvalid": "รหัส OTP ต้องมี 6 หลัก",
+      "emailRequired": "กรุณากรอกอีเมล",
+      "emailInvalid": "รูปแบบอีเมลไม่ถูกต้อง",
+      "passwordRequired": "กรุณากรอกรหัสผ่าน",
+      "passwordMin": "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
+      "invalidCredentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+      "loginError": "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
+      "accessDenied": "ขออภัย เฉพาะ HR Admin, CEO และผู้จัดการ เท่านั้นที่สามารถเข้าใช้งานระบบ Website ได้ กรุณาใช้งานผ่าน Mobile App",
+      "phoneNotAvailable": "การเข้าสู่ระบบด้วยเบอร์โทรศัพท์ยังไม่พร้อมใช้งาน กรุณาใช้ E-mail"
     },
-    "home": "หน้าแรก",
-    "leave": "ลางาน",
-    "ot": "โอที",
-    "profile": "โปรไฟล์",
+    "success": {
+      "loginSuccess": "เข้าสู่ระบบสำเร็จ",
+      "otpSent": "ส่งรหัส OTP ไปยัง {{phone}} แล้ว"
+    }
+  },
+  "home": "หน้าแรก",
+  "leave": "ลางาน",
+  "ot": "โอที",
+  "profile": "โปรไฟล์",
+  "payslip": "สลิปเงินเดือน",
+  "myProfile": "โปรไฟล์ของฉัน",
+  "personalInfo": "ข้อมูลส่วนตัว",
+  "employeeId": "รหัสพนักงาน",
+  "department": "แผนก",
+  "position": "ตำแหน่ง",
+  "startDate": "วันที่เริ่มงาน",
+  "phoneNumber": "เบอร์โทรศัพท์",
+  "settings": "การตั้งค่า",
+  "language": "ภาษา",
+  "selectLanguage": "เลือกภาษา",
+  "security": "ความปลอดภัย",
+  "changePassword": "เปลี่ยนรหัสผ่าน",
+  "resetPassword": "รีเซ็ตรหัสผ่าน",
+  "help": "ช่วยเหลือและสนับสนุน",
+  "passwordCondition": "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร",
+  "currentPassword": "รหัสผ่านปัจจุบัน",
+  "newPassword": "รหัสผ่านใหม่",
+  "confirmPassword": "ยืนยันรหัสผ่านใหม่",
+  "enterCurrentPassword": "กรอกรหัสผ่านปัจจุบัน",
+  "enterNewPassword": "กรอกรหัสผ่านใหม่",
+  "enterConfirmPassword": "กรอกรหัสผ่านใหม่อีกครั้ง",
+  "saveNewPassword": "บันทึกรหัสผ่านใหม่",
+  "selectOTP": "เลือกช่องทางรับรหัส OTP",
+  "sendOTPEmail": "ส่ง OTP ผ่านอีเมล",
+  "sendOTPSMS": "ส่ง OTP ผ่าน SMS",
+  "enterOTP": "กรุณากรอกรหัส OTP 6 หลักที่ส่งไปยัง",
+  "resendOTP": "ส่ง OTP อีกครั้ง",
+  "resendOTPIn": "ส่ง OTP อีกครั้งใน",
+  "verifyOTP": "ยืนยัน OTP",
+  "otpVerified": "ยืนยัน OTP สำเร็จ",
+  "setupNewPassword": "กรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)",
+  "clockIn": "เข้างาน",
+  "clockOut": "ออกงาน",
+  "currentLocation": "ตำแหน่งปัจจุบัน",
+  "history": "ประวัติ",
+  "requestLeave": "ขอลาหยุด",
+  "leaveType": "ประเภทการลา",
+  "startDateLabel": "วันที่เริ่มต้น",
+  "endDateLabel": "วันที่สิ้นสุด",
+  "reason": "เหตุผล",
+  "submit": "ส่งคำขอ",
+  "requestOT": "ขอทำโอที",
+  "startTime": "เวลาเริ่มต้น",
+  "endTime": "เวลาสิ้นสุด",
+  "news": "ข่าวสารบริษัท",
+  "readMore": "อ่านเพิ่มเติม",
+  "menu": {
+    "dashboard": "หน้ากระดาน",
+    "organization": "โครงสร้างองค์กร",
+    "orgStructure": "โครงสร้างองค์กร",
+    "leaveOt": "ลา/โอที",
+    "departmentStructure": "โครงสร้างแผนก",
+    "positionManagement": "การจัดการข้อมูลตำแหน่ง",
+    "employeeManagement": "จัดการพนักงาน",
+    "employeeInfo": "ข้อมูลพนักงาน",
+    "probationManagement": "การจัดการพนักงานทดลองงาน",
+    "resignationManagement": "การจัดการการลาออก",
+    "companyNews": "ข่าวสารบริษัท",
+    "appointments": "จัดการนัดหมาย",
+    "timeAttendance": "การจัดการเวลาเข้าออก",
+    "dailyOperations": "ข้อมูลการลงเวลาวันนี้",
+    "attendanceList": "รายการลงเวลา",
+    "shiftManagement": "จัดการกะการทำงาน",
+    "leaveManagement": "การจัดการการลา",
+    "leaveRequest": "รายการคำขอลา",
+    "leaveHistory": "ประวัติการลา",
+    "otManagement": "การจัดการ OT",
+    "otRequest": "รายการคำขอ OT",
+    "otHistory": "ประวัติ OT",
+    "payroll": "เงินเดือน",
+    "systemAdministration": "ผู้ดูแลระบบ",
+    "userManagement": "จัดการผู้ใช้งาน",
+    "addEmployee": "เพิ่มพนักงาน",
+    "editEmployee": "แก้ไขข้อมูลพนักงาน",
+    "myLeave": "การลาของฉัน",
+    "leaveSettings": "ตั้งค่าการลา",
+    "approvalRecords": "รายการอนุมัติ",
+    "approvalSettings": "ตั้งค่าการอนุมัติ",
+    "employeeSalary": "เงินเดือนพนักงาน",
+    "payrollItems": "รายการเงินได้/เงินหัก",
+    "calculationFormat": "รูปแบบการคำนวณ",
+    "calculateSalary": "คำนวณเงินเดือน",
     "payslip": "สลิปเงินเดือน",
-    "myProfile": "โปรไฟล์ของฉัน",
-    "personalInfo": "ข้อมูลส่วนตัว",
-    "employeeId": "รหัสพนักงาน",
-    "department": "แผนก",
-    "position": "ตำแหน่ง",
-    "startDate": "วันที่เริ่มงาน",
-    "phoneNumber": "เบอร์โทรศัพท์",
-    "settings": "การตั้งค่า",
-    "language": "ภาษา",
-    "selectLanguage": "เลือกภาษา",
-    "security": "ความปลอดภัย",
-    "changePassword": "เปลี่ยนรหัสผ่าน",
-    "resetPassword": "รีเซ็ตรหัสผ่าน",
-    "help": "ช่วยเหลือและสนับสนุน",
-    "passwordCondition": "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร",
-    "currentPassword": "รหัสผ่านปัจจุบัน",
-    "newPassword": "รหัสผ่านใหม่",
-    "confirmPassword": "ยืนยันรหัสผ่านใหม่",
-    "enterCurrentPassword": "กรอกรหัสผ่านปัจจุบัน",
-    "enterNewPassword": "กรอกรหัสผ่านใหม่",
-    "enterConfirmPassword": "กรอกรหัสผ่านใหม่อีกครั้ง",
-    "saveNewPassword": "บันทึกรหัสผ่านใหม่",
-    "selectOTP": "เลือกช่องทางรับรหัส OTP",
-    "sendOTPEmail": "ส่ง OTP ผ่านอีเมล",
-    "sendOTPSMS": "ส่ง OTP ผ่าน SMS",
-    "enterOTP": "กรุณากรอกรหัส OTP 6 หลักที่ส่งไปยัง",
-    "resendOTP": "ส่ง OTP อีกครั้ง",
-    "resendOTPIn": "ส่ง OTP อีกครั้งใน",
-    "verifyOTP": "ยืนยัน OTP",
-    "otpVerified": "ยืนยัน OTP สำเร็จ",
-    "setupNewPassword": "กรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)",
-    "clockIn": "เข้างาน",
-    "clockOut": "ออกงาน",
-    "currentLocation": "ตำแหน่งปัจจุบัน",
-    "history": "ประวัติ",
-    "requestLeave": "ขอลาหยุด",
-    "leaveType": "ประเภทการลา",
-    "startDateLabel": "วันที่เริ่มต้น",
-    "endDateLabel": "วันที่สิ้นสุด",
-    "reason": "เหตุผล",
-    "submit": "ส่งคำขอ",
-    "requestOT": "ขอทำโอที",
-    "startTime": "เวลาเริ่มต้น",
-    "endTime": "เวลาสิ้นสุด",
-    "news": "ข่าวสารบริษัท",
-    "readMore": "อ่านเพิ่มเติม",
-    "menu": {
-        "dashboard": "หน้ากระดาน",
-        "organization": "โครงสร้างองค์กร",
-        "orgStructure": "โครงสร้างองค์กร",
-        "leaveOt": "ลา/โอที",
-        "departmentStructure": "โครงสร้างแผนก",
-        "positionManagement": "การจัดการข้อมูลตำแหน่ง",
-        "employeeManagement": "จัดการพนักงาน",
-        "employeeInfo": "ข้อมูลพนักงาน",
-        "probationManagement": "การจัดการพนักงานทดลองงาน",
-        "resignationManagement": "การจัดการการลาออก",
-        "companyNews": "ข่าวสารบริษัท",
-        "appointments": "จัดการนัดหมาย",
-        "timeAttendance": "การจัดการเวลาเข้าออก",
-        "dailyOperations": "ข้อมูลการลงเวลาวันนี้",
-        "attendanceList": "รายการลงเวลา",
-        "shiftManagement": "จัดการกะการทำงาน",
-        "leaveManagement": "การจัดการการลา",
-        "leaveRequest": "รายการคำขอลา",
-        "leaveHistory": "ประวัติการลา",
-        "otManagement": "การจัดการ OT",
-        "otRequest": "รายการคำขอ OT",
-        "otHistory": "ประวัติ OT",
-        "payroll": "เงินเดือน",
-        "systemAdministration": "ผู้ดูแลระบบ",
-        "userManagement": "จัดการผู้ใช้งาน",
-        "addEmployee": "เพิ่มพนักงาน",
-        "editEmployee": "แก้ไขข้อมูลพนักงาน",
-        "myLeave": "การลาของฉัน",
-        "leaveSettings": "ตั้งค่าการลา",
-        "approvalRecords": "รายการอนุมัติ",
-        "approvalSettings": "ตั้งค่าการอนุมัติ",
-        "employeeSalary": "เงินเดือนพนักงาน",
-        "payrollItems": "รายการเงินได้/เงินหัก",
-        "calculationFormat": "รูปแบบการคำนวณ",
-        "calculateSalary": "คำนวณเงินเดือน",
-        "payslip": "สลิปเงินเดือน",
-        "documentDownloads": "ศูนย์รวมเอกสาร",
-        "governmentDocs": "เอกสารราชการ",
-        "certificates": "หนังสือรับรอง",
-        "formSettings": "ตั้งค่าฟอร์ม",
-        "organizationManagement": "การจัดการองค์กร",
-        "privacyPolicy": "นโยบายความเป็นส่วนตัว",
-        "operationHistory": "ประวัติการใช้งาน",
-        "inviteMembers": "เชิญสมาชิก",
-        "companySettings": "ตั้งค่าบริษัท",
-        "positions": "ตำแหน่ง",
-        "allEmployees": "พนักงานทั้งหมด",
-        "attendanceSettings": "ตั้งค่าการลงเวลา",
-        "payrollDashboard": "ภาพรวมเงินเดือน",
-        "payslipDistribution": "นำส่งสลิปเงินเดือน",
-        "taxDocuments": "เอกสารภาษี",
-        "approvals": "รายการอนุมัติ",
-        "assetManagement": "จัดการทรัพย์สิน",
-        "helpdesk": "ศูนย์ช่วยเหลือ",
-        "shiftScheduler": "ตารางกะงาน",
-        "questManagement": "Quest & รางวัล",
-        "expenseManagement": "การจัดการค่าใช้จ่าย",
-        "myExpenses": "ค่าใช้จ่ายของฉัน",
-        "expenseApprovals": "อนุมัติค่าใช้จ่าย",
-        "employeePerformance": "ประเมินประสิทธิภาพ"
+    "documentDownloads": "ศูนย์รวมเอกสาร",
+    "governmentDocs": "เอกสารราชการ",
+    "certificates": "หนังสือรับรอง",
+    "formSettings": "ตั้งค่าฟอร์ม",
+    "organizationManagement": "การจัดการองค์กร",
+    "privacyPolicy": "นโยบายความเป็นส่วนตัว",
+    "operationHistory": "ประวัติการใช้งาน",
+    "inviteMembers": "เชิญสมาชิก",
+    "companySettings": "ตั้งค่าบริษัท",
+    "positions": "ตำแหน่ง",
+    "allEmployees": "พนักงานทั้งหมด",
+    "attendanceSettings": "ตั้งค่าการลงเวลา",
+    "payrollDashboard": "ภาพรวมเงินเดือน",
+    "payslipDistribution": "นำส่งสลิปเงินเดือน",
+    "taxDocuments": "เอกสารภาษี",
+    "approvals": "รายการอนุมัติ",
+    "assetManagement": "จัดการทรัพย์สิน",
+    "helpdesk": "ศูนย์ช่วยเหลือ",
+    "shiftScheduler": "ตารางกะงาน",
+    "questManagement": "Quest & รางวัล",
+    "expenseManagement": "การจัดการค่าใช้จ่าย",
+    "myExpenses": "ค่าใช้จ่ายของฉัน",
+    "expenseApprovals": "อนุมัติค่าใช้จ่าย",
+    "employeePerformance": "ประเมินประสิทธิภาพ",
+    "holidays": "วันหยุด",
+    "workSchedules": "กะและเวลาทำงาน",
+    "approvalWorkflow": "ขั้นตอนอนุมัติ"
+  },
+  "dashboard": {
+    "title": "ภาพรวมระบบ",
+    "subtitle": "ยินดีต้อนรับสู่ TakoHR - ระบบบริหารทรัพยากรบุคคล",
+    "notifications": "แจ้งเตือน",
+    "allEmployees": "พนักงานทั้งหมด",
+    "active": "ใช้งาน",
+    "probation": "ทดลอง",
+    "pendingApproval": "รอการอนุมัติ",
+    "leaveCount": "ลา {{count}} รายการ",
+    "pendingProbation": "ทดลองงาน",
+    "pendingProbationDesc": "รอผ่านทดลองงาน",
+    "pendingResignation": "รอลาออก",
+    "pendingResignationDesc": "รายการที่รอดำเนินการ",
+    "calendar": "ปฏิทิน",
+    "viewAll": "ดูทั้งหมด",
+    "noPending": "ไม่มีรายการรออนุมัติ",
+    "attendanceOverview": "ภาพรวมการเข้างานวันนี้",
+    "viewDetails": "ดูรายละเอียด",
+    "employees": "พนักงาน",
+    "onTime": "เข้างานตรงเวลา",
+    "late": "เข้างานสาย",
+    "absent": "ขาดงาน",
+    "weeklyTrend": "แนวโน้มการเข้างานรายสัปดาห์",
+    "latestNews": "ข่าวสารล่าสุด",
+    "departmentStats": "จำนวนพนักงานแต่ละแผนก",
+    "employeeCount": "จำนวนพนักงาน"
+  },
+  "newsType": {
+    "urgent": "ด่วน",
+    "important": "สำคัญ",
+    "general": "ทั่วไป"
+  },
+  "employees": {
+    "addSuccess": "เพิ่มพนักงานเรียบร้อย",
+    "addError": "ไม่สามารถเพิ่มพนักงานได้",
+    "updateSuccess": "อัปเดตข้อมูลพนักงานเรียบร้อย",
+    "updateError": "ไม่สามารถอัปเดตพนักงานได้",
+    "deleteSuccess": "ลบพนักงานเรียบร้อย",
+    "deleteError": "ไม่สามารถลบพนักงานได้",
+    "fillAllFields": "กรุณากรอกข้อมูลให้ครบถ้วน",
+    "title": "การจัดการพนักงาน",
+    "subtitle": "ข้อมูลพนักงาน",
+    "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, รหัสพนักงาน, ตำแหน่ง, เบอร์โทรศัพท์",
+    "addEmployee": "เพิ่มพนักงาน",
+    "inviteMember": "เชิญสมาชิก",
+    "transferDepartment": "โอนย้ายแผนก",
+    "selectOneToTransfer": "กรุณาเลือกพนักงานที่ต้องการโอนย้ายแผนก",
+    "transferSuccess": "โอนย้ายแผนกเรียบร้อยแล้ว",
+    "download": "ดาวน์โหลด",
+    "table": {
+      "order": "ลำดับ",
+      "code": "รหัส",
+      "nameTh": "ชื่อ-นามสกุล (ไทย)",
+      "nameEn": "ชื่อ (อังกฤษ)",
+      "department": "แผนก",
+      "position": "ตำแหน่ง",
+      "status": "สถานะ",
+      "actions": "ดำเนินการ"
     },
-    "dashboard": {
-        "title": "ภาพรวมระบบ",
-        "subtitle": "ยินดีต้อนรับสู่ TakoHR - ระบบบริหารทรัพยากรบุคคล",
-        "notifications": "แจ้งเตือน",
-        "allEmployees": "พนักงานทั้งหมด",
-        "active": "ใช้งาน",
-        "probation": "ทดลอง",
-        "pendingApproval": "รอการอนุมัติ",
-        "leaveCount": "ลา {{count}} รายการ",
-        "pendingProbation": "ทดลองงาน",
-        "pendingProbationDesc": "รอผ่านทดลองงาน",
-        "pendingResignation": "รอลาออก",
-        "pendingResignationDesc": "รายการที่รอดำเนินการ",
-        "calendar": "ปฏิทิน",
-        "viewAll": "ดูทั้งหมด",
-        "noPending": "ไม่มีรายการรออนุมัติ",
-        "attendanceOverview": "ภาพรวมการเข้างานวันนี้",
-        "viewDetails": "ดูรายละเอียด",
-        "employees": "พนักงาน",
-        "onTime": "เข้างานตรงเวลา",
-        "late": "เข้างานสาย",
+    "rowsPerPage": "แสดงผลทีละ",
+    "totalItems": "({{count}} รายการ)",
+    "status": {
+      "active": "ใช้งาน",
+      "probation": "ทดลองงาน",
+      "resigned": "ลาออกแล้ว",
+      "onLeave": "ลา"
+    },
+    "dialog": {
+      "addTitle": "เพิ่มพนักงานใหม่",
+      "editTitle": "แก้ไขข้อมูลพนักงาน",
+      "viewTitle": "ข้อมูลพนักงาน",
+      "deleteTitle": "ยืนยันการลบพนักงาน",
+      "deleteDesc": "คุณต้องการลบ \"{{name}}\" หรือไม่? <br /> การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+      "deleteConfirm": "ลบพนักงาน",
+      "saveEdit": "บันทึกการแก้ไข",
+      "actions": {
+        "cancel": "ยกเลิก",
+        "confirm": "ยืนยัน",
+        "save": "บันทึก",
+        "submit": "ส่งข้อมูล",
+        "close": "ปิด",
+        "edit": "แก้ไข",
+        "delete": "ลบ"
+      }
+    },
+    "form": {
+      "code": "รหัสพนักงาน",
+      "joinDate": "วันที่เริ่มงาน",
+      "nameEn": "ชื่อ (อังกฤษ) *",
+      "nameTh": "ชื่อ-นามสกุล (ไทย) *",
+      "email": "อีเมล *",
+      "phone": "เบอร์โทรศัพท์",
+      "department": "แผนก",
+      "selectDepartment": "เลือกแผนก",
+      "position": "ตำแหน่ง",
+      "selectPosition": "เลือกตำแหน่ง",
+      "salary": "เงินเดือน",
+      "tabs": {
+        "personal": "ข้อมูลส่วนตัว",
+        "employment": "ข้อมูลการจ้างงาน"
+      }
+    },
+    "editEmployee": "แก้ไขพนักงาน",
+    "import": {
+      "button": "นำเข้าจากไฟล์ Excel/CSV",
+      "title": "นำเข้าข้อมูลพนักงาน",
+      "description": "อัปโหลดไฟล์ CSV ที่มีข้อมูลพนักงาน ระบบจะสร้างผู้ใช้งานให้โดยอัตโนมัติ (รหัสผ่านเริ่มต้น: password123)",
+      "selectFile": "เลือกไฟล์ CSV",
+      "selectedFile": "ไฟล์ที่เลือก: {{name}}",
+      "requiredColumnsTitle": "คอลัมน์ที่จำเป็นในไฟล์",
+      "requiredColumnsHint": "ต้องมีครบทุกคอลัมน์เพื่อให้ระบบสามารถเพิ่มพนักงานได้อย่างถูกต้อง",
+      "optionalColumns": "คอลัมน์เสริมที่สามารถใส่เพิ่มได้",
+      "noFile": "กรุณาเลือกไฟล์ CSV ก่อน",
+      "processing": "กำลังนำเข้าข้อมูล...",
+      "confirm": "เริ่มนำเข้าข้อมูล",
+      "success": "นำเข้าพนักงานสำเร็จ {{created}} รายการ (ข้าม {{skipped}} รายการ)",
+      "error": "ไม่สามารถนำเข้าข้อมูลพนักงานได้ กรุณาลองใหม่อีกครั้ง"
+    }
+  },
+  "departments": {
+    "title": "การจัดการองค์กร",
+    "subtitle": "โครงสร้างแผนก",
+    "stats": {
+      "total": "จำนวนแผนกทั้งหมด",
+      "employees": "พนักงานทั้งหมด",
+      "avg": "ค่าเฉลี่ยพนักงาน/แผนก"
+    },
+    "searchPlaceholder": "ค้นหาแผนก...",
+    "create": "สร้างแผนก",
+    "addTitle": "เพิ่มแผนกใหม่",
+    "addDesc": "กรอกข้อมูลแผนกที่ต้องการเพิ่มเข้าสู่ระบบ",
+    "editTitle": "แก้ไขข้อมูลแผนก",
+    "editDesc": "แก้ไขข้อมูลแผนก: {{name}}",
+    "deleteTitle": "ยืนยันการลบแผนก",
+    "deleteDesc": "คุณแน่ใจหรือไม่ที่จะลบแผนก \"{{name}}\"?",
+    "deleteConfirm": "ยืนยัน",
+    "form": {
+      "name": "ชื่อแผนก",
+      "head": "หัวหน้าแผนก / ผู้รับผิดชอบ",
+      "headId": "รหัสพนักงานผู้รับผิดชอบ",
+      "headName": "ชื่อผู้รับผิดชอบ"
+    },
+    "table": {
+      "name": "ชื่อแผนก",
+      "headId": "รหัสพนักงานผู้รับผิดชอบ",
+      "headName": "ผู้รับผิดชอบ",
+      "employees": "จำนวนพนักงาน",
+      "actions": "ดำเนินการ"
+    },
+    "footer": {
+      "showing": "แสดง {{count}} จาก {{total}} แผนก"
+    },
+    "notFound": "ไม่พบข้อมูลแผนก"
+  },
+  "positions": {
+    "title": "การจัดการองค์กร",
+    "subtitle": "การจัดการข้อมูลตำแหน่ง",
+    "stats": {
+      "total": "จำนวนตำแหน่งทั้งหมด",
+      "employees": "พนักงานทั้งหมด",
+      "topRank": "อันดับตำแหน่งสูงสุด"
+    },
+    "searchPlaceholder": "ค้นหาชื่อตำแหน่ง...",
+    "manageLevel": "จัดการระดับตำแหน่ง",
+    "addPosition": "เพิ่มตำแหน่งงาน",
+    "deleteTitle": "ยืนยันการลบตำแหน่ง",
+    "addTitle": "เพิ่มตำแหน่งงาน",
+    "addDesc": "เพิ่มตำแหน่งงานใหม่ในองค์กร",
+    "form": {
+      "name": "ชื่อตำแหน่ง",
+      "placeholder": "ระบุชื่อตำแหน่ง"
+    },
+    "table": {
+      "name": "ชื่อตำแหน่งงาน",
+      "employees": "จำนวนพนักงาน",
+      "type": "ประเภท",
+      "level": "ระดับ",
+      "grade": "ขั้นอันดับ",
+      "desc": "คำบรรยาย",
+      "manage": "จัดการ"
+    },
+    "notFound": "ไม่พบข้อมูลตำแหน่งงาน",
+    "rowsPerPage": "แสดงผลทีละ (หน้า)"
+  },
+  "attendance": {
+    "title": "จัดการข้อมูลลงเวลา",
+    "daily": {
+      "title": "สรุปข้อมูลรายวัน",
+      "stats": {
+        "total": "พนักงานทั้งหมด",
+        "present": "มาทำงาน",
+        "late": "มาสาย",
+        "absent": "ยังไม่มา"
+      },
+      "table": {
+        "name": "ชื่อ-นามสกุล",
+        "department": "แผนก",
+        "position": "ตำแหน่ง",
+        "checkIn": "เข้างาน",
+        "checkOut": "ออกงาน",
+        "workHours": "ชั่วโมงทำงาน",
+        "status": "สถานะ"
+      },
+      "status": {
+        "normal": "ปกติ",
+        "late": "มาสาย",
         "absent": "ขาดงาน",
-        "weeklyTrend": "แนวโน้มการเข้างานรายสัปดาห์",
-        "latestNews": "ข่าวสารล่าสุด",
-        "departmentStats": "จำนวนพนักงานแต่ละแผนก",
-        "employeeCount": "จำนวนพนักงาน"
+        "leave": "ลา",
+        "notCheckedIn": "ยังไม่เข้างาน"
+      },
+      "dialog": {
+        "clockIn": "ลงเวลาเข้างาน",
+        "clockOut": "ลงเวลาออกงาน",
+        "confirmClockIn": "ยืนยันการลงเวลาเข้างานสำหรับพนักงานหมายเลข {{id}}",
+        "confirmClockOut": "ยืนยันการลงเวลาออกงานสำหรับพนักงานหมายเลข {{id}}",
+        "confirm": "ยืนยัน",
+        "cancel": "ยกเลิก"
+      }
     },
-    "newsType": {
-        "urgent": "ด่วน",
-        "important": "สำคัญ",
-        "general": "ทั่วไป"
+    "record": {
+      "title": "บันทึกลงเวลา",
+      "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล,รหัสพนักงาน,ตำแหน่ง,เบอร์โทรศัพท์",
+      "table": {
+        "empId": "รหัสพนักงาน",
+        "name": "ชื่อ-นามสกุล",
+        "department": "แผนก",
+        "position": "ตำแหน่ง",
+        "status": "สถานะพนักงาน",
+        "startDate": "วันที่เริ่มงาน",
+        "probationPassDate": "วันที่ผ่านทดลองงาน",
+        "condition": "สถานะ"
+      }
     },
-    "employees": {
-        "addSuccess": "เพิ่มพนักงานเรียบร้อย",
-        "addError": "ไม่สามารถเพิ่มพนักงานได้",
-        "updateSuccess": "อัปเดตข้อมูลพนักงานเรียบร้อย",
-        "updateError": "ไม่สามารถอัปเดตพนักงานได้",
-        "deleteSuccess": "ลบพนักงานเรียบร้อย",
-        "deleteError": "ไม่สามารถลบพนักงานได้",
-        "fillAllFields": "กรุณากรอกข้อมูลให้ครบถ้วน",
-        "title": "การจัดการพนักงาน",
-        "subtitle": "ข้อมูลพนักงาน",
-        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, รหัสพนักงาน, ตำแหน่ง, เบอร์โทรศัพท์",
-        "addEmployee": "เพิ่มพนักงาน",
-        "inviteMember": "เชิญสมาชิก",
-        "transferDepartment": "โอนย้ายแผนก",
-        "selectOneToTransfer": "กรุณาเลือกพนักงานที่ต้องการโอนย้ายแผนก",
-        "transferSuccess": "โอนย้ายแผนกเรียบร้อยแล้ว",
-        "download": "ดาวน์โหลด",
+    "settings": {
+      "title": "ตั้งค่ากฎเกณฑ์",
+      "tabs": {
+        "leave": "ลาหยุด",
+        "overtime": "ทำงานล่วงเวลา",
+        "retroactive": "ลงชื่อย้อนหลัง"
+      },
+      "leave": {
+        "settings": "ตั้งค่าการลาหยุด",
+        "quota": "ยอดวันหยุดคงเหลือพนักงาน",
         "table": {
-            "order": "ลำดับ",
-            "code": "รหัส",
-            "nameTh": "ชื่อ-นามสกุล (ไทย)",
-            "nameEn": "ชื่อ (อังกฤษ)",
-            "department": "แผนก",
-            "position": "ตำแหน่ง",
-            "status": "สถานะ",
-            "actions": "ดำเนินการ"
-        },
-        "rowsPerPage": "แสดงผลทีละ",
-        "totalItems": "({{count}} รายการ)",
-        "status": {
-            "active": "ใช้งาน",
-            "probation": "ทดลองงาน",
-            "resigned": "ลาออกแล้ว",
-            "onLeave": "ลา"
-        },
-        "dialog": {
-            "addTitle": "เพิ่มพนักงานใหม่",
-            "editTitle": "แก้ไขข้อมูลพนักงาน",
-            "viewTitle": "ข้อมูลพนักงาน",
-            "deleteTitle": "ยืนยันการลบพนักงาน",
-            "deleteDesc": "คุณต้องการลบ \"{{name}}\" หรือไม่? <br /> การดำเนินการนี้ไม่สามารถย้อนกลับได้",
-            "deleteConfirm": "ลบพนักงาน",
-            "saveEdit": "บันทึกการแก้ไข",
-            "actions": {
-                "cancel": "ยกเลิก",
-                "confirm": "ยืนยัน",
-                "save": "บันทึก",
-                "submit": "ส่งข้อมูล",
-                "close": "ปิด",
-                "edit": "แก้ไข",
-                "delete": "ลบ"
-            }
-        },
-        "form": {
-            "code": "รหัสพนักงาน",
-            "joinDate": "วันที่เริ่มงาน",
-            "nameEn": "ชื่อ (อังกฤษ) *",
-            "nameTh": "ชื่อ-นามสกุล (ไทย) *",
-            "email": "อีเมล *",
-            "phone": "เบอร์โทรศัพท์",
-            "department": "แผนก",
-            "selectDepartment": "เลือกแผนก",
-            "position": "ตำแหน่ง",
-            "selectPosition": "เลือกตำแหน่ง",
-            "salary": "เงินเดือน",
-            "tabs": {
-                "personal": "ข้อมูลส่วนตัว",
-                "employment": "ข้อมูลการจ้างงาน"
-            }
-        },
-        "editEmployee": "แก้ไขพนักงาน",
-        "import": {
-            "button": "นำเข้าจากไฟล์ Excel/CSV",
-            "title": "นำเข้าข้อมูลพนักงาน",
-            "description": "อัปโหลดไฟล์ CSV ที่มีข้อมูลพนักงาน ระบบจะสร้างผู้ใช้งานให้โดยอัตโนมัติ (รหัสผ่านเริ่มต้น: password123)",
-            "selectFile": "เลือกไฟล์ CSV",
-            "selectedFile": "ไฟล์ที่เลือก: {{name}}",
-            "requiredColumnsTitle": "คอลัมน์ที่จำเป็นในไฟล์",
-            "requiredColumnsHint": "ต้องมีครบทุกคอลัมน์เพื่อให้ระบบสามารถเพิ่มพนักงานได้อย่างถูกต้อง",
-            "optionalColumns": "คอลัมน์เสริมที่สามารถใส่เพิ่มได้",
-            "noFile": "กรุณาเลือกไฟล์ CSV ก่อน",
-            "processing": "กำลังนำเข้าข้อมูล...",
-            "confirm": "เริ่มนำเข้าข้อมูล",
-            "success": "นำเข้าพนักงานสำเร็จ {{created}} รายการ (ข้าม {{skipped}} รายการ)",
-            "error": "ไม่สามารถนำเข้าข้อมูลพนักงานได้ กรุณาลองใหม่อีกครั้ง"
+          "type": "ประเภท",
+          "status": "สถานะ",
+          "limit": "สิทธิ์ (วัน)",
+          "eligible": "จำนวนผู้มีสิทธิ์",
+          "condition": "เงื่อนไข การจ่าย",
+          "remark": "หมายเหตุ",
+          "vacation": "ลาพักร้อน (วัน)",
+          "sick": "ลาป่วย (วัน)",
+          "business": "ลากิจ (วัน)"
         }
-    },
-    "departments": {
-        "title": "การจัดการองค์กร",
-        "subtitle": "โครงสร้างแผนก",
-        "stats": {
-            "total": "จำนวนแผนกทั้งหมด",
-            "employees": "พนักงานทั้งหมด",
-            "avg": "ค่าเฉลี่ยพนักงาน/แผนก"
-        },
-        "searchPlaceholder": "ค้นหาแผนก...",
-        "create": "สร้างแผนก",
-        "addTitle": "เพิ่มแผนกใหม่",
-        "addDesc": "กรอกข้อมูลแผนกที่ต้องการเพิ่มเข้าสู่ระบบ",
-        "editTitle": "แก้ไขข้อมูลแผนก",
-        "editDesc": "แก้ไขข้อมูลแผนก: {{name}}",
-        "deleteTitle": "ยืนยันการลบแผนก",
-        "deleteDesc": "คุณแน่ใจหรือไม่ที่จะลบแผนก \"{{name}}\"?",
-        "deleteConfirm": "ยืนยัน",
-        "form": {
-            "name": "ชื่อแผนก",
-            "head": "หัวหน้าแผนก / ผู้รับผิดชอบ",
-            "headId": "รหัสพนักงานผู้รับผิดชอบ",
-            "headName": "ชื่อผู้รับผิดชอบ"
-        },
+      },
+      "overtime": {
+        "title": "ตั้งค่าการทำงานล่วงเวลา",
+        "create": "สร้างการตั้งค่า",
         "table": {
-            "name": "ชื่อแผนก",
-            "headId": "รหัสพนักงานผู้รับผิดชอบ",
-            "headName": "ผู้รับผิดชอบ",
-            "employees": "จำนวนพนักงาน",
-            "actions": "ดำเนินการ"
+          "type": "ประเภทการตั้งค่า",
+          "details": "รายละเอียดการตั้งค่า",
+          "eligible": "จำนวนผู้มีสิทธิ์"
         },
-        "footer": {
-            "showing": "แสดง {{count}} จาก {{total}} แผนก"
-        },
-        "notFound": "ไม่พบข้อมูลแผนก"
-    },
-    "positions": {
-        "title": "การจัดการองค์กร",
-        "subtitle": "การจัดการข้อมูลตำแหน่ง",
-        "stats": {
-            "total": "จำนวนตำแหน่งทั้งหมด",
-            "employees": "พนักงานทั้งหมด",
-            "topRank": "อันดับตำแหน่งสูงสุด"
-        },
-        "searchPlaceholder": "ค้นหาชื่อตำแหน่ง...",
-        "manageLevel": "จัดการระดับตำแหน่ง",
-        "addPosition": "เพิ่มตำแหน่งงาน",
-        "deleteTitle": "ยืนยันการลบตำแหน่ง",
-        "addTitle": "เพิ่มตำแหน่งงาน",
-        "addDesc": "เพิ่มตำแหน่งงานใหม่ในองค์กร",
-        "form": {
-            "name": "ชื่อตำแหน่ง",
-            "placeholder": "ระบุชื่อตำแหน่ง"
-        },
-        "table": {
-            "name": "ชื่อตำแหน่งงาน",
-            "employees": "จำนวนพนักงาน",
-            "type": "ประเภท",
-            "level": "ระดับ",
-            "grade": "ขั้นอันดับ",
-            "desc": "คำบรรยาย",
-            "manage": "จัดการ"
-        },
-        "notFound": "ไม่พบข้อมูลตำแหน่งงาน",
-        "rowsPerPage": "แสดงผลทีละ (หน้า)"
-    },
-    "attendance": {
-        "title": "จัดการข้อมูลลงเวลา",
-        "daily": {
-            "title": "สรุปข้อมูลรายวัน",
-            "stats": {
-                "total": "พนักงานทั้งหมด",
-                "present": "มาทำงาน",
-                "late": "มาสาย",
-                "absent": "ยังไม่มา"
-            },
-            "table": {
-                "name": "ชื่อ-นามสกุล",
-                "department": "แผนก",
-                "position": "ตำแหน่ง",
-                "checkIn": "เข้างาน",
-                "checkOut": "ออกงาน",
-                "workHours": "ชั่วโมงทำงาน",
-                "status": "สถานะ"
-            },
-            "status": {
-                "normal": "ปกติ",
-                "late": "มาสาย",
-                "absent": "ขาดงาน",
-                "leave": "ลา",
-                "notCheckedIn": "ยังไม่เข้างาน"
-            },
-            "dialog": {
-                "clockIn": "ลงเวลาเข้างาน",
-                "clockOut": "ลงเวลาออกงาน",
-                "confirmClockIn": "ยืนยันการลงเวลาเข้างานสำหรับพนักงานหมายเลข {{id}}",
-                "confirmClockOut": "ยืนยันการลงเวลาออกงานสำหรับพนักงานหมายเลข {{id}}",
-                "confirm": "ยืนยัน",
-                "cancel": "ยกเลิก"
-            }
-        },
-        "record": {
-            "title": "บันทึกลงเวลา",
-            "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล,รหัสพนักงาน,ตำแหน่ง,เบอร์โทรศัพท์",
-            "table": {
-                "empId": "รหัสพนักงาน",
-                "name": "ชื่อ-นามสกุล",
-                "department": "แผนก",
-                "position": "ตำแหน่ง",
-                "status": "สถานะพนักงาน",
-                "startDate": "วันที่เริ่มงาน",
-                "probationPassDate": "วันที่ผ่านทดลองงาน",
-                "condition": "สถานะ"
-            }
-        },
-        "settings": {
-            "title": "ตั้งค่ากฎเกณฑ์",
-            "tabs": {
-                "leave": "ลาหยุด",
-                "overtime": "ทำงานล่วงเวลา",
-                "retroactive": "ลงชื่อย้อนหลัง"
-            },
-            "leave": {
-                "settings": "ตั้งค่าการลาหยุด",
-                "quota": "ยอดวันหยุดคงเหลือพนักงาน",
-                "table": {
-                    "type": "ประเภท",
-                    "status": "สถานะ",
-                    "limit": "สิทธิ์ (วัน)",
-                    "eligible": "จำนวนผู้มีสิทธิ์",
-                    "condition": "เงื่อนไข การจ่าย",
-                    "remark": "หมายเหตุ",
-                    "vacation": "ลาพักร้อน (วัน)",
-                    "sick": "ลาป่วย (วัน)",
-                    "business": "ลากิจ (วัน)"
-                }
-            },
-            "overtime": {
-                "title": "ตั้งค่าการทำงานล่วงเวลา",
-                "create": "สร้างการตั้งค่า",
-                "table": {
-                    "type": "ประเภทการตั้งค่า",
-                    "details": "รายละเอียดการตั้งค่า",
-                    "eligible": "จำนวนผู้มีสิทธิ์"
-                },
-                "rules": {
-                    "normalDay": {
-                        "title": "วันธรรมดา: คำนวณหลังจากได้รับการอนุมัติโดยไม่อิงจากการบันทึกเวลาเข้างาน",
-                        "description": "ทุกคนในองค์กร (ยกเว้นพนักงานรายวันหรือรายชั่วโมง)"
-                    },
-                    "weekend": {
-                        "title": "ทำงานในวันหยุด: คำนวณจากได้รับการอนุมัติโดยไม่อิงจากการบันทึกเวลาเข้าออกงาน",
-                        "description": "ทุกคนในองค์กร (ยกเว้นพนักงานรายวันหรือรายชั่วโมง)"
-                    },
-                    "holiday": {
-                        "title": "ทำงานล่วงเวลาในวันหยุด: คำนวณหลักจากได้รับอนุมัติโดยไม่อิงจากการบันทึกเวลาเข้าออกงาน",
-                        "description": "ทุกคนในองค์กร (ยกเว้นพนักงานรายวันหรือรายชั่วโมง)"
-                    }
-                }
-            },
-            "retroactive": {
-                "title": "หลักเกณฑ์การลงชื่อย้อนหลัง",
-                "limitFrequency": "กำหนดจำนวนครั้งที่สามารถลงชื่อย้อนหลังได้",
-                "limitFrequencyUnit": "ครั้ง/เดือน",
-                "limitDays": "กำหนดระยะเวลาลงชื่อย้อนหลัง",
-                "limitDaysUnit": "วัน",
-                "canSubmit": "Can submit",
-                "canSubmitRetroactive": "Can submit retroactive requests",
-                "daysNote": "(หากระบุ 0 วัน จะสามารถยื่นย้อนหลังได้ภายในวันเท่านั้น)"
-            }
+        "rules": {
+          "normalDay": {
+            "title": "วันธรรมดา: คำนวณหลังจากได้รับการอนุมัติโดยไม่อิงจากการบันทึกเวลาเข้างาน",
+            "description": "ทุกคนในองค์กร (ยกเว้นพนักงานรายวันหรือรายชั่วโมง)"
+          },
+          "weekend": {
+            "title": "ทำงานในวันหยุด: คำนวณจากได้รับการอนุมัติโดยไม่อิงจากการบันทึกเวลาเข้าออกงาน",
+            "description": "ทุกคนในองค์กร (ยกเว้นพนักงานรายวันหรือรายชั่วโมง)"
+          },
+          "holiday": {
+            "title": "ทำงานล่วงเวลาในวันหยุด: คำนวณหลักจากได้รับอนุมัติโดยไม่อิงจากการบันทึกเวลาเข้าออกงาน",
+            "description": "ทุกคนในองค์กร (ยกเว้นพนักงานรายวันหรือรายชั่วโมง)"
+          }
         }
-    },
-    "companySettings": {
-        "title": "ตั้งค่าบริษัท",
-        "subtitle": "การตั้งค่าการเข้างาน",
-        "loadError": "ไม่สามารถโหลดการตั้งค่าบริษัทได้",
-        "saveSuccess": "บันทึกการตั้งค่าสำเร็จ",
-        "saveError": "ไม่สามารถบันทึกการตั้งค่าบริษัทได้",
-        "loading": "กำลังโหลดข้อมูล...",
-        "saving": "กำลังบันทึกการตั้งค่า...",
-        "save": "บันทึกการตั้งค่า",
-        "companyName": "ชื่อบริษัท",
-        "companyNamePlaceholder": "กรอกชื่อบริษัท",
-        "faceVerification": "ยืนยันตัวตนด้วยใบหน้า",
-        "faceVerificationDesc": "เปิดใช้งานการสแกนใบหน้าเพื่อยืนยันตัวตนในการเข้างาน",
-        "locationVerification": "ตรวจสอบตำแหน่ง",
-        "locationVerificationDesc": "เปิดใช้งานการตรวจสอบตำแหน่งที่ตั้งในการเข้างาน",
-        "locationSectionTitle": "ตำแหน่งที่ตั้งบริษัท",
-        "addressLabel": "ที่อยู่",
-        "addressPlaceholder": "กรอกที่อยู่บริษัท",
-        "radiusLabel": "รัศมีที่อนุญาต (เมตร)",
-        "radiusHelper": "พนักงานต้องอยู่ภายในรัศมีนี้เพื่อลงเวลาได้",
-        "workingHoursSectionTitle": "เวลาทำงาน",
-        "workStartLabel": "เวลาเริ่มงาน",
-        "workEndLabel": "เวลาสิ้นสุดงาน",
-        "validation": {
-            "companyNameRequired": "กรุณากรอกชื่อบริษัท",
-            "locationLatLngRequired": "กรุณากรอกตำแหน่งที่ตั้ง (Latitude และ Longitude)",
-            "addressRequired": "กรุณากรอกที่อยู่",
-            "radiusRequired": "กรุณากรอกรัศมีที่อนุญาต (เป็นเมตร)"
-        }
-    },
-    "probation": {
-        "title": "การจัดการพนักงาน",
-        "subtitle": "การจัดการพนักงานทดลองงาน",
-        "breadcrumb": "การจัดการพนักงาน / การจัดการพนักงานทดลองงาน",
-        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, แผนก, ตำแหน่ง",
-        "addButton": "เพิ่มพนักงานทดลองงาน",
-        "downloadButton": "ดาวน์โหลด",
-        "table": {
-            "name": "ชื่อ-นามสกุล",
-            "department": "แผนก",
-            "position": "ตำแหน่ง",
-            "startDate": "วันที่เริ่ม",
-            "endDate": "วันที่สิ้นสุด",
-            "status": "สถานะ",
-            "actions": "ดำเนินการ"
-        },
-        "status": {
-            "inProgress": "ทดลองงาน",
-            "passed": "ผ่านทดลองงาน",
-            "failed": "ไม่ผ่าน",
-            "extended": "ขยายเวลา"
-        },
-        "actions": {
-            "view": "ดูรายละเอียด",
-            "pass": "ผ่านทดลองงาน",
-            "edit": "แก้ไข",
-            "delete": "ลบ"
-        },
-        "pagination": {
-            "rowsPerPage": "แสดงผลทีละ",
-            "items": "รายการ"
-        },
-        "emptyState": "ไม่พบข้อมูลพนักงานทดลองงาน",
-        "dialog": {
-            "addTitle": "เพิ่มพนักงานทดลองงาน",
-            "editTitle": "แก้ไขข้อมูลทดลองงาน",
-            "viewTitle": "รายละเอียดการทดลองงาน",
-            "deleteTitle": "ยืนยันการลบ",
-            "deleteDesc": "คุณต้องการลบข้อมูลทดลองงานนี้หรือไม่?",
-            "startDateLabel": "วันที่เริ่มทดลองงาน",
-            "endDateLabel": "วันที่สิ้นสุดทดลองงาน",
-            "statusLabel": "สถานะ",
-            "notesLabel": "หมายเหตุ",
-            "employeeLabel": "พนักงาน",
-            "departmentLabel": "แผนก",
-            "positionLabel": "ตำแหน่ง",
-            "startDateValue": "วันที่เริ่ม",
-            "endDateValue": "วันที่สิ้นสุด",
-            "statusValue": "สถานะ",
-            "notesValue": "หมายเหตุ"
-        }
-    },
-    "resignation": {
-        "title": "การจัดการพนักงาน",
-        "subtitle": "การจัดการการลาออก",
-        "breadcrumb": "การจัดการพนักงาน / การจัดการการลาออก",
-        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, แผนก, ตำแหน่ง",
-        "addButton": "เพิ่มรายการลาออก",
-        "downloadButton": "ดาวน์โหลด",
-        "table": {
-            "name": "ชื่อ-นามสกุล",
-            "department": "แผนก",
-            "position": "ตำแหน่ง",
-            "startDate": "วันที่เริ่มงาน",
-            "submitDate": "วันที่ยื่นลาออก",
-            "lastWorkingDay": "วันที่ทำงานสุดท้าย",
-            "status": "สถานะ",
-            "actions": "ดำเนินการ"
-        },
-        "status": {
-            "pending": "รอดำเนินการ",
-            "approved": "อนุมัติแล้ว",
-            "rejected": "ไม่อนุมัติ",
-            "completed": "ออกจากงานแล้ว"
-        },
-        "actions": {
-            "view": "ดูรายละเอียด",
-            "approve": "อนุมัติ",
-            "edit": "แก้ไข",
-            "delete": "ลบ"
-        },
-        "pagination": {
-            "rowsPerPage": "แสดงผลทีละ",
-            "items": "รายการ"
-        },
-        "emptyState": "ไม่พบข้อมูลการลาออก",
-        "dialog": {
-            "addTitle": "เพิ่มรายการลาออก",
-            "editTitle": "แก้ไขข้อมูลการลาออก",
-            "viewTitle": "รายละเอียดการลาออก",
-            "deleteTitle": "ยืนยันการลบ",
-            "deleteDesc": "คุณต้องการลบข้อมูลการลาออกนี้หรือไม่?",
-            "employeeLabel": "พนักงาน",
-            "submitDateLabel": "วันที่ยื่นลาออก",
-            "lastWorkingDayLabel": "วันที่ทำงานสุดท้าย",
-            "statusLabel": "สถานะ",
-            "reasonLabel": "เหตุผลการลาออก",
-            "reasonPlaceholder": "ระบุเหตุผลการลาออก",
-            "departmentLabel": "แผนก",
-            "positionLabel": "ตำแหน่ง",
-            "startDateLabel": "วันที่เริ่มงาน",
-            "submitDateValue": "วันที่ยื่นลาออก",
-            "lastWorkingDayValue": "วันที่ทำงานสุดท้าย",
-            "statusValue": "สถานะ",
-            "reasonValue": "เหตุผล",
-            "saveButton": "บันทึก",
-            "addButton": "เพิ่ม"
-        }
-    },
-    "payroll": {
-        "title": "คำนวณเงินเดือน",
-        "subtitle": "ข้อมูลเงินเดือนพนักงาน",
-        "breadcrumb": "คำนวณเงินเดือน / ข้อมูลเงินเดือนพนักงาน",
-        "calculateBtn": "คำนวณเงินเดือน",
-        "calculateAll": "คำนวณเงินเดือนทั้งหมด",
-        "calculating": "กำลังคำนวณเงินเดือน",
-        "calculatingFor": "กำลังคำนวณเงินเดือนสำหรับ {{count}} คน...",
-        "calculateSuccess": "คำนวณเงินเดือนทั้งหมดเรียบร้อย",
-        "calculateNew": "คำนวณเงินเดือนใหม่",
-        "calculatingNew": "กำลังคำนวณเงินเดือนใหม่สำหรับ {{count}} คน...",
-        "calculateNewSuccess": "คำนวณเงินเดือนใหม่เรียบร้อย",
-        "manageBaseSalary": "จัดการฐานเงินเดือน",
-        "manageBaseSalaryTitle": "จัดการฐานเงินเดือนพนักงาน",
-        "editPayroll": "แก้ไขข้อมูลเงินเดือน",
-        "noData": "ไม่พบข้อมูลเงินเดือนสำหรับงวดนี้",
-        "noDataHint": "กดปุ่ม \"คำนวณเงินเดือน\" เพื่อสร้างข้อมูล",
-        "selectPeriod": "เลือกงวดเดือน:",
-        "payslip": {
-            "title": "คำนวณเงินเดือน/สลิปเงินเดือน",
-            "breadcrumb": "คำนวณเงินเดือน/สลิปเงินเดือน",
-            "tabs": {
-                "form": "ฟอร์มสลิปเงินเดือน",
-                "pending": "รอส่งสลิปเงินเดือน",
-                "sent": "สลิปเงินเดือนที่ส่งแล้ว"
-            },
-            "upload": "อัปโหลดสลิป",
-            "uploadTitle": "อัปโหลดสลิปเงินเดือน",
-            "uploadDesc": "กรุณากรอกข้อมูลและเลือกไฟล์สลิปเงินเดือน",
-            "generatePDF": "สร้างสลิปเงินเดือน PDF",
-            "generatePDFDesc": "สร้างสลิปเงินเดือนอัตโนมัติจากข้อมูลเงินเดือนที่คำนวณแล้ว",
-            "generatePDFAuto": "สร้างสลิปเงินเดือนอัตโนมัติจากข้อมูลเงินเดือนที่คำนวณแล้ว ระบบจะสร้าง PDF ตามแบบฟอร์มมาตรฐาน",
-            "generatePDFButton": "สร้างสลิป PDF",
-            "standardForm": "แบบฟอร์มสลิปเงินเดือนมาตรฐาน",
-            "formNote": "หมายเหตุ: ระบบจะใช้แบบฟอร์มเหล่านี้ในการสร้างสลิปเงินเดือนอัตโนมัติ โดยดึงข้อมูลจากบันทึกเงินเดือนที่คำนวณแล้ว",
-            "noPending": "ยังไม่มีสลิปเงินเดือนที่รอส่ง",
-            "noDataForPeriod": "ไม่มีสลิปเงินเดือนสำหรับช่วงเวลาที่เลือก",
-            "details": "รายละเอียดสลิปเงินเดือน",
-            "deleteTitle": "ยืนยันการลบสลิปเงินเดือน",
-            "deleteDesc": "คุณต้องการลบสลิปเงินเดือน \"{{name}}\" หรือไม่? การกระทำนี้ไม่สามารถยกเลิกได้",
-            "loadError": "ไม่สามารถโหลดข้อมูลสลิปเงินเดือนได้",
-            "downloadSuccess": "ดาวน์โหลดสลิปเงินเดือนสำเร็จ",
-            "downloadError": "ไม่สามารถดาวน์โหลดสลิปเงินเดือนได้",
-            "downloadAllSuccess": "ดาวน์โหลดสลิปเงินเดือน {{count}} ไฟล์สำเร็จ",
-            "noDownload": "ไม่มีสลิปเงินเดือนให้ดาวน์โหลด",
-            "uploadSuccess": "อัปโหลดสลิปเงินเดือนสำเร็จ",
-            "uploadError": "ไม่สามารถอัปโหลดสลิปเงินเดือนได้",
-            "generateSuccess": "สร้างสลิปเงินเดือน PDF สำเร็จ",
-            "generateError": "ไม่สามารถสร้างสลิปเงินเดือนได้",
-            "sendSuccess": "ส่งสลิปเงินเดือนสำเร็จ",
-            "sendError": "ไม่สามารถส่งสลิปเงินเดือนได้",
-            "sendBulkSuccess": "ส่งสลิปเงินเดือน {{count}} ไฟล์สำเร็จ",
-            "selectToSend": "กรุณาเลือกสลิปเงินเดือนที่ต้องการส่ง",
-            "deleteSuccess": "ลบสลิปเงินเดือนสำเร็จ",
-            "deleteError": "ไม่สามารถลบสลิปเงินเดือนได้",
-            "fileLabel": "ไฟล์สลิปเงินเดือน",
-            "documentType": {
-                "payslip": "สลิปเงินเดือน",
-                "tax": "ภาษี",
-                "bonus": "โบนัส"
-            },
-            "formTemplates": {
-                "other": "แบบฟอร์มสลิปเงินเดือน อื่นๆ",
-                "daily": "แบบฟอร์มสลิปเงินเดือน รายวัน",
-                "monthly": "แบบฟอร์มสลิปเงินเดือน รายเดือน"
-            }
-        },
-        "employeeSalary": {
-            "title": "เงินเดือนพนักงาน",
-            "subtitle": "จัดการฐานเงินเดือน",
-            "breadcrumb": "เงินเดือนพนักงาน / จัดการฐานเงินเดือน"
-        },
-        "calculate": {
-            "title": "คำนวณเงินเดือน",
-            "breadcrumb": "คำนวณเงินเดือน / คำนวณเงินเดือน",
-            "calculated": "คำนวณแล้ว",
-            "pending": "รอคำนวณ",
-            "recalculate": "คำนวณใหม่",
-            "viewResult": "ดูผลการคำนวณ",
-            "resultTitle": "ผลการคำนวณเงินเดือน - {{name}}"
-        },
-        "items": {
-            "breadcrumb": "คำนวณเงินเดือน / Payroll Items",
-            "breadcrumbCategory": "คำนวณเงินเดือน / Payroll Items / {{name}}"
-        },
-        "calculationFormat": {
-            "title": "รูปแบบการคำนวณ",
-            "breadcrumb": "คำนวณเงินเดือน / รูปแบบการคำนวณ",
-            "add": "เพิ่มรูปแบบการคำนวณเงินเดือน",
-            "edit": "แก้ไขรูปแบบการคำนวณ",
-            "addSuccess": "เพิ่มรูปแบบการคำนวณเรียบร้อย",
-            "editSuccess": "แก้ไขรูปแบบการคำนวณเรียบร้อย",
-            "deleteSuccess": "ลบรูปแบบการคำนวณเรียบร้อย",
-            "deleteTitle": "ยืนยันการลบรูปแบบการคำนวณ",
-            "details": "รายละเอียดรูปแบบการคำนวณ",
-            "namePlaceholder": "ชื่อรูปแบบการคำนวณ",
-            "noData": "ไม่พบข้อมูลรูปแบบการคำนวณ",
-            "description": {
-                "permanent": "การคำนวณเงินเดือนสำหรับพนักงานประจำ",
-                "contract": "การคำนวณเงินเดือนสำหรับพนักงานสัญญาจ้าง",
-                "daily": "การคำนวณค่าจ้างรายวัน"
-            }
-        }
-    },
-    "companyNews": {
-        "title": "จัดการข่าวสาร",
-        "breadcrumb": "จัดการข่าวสาร",
-        "tabs": {
-            "general": "ข่าวสารทั่วไป",
-            "important": "ประกาศสำคัญ"
-        },
-        "searchPlaceholder": "ค้นหา หัวข้อ, เนื้อหา",
-        "addButton": "เพิ่มข่าวสาร",
-        "table": {
-            "title": "หัวข้อ",
-            "content": "เนื้อหา",
-            "dateCreated": "วันที่สร้าง",
-            "status": "สถานะ",
-            "actions": "ดำเนินการ"
-        },
-        "pagination": {
-            "rowsPerPage": "แสดงผลทีละ",
-            "items": "รายการ"
-        },
-        "dialog": {
-            "addTitle": "เพิ่มข่าวสาร",
-            "editTitle": "แก้ไขข่าวสาร",
-            "viewTitle": "รายละเอียดข่าวสาร",
-            "deleteTitle": "ยืนยันการลบ",
-            "deleteDesc": "คุณต้องการลบข่าวสารนี้หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
-            "titleLabel": "หัวข้อ",
-            "titlePlaceholder": "กรอกหัวข้อข่าวสาร",
-            "contentLabel": "เนื้อหา",
-            "typeLabel": "ประเภท",
-            "statusLabel": "สถานะ",
-            "dateCreatedLabel": "วันที่สร้าง",
-            "published": "เผยแพร่"
-        },
-        "toast": {
-            "addSuccess": "เพิ่มข่าวสารเรียบร้อย",
-            "updateSuccess": "อัปเดตข่าวสารเรียบร้อย",
-            "deleteSuccess": "ลบข่าวสารเรียบร้อย",
-            "error": "เกิดข้อผิดพลาด"
-        }
-    },
-    "appointments": {
-        "title": "จัดการนัดหมาย",
-        "breadcrumb": "จัดการนัดหมาย",
-        "searchPlaceholder": "ค้นหา หัวข้อ, เนื้อหา",
-        "createButton": "สร้างนัดหมาย",
-        "table": {
-            "topic": "หัวข้อ",
-            "dateTime": "วันที่/เวลา",
-            "location": "สถานที่",
-            "participants": "ผู้เข้าร่วม",
-            "creator": "ผู้สร้าง",
-            "actions": "ดำเนินการ"
-        },
-        "pagination": {
-            "rowsPerPage": "แสดงผลทีละ",
-            "items": "รายการ"
-        },
-        "dialog": {
-            "addTitle": "สร้างนัดหมายใหม่",
-            "editTitle": "แก้ไขนัดหมาย",
-            "viewTitle": "รายละเอียดนัดหมาย",
-            "deleteTitle": "ยืนยันการลบ",
-            "deleteDesc": "คุณต้องการลบนัดหมายนี้หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
-            "titleEnLabel": "หัวข้อ (อังกฤษ)",
-            "titleThLabel": "หัวข้อ (ไทย)",
-            "titlePlaceholder": "หัวข้อนัดหมาย",
-            "descriptionLabel": "คำอธิบาย",
-            "locationLabel": "สถานที่",
-            "startDateLabel": "วันที่/เวลาเริ่ม",
-            "endDateLabel": "วันที่/เวลาสิ้นสุด",
-            "participantsLabel": "ผู้เข้าร่วม",
-            "participantsCount": "{{count}} คน",
-            "creatorLabel": "ผู้สร้าง",
-            "saveButton": "บันทึกการแก้ไข",
-            "createButton": "สร้างนัดหมาย"
-        },
-        "toast": {
-            "createSuccess": "สร้างนัดหมายเรียบร้อย",
-            "updateSuccess": "อัปเดตนัดหมายเรียบร้อย",
-            "deleteSuccess": "ลบนัดหมายเรียบร้อย",
-            "error": "เกิดข้อผิดพลาด"
-        }
-    },
-    "organizationSettings": {
-        "title": "ตั้งค่า",
-        "subtitle": "การจัดการองค์กร",
-        "breadcrumb": "ตั้งค่า / การจัดการองค์กร"
-    },
-    "leaveRequest": {
-        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, ประเภทการลา",
-        "allStatus": "ทุกสถานะ",
-        "downloadButton": "ดาวน์โหลด",
-        "pendingCount": "{{count}} รายการรออนุมัติ",
-        "table": {
-            "employeeName": "ชื่อพนักงาน",
-            "leaveType": "ประเภทการลา",
-            "startDate": "วันที่เริ่ม",
-            "endDate": "วันที่สิ้นสุด",
-            "days": "จำนวนวัน",
-            "status": "สถานะ",
-            "actions": "ดำเนินการ"
-        },
-        "status": {
-            "pending": "รอการอนุมัติ",
-            "approved": "อนุมัติแล้ว",
-            "rejected": "ไม่อนุมัติ"
-        },
-        "actions": {
-            "view": "ดูรายละเอียด",
-            "approve": "อนุมัติ",
-            "reject": "ไม่อนุมัติ"
-        },
-        "pagination": {
-            "rowsPerPage": "แสดงผลทีละ",
-            "items": "รายการ"
-        },
-        "dialog": {
-            "viewTitle": "รายละเอียดคำขอลา",
-            "rejectTitle": "ยืนยันการไม่อนุมัติ",
-            "rejectDesc": "คุณต้องการปฏิเสธคำขอลาของ {{name}} หรือไม่?",
-            "statusLabel": "สถานะ",
-            "typeLabel": "ประเภท",
-            "daysLabel": "จำนวนวัน",
-            "daysUnit": "วัน",
-            "startDateLabel": "วันที่เริ่ม",
-            "endDateLabel": "วันที่สิ้นสุด",
-            "reasonLabel": "เหตุผล"
-        }
-    },
-    "leaveHistory": {
-        "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, ประเภทการลา",
-        "allStatus": "ทุกสถานะ",
-        "downloadButton": "ดาวน์โหลด",
-        "table": {
-            "employeeName": "ชื่อพนักงาน",
-            "leaveType": "ประเภทการลา",
-            "startDate": "วันที่เริ่ม",
-            "endDate": "วันที่สิ้นสุด",
-            "days": "จำนวนวัน",
-            "status": "สถานะ",
-            "actions": "ดำเนินการ"
-        },
-        "status": {
-            "approved": "อนุมัติแล้ว",
-            "rejected": "ไม่อนุมัติ"
-        },
-        "pagination": {
-            "rowsPerPage": "แสดงผลทีละ",
-            "items": "รายการ"
-        }
-    },
-    "leaveSettings": {
-        "title": "ตั้งค่าประเภทการลา",
-        "subtitle": "จัดการประเภทการลาและกฎเกณฑ์ต่างๆ",
-        "addButton": "เพิ่มประเภทการลา",
-        "table": {
-            "name": "ชื่อประเภท",
-            "daysPerYear": "จำนวนวัน/ปี",
-            "unlimited": "ไม่จำกัด",
-            "status": "สถานะ"
-        },
-        "emptyState": {
-            "title": "ยังไม่มีประเภทการลา",
-            "hint": "คลิก \"เพิ่มประเภทการลา\" เพื่อเริ่มต้น"
-        },
-        "dialog": {
-            "addTitle": "เพิ่มประเภทการลา",
-            "editTitle": "แก้ไขประเภทการลา",
-            "viewTitle": "รายละเอียดประเภทการลา",
-            "deleteTitle": "ยืนยันการลบประเภทการลา",
-            "deleteDesc": "คุณต้องการลบประเภทการลา \"{{name}}\" หรือไม่?<br />การดำเนินการนี้ไม่สามารถย้อนกลับได้",
-            "nameLabel": "ชื่อประเภท",
-            "daysPerYearLabel": "จำนวนวันต่อปี (0 = ไม่จำกัด)",
-            "daysPerYearValue": "จำนวนวัน/ปี",
-            "statusLabel": "สถานะ"
-        }
-    },
-    "expense": {
-        "title": "การจัดการค่าใช้จ่าย",
-        "subtitle": "จัดการการเบิกจ่ายและการคืนเงิน",
-        "newClaim": "เบิกค่าใช้จ่ายใหม่",
-        "pendingClaims": "รออนุมัติ",
-        "approvedUnpaid": "อนุมัติแล้ว (รอจ่าย)",
-        "paidThisMonth": "จ่ายแล้ว (เดือนนี้)",
-        "total": "รวม",
-        "myRequests": "รายการของฉัน",
-        "approvals": "การอนุมัติ",
-        "noClaims": "ไม่พบรายการเบิกค่าใช้จ่าย",
-        "createFirstClaim": "สร้างรายการเบิกแรกของคุณ",
-        "receipt": "ใบเสร็จ",
-        "employee": "พนักงาน",
-        "date": "วันที่",
-        "category": "หมวดหมู่",
-        "description": "รายละเอียด",
-        "amount": "จำนวนเงิน",
-        "noPendingApprovals": "ไม่มีรายการรออนุมัติ",
-        "amountLabel": "จำนวนเงิน (บาท)",
-        "descPlaceholder": "เช่น ค่าอาหารกลางวันลูกค้า...",
-        "receiptOptional": "ใบเสร็จ (ไม่บังคับ)",
-        "clickToUpload": "คลิกเพื่ออัปโหลดใบเสร็จ",
-        "submitClaim": "ส่งรายการเบิก",
-        "submitSuccess": "ส่งรายการเบิกค่าใช้จ่ายสำเร็จ",
-        "submitError": "ไม่สามารถส่งรายการเบิกค่าใช้จ่ายได้",
-        "statusUpdateSuccess": "อัปเดตสถานะค่าใช้จ่ายสำเร็จ",
-        "statusUpdateError": "ไม่สามารถอัปเดตสถานะได้",
-        "validationError": "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน",
-        "cat": {
-            "travel": "การเดินทาง",
-            "food": "อาหาร",
-            "officeSupplies": "อุปกรณ์สำนักงาน",
-            "accommodation": "ที่พัก",
-            "other": "อื่นๆ"
-        }
+      },
+      "retroactive": {
+        "title": "หลักเกณฑ์การลงชื่อย้อนหลัง",
+        "limitFrequency": "กำหนดจำนวนครั้งที่สามารถลงชื่อย้อนหลังได้",
+        "limitFrequencyUnit": "ครั้ง/เดือน",
+        "limitDays": "กำหนดระยะเวลาลงชื่อย้อนหลัง",
+        "limitDaysUnit": "วัน",
+        "canSubmit": "Can submit",
+        "canSubmitRetroactive": "Can submit retroactive requests",
+        "daysNote": "(หากระบุ 0 วัน จะสามารถยื่นย้อนหลังได้ภายในวันเท่านั้น)"
+      }
+    }
+  },
+  "companySettings": {
+    "title": "ตั้งค่าบริษัท",
+    "subtitle": "การตั้งค่าการเข้างาน",
+    "loadError": "ไม่สามารถโหลดการตั้งค่าบริษัทได้",
+    "saveSuccess": "บันทึกการตั้งค่าสำเร็จ",
+    "saveError": "ไม่สามารถบันทึกการตั้งค่าบริษัทได้",
+    "loading": "กำลังโหลดข้อมูล...",
+    "saving": "กำลังบันทึกการตั้งค่า...",
+    "save": "บันทึกการตั้งค่า",
+    "companyName": "ชื่อบริษัท",
+    "companyNamePlaceholder": "กรอกชื่อบริษัท",
+    "faceVerification": "ยืนยันตัวตนด้วยใบหน้า",
+    "faceVerificationDesc": "เปิดใช้งานการสแกนใบหน้าเพื่อยืนยันตัวตนในการเข้างาน",
+    "locationVerification": "ตรวจสอบตำแหน่ง",
+    "locationVerificationDesc": "เปิดใช้งานการตรวจสอบตำแหน่งที่ตั้งในการเข้างาน",
+    "locationSectionTitle": "ตำแหน่งที่ตั้งบริษัท",
+    "addressLabel": "ที่อยู่",
+    "addressPlaceholder": "กรอกที่อยู่บริษัท",
+    "radiusLabel": "รัศมีที่อนุญาต (เมตร)",
+    "radiusHelper": "พนักงานต้องอยู่ภายในรัศมีนี้เพื่อลงเวลาได้",
+    "workingHoursSectionTitle": "เวลาทำงาน",
+    "workStartLabel": "เวลาเริ่มงาน",
+    "workEndLabel": "เวลาสิ้นสุดงาน",
+    "validation": {
+      "companyNameRequired": "กรุณากรอกชื่อบริษัท",
+      "locationLatLngRequired": "กรุณากรอกตำแหน่งที่ตั้ง (Latitude และ Longitude)",
+      "addressRequired": "กรุณากรอกที่อยู่",
+      "radiusRequired": "กรุณากรอกรัศมีที่อนุญาต (เป็นเมตร)"
+    }
+  },
+  "probation": {
+    "title": "การจัดการพนักงาน",
+    "subtitle": "การจัดการพนักงานทดลองงาน",
+    "breadcrumb": "การจัดการพนักงาน / การจัดการพนักงานทดลองงาน",
+    "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, แผนก, ตำแหน่ง",
+    "addButton": "เพิ่มพนักงานทดลองงาน",
+    "downloadButton": "ดาวน์โหลด",
+    "table": {
+      "name": "ชื่อ-นามสกุล",
+      "department": "แผนก",
+      "position": "ตำแหน่ง",
+      "startDate": "วันที่เริ่ม",
+      "endDate": "วันที่สิ้นสุด",
+      "status": "สถานะ",
+      "actions": "ดำเนินการ"
     },
     "status": {
-        "approved": "อนุมัติ",
-        "rejected": "ไม่อนุมัติ",
-        "paid": "จ่ายแล้ว",
-        "pending": "รอดำเนินการ"
+      "inProgress": "ทดลองงาน",
+      "passed": "ผ่านทดลองงาน",
+      "failed": "ไม่ผ่าน",
+      "extended": "ขยายเวลา"
+    },
+    "actions": {
+      "view": "ดูรายละเอียด",
+      "pass": "ผ่านทดลองงาน",
+      "edit": "แก้ไข",
+      "delete": "ลบ"
+    },
+    "pagination": {
+      "rowsPerPage": "แสดงผลทีละ",
+      "items": "รายการ"
+    },
+    "emptyState": "ไม่พบข้อมูลพนักงานทดลองงาน",
+    "dialog": {
+      "addTitle": "เพิ่มพนักงานทดลองงาน",
+      "editTitle": "แก้ไขข้อมูลทดลองงาน",
+      "viewTitle": "รายละเอียดการทดลองงาน",
+      "deleteTitle": "ยืนยันการลบ",
+      "deleteDesc": "คุณต้องการลบข้อมูลทดลองงานนี้หรือไม่?",
+      "startDateLabel": "วันที่เริ่มทดลองงาน",
+      "endDateLabel": "วันที่สิ้นสุดทดลองงาน",
+      "statusLabel": "สถานะ",
+      "notesLabel": "หมายเหตุ",
+      "employeeLabel": "พนักงาน",
+      "departmentLabel": "แผนก",
+      "positionLabel": "ตำแหน่ง",
+      "startDateValue": "วันที่เริ่ม",
+      "endDateValue": "วันที่สิ้นสุด",
+      "statusValue": "สถานะ",
+      "notesValue": "หมายเหตุ"
     }
+  },
+  "resignation": {
+    "title": "การจัดการพนักงาน",
+    "subtitle": "การจัดการการลาออก",
+    "breadcrumb": "การจัดการพนักงาน / การจัดการการลาออก",
+    "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, แผนก, ตำแหน่ง",
+    "addButton": "เพิ่มรายการลาออก",
+    "downloadButton": "ดาวน์โหลด",
+    "table": {
+      "name": "ชื่อ-นามสกุล",
+      "department": "แผนก",
+      "position": "ตำแหน่ง",
+      "startDate": "วันที่เริ่มงาน",
+      "submitDate": "วันที่ยื่นลาออก",
+      "lastWorkingDay": "วันที่ทำงานสุดท้าย",
+      "status": "สถานะ",
+      "actions": "ดำเนินการ"
+    },
+    "status": {
+      "pending": "รอดำเนินการ",
+      "approved": "อนุมัติแล้ว",
+      "rejected": "ไม่อนุมัติ",
+      "completed": "ออกจากงานแล้ว"
+    },
+    "actions": {
+      "view": "ดูรายละเอียด",
+      "approve": "อนุมัติ",
+      "edit": "แก้ไข",
+      "delete": "ลบ"
+    },
+    "pagination": {
+      "rowsPerPage": "แสดงผลทีละ",
+      "items": "รายการ"
+    },
+    "emptyState": "ไม่พบข้อมูลการลาออก",
+    "dialog": {
+      "addTitle": "เพิ่มรายการลาออก",
+      "editTitle": "แก้ไขข้อมูลการลาออก",
+      "viewTitle": "รายละเอียดการลาออก",
+      "deleteTitle": "ยืนยันการลบ",
+      "deleteDesc": "คุณต้องการลบข้อมูลการลาออกนี้หรือไม่?",
+      "employeeLabel": "พนักงาน",
+      "submitDateLabel": "วันที่ยื่นลาออก",
+      "lastWorkingDayLabel": "วันที่ทำงานสุดท้าย",
+      "statusLabel": "สถานะ",
+      "reasonLabel": "เหตุผลการลาออก",
+      "reasonPlaceholder": "ระบุเหตุผลการลาออก",
+      "departmentLabel": "แผนก",
+      "positionLabel": "ตำแหน่ง",
+      "startDateLabel": "วันที่เริ่มงาน",
+      "submitDateValue": "วันที่ยื่นลาออก",
+      "lastWorkingDayValue": "วันที่ทำงานสุดท้าย",
+      "statusValue": "สถานะ",
+      "reasonValue": "เหตุผล",
+      "saveButton": "บันทึก",
+      "addButton": "เพิ่ม"
+    }
+  },
+  "payroll": {
+    "title": "คำนวณเงินเดือน",
+    "subtitle": "ข้อมูลเงินเดือนพนักงาน",
+    "breadcrumb": "คำนวณเงินเดือน / ข้อมูลเงินเดือนพนักงาน",
+    "calculateBtn": "คำนวณเงินเดือน",
+    "calculateAll": "คำนวณเงินเดือนทั้งหมด",
+    "calculating": "กำลังคำนวณเงินเดือน",
+    "calculatingFor": "กำลังคำนวณเงินเดือนสำหรับ {{count}} คน...",
+    "calculateSuccess": "คำนวณเงินเดือนทั้งหมดเรียบร้อย",
+    "calculateNew": "คำนวณเงินเดือนใหม่",
+    "calculatingNew": "กำลังคำนวณเงินเดือนใหม่สำหรับ {{count}} คน...",
+    "calculateNewSuccess": "คำนวณเงินเดือนใหม่เรียบร้อย",
+    "manageBaseSalary": "จัดการฐานเงินเดือน",
+    "manageBaseSalaryTitle": "จัดการฐานเงินเดือนพนักงาน",
+    "editPayroll": "แก้ไขข้อมูลเงินเดือน",
+    "noData": "ไม่พบข้อมูลเงินเดือนสำหรับงวดนี้",
+    "noDataHint": "กดปุ่ม \"คำนวณเงินเดือน\" เพื่อสร้างข้อมูล",
+    "selectPeriod": "เลือกงวดเดือน:",
+    "payslip": {
+      "title": "คำนวณเงินเดือน/สลิปเงินเดือน",
+      "breadcrumb": "คำนวณเงินเดือน/สลิปเงินเดือน",
+      "tabs": {
+        "form": "ฟอร์มสลิปเงินเดือน",
+        "pending": "รอส่งสลิปเงินเดือน",
+        "sent": "สลิปเงินเดือนที่ส่งแล้ว"
+      },
+      "upload": "อัปโหลดสลิป",
+      "uploadTitle": "อัปโหลดสลิปเงินเดือน",
+      "uploadDesc": "กรุณากรอกข้อมูลและเลือกไฟล์สลิปเงินเดือน",
+      "generatePDF": "สร้างสลิปเงินเดือน PDF",
+      "generatePDFDesc": "สร้างสลิปเงินเดือนอัตโนมัติจากข้อมูลเงินเดือนที่คำนวณแล้ว",
+      "generatePDFAuto": "สร้างสลิปเงินเดือนอัตโนมัติจากข้อมูลเงินเดือนที่คำนวณแล้ว ระบบจะสร้าง PDF ตามแบบฟอร์มมาตรฐาน",
+      "generatePDFButton": "สร้างสลิป PDF",
+      "standardForm": "แบบฟอร์มสลิปเงินเดือนมาตรฐาน",
+      "formNote": "หมายเหตุ: ระบบจะใช้แบบฟอร์มเหล่านี้ในการสร้างสลิปเงินเดือนอัตโนมัติ โดยดึงข้อมูลจากบันทึกเงินเดือนที่คำนวณแล้ว",
+      "noPending": "ยังไม่มีสลิปเงินเดือนที่รอส่ง",
+      "noDataForPeriod": "ไม่มีสลิปเงินเดือนสำหรับช่วงเวลาที่เลือก",
+      "details": "รายละเอียดสลิปเงินเดือน",
+      "deleteTitle": "ยืนยันการลบสลิปเงินเดือน",
+      "deleteDesc": "คุณต้องการลบสลิปเงินเดือน \"{{name}}\" หรือไม่? การกระทำนี้ไม่สามารถยกเลิกได้",
+      "loadError": "ไม่สามารถโหลดข้อมูลสลิปเงินเดือนได้",
+      "downloadSuccess": "ดาวน์โหลดสลิปเงินเดือนสำเร็จ",
+      "downloadError": "ไม่สามารถดาวน์โหลดสลิปเงินเดือนได้",
+      "downloadAllSuccess": "ดาวน์โหลดสลิปเงินเดือน {{count}} ไฟล์สำเร็จ",
+      "noDownload": "ไม่มีสลิปเงินเดือนให้ดาวน์โหลด",
+      "uploadSuccess": "อัปโหลดสลิปเงินเดือนสำเร็จ",
+      "uploadError": "ไม่สามารถอัปโหลดสลิปเงินเดือนได้",
+      "generateSuccess": "สร้างสลิปเงินเดือน PDF สำเร็จ",
+      "generateError": "ไม่สามารถสร้างสลิปเงินเดือนได้",
+      "sendSuccess": "ส่งสลิปเงินเดือนสำเร็จ",
+      "sendError": "ไม่สามารถส่งสลิปเงินเดือนได้",
+      "sendBulkSuccess": "ส่งสลิปเงินเดือน {{count}} ไฟล์สำเร็จ",
+      "selectToSend": "กรุณาเลือกสลิปเงินเดือนที่ต้องการส่ง",
+      "deleteSuccess": "ลบสลิปเงินเดือนสำเร็จ",
+      "deleteError": "ไม่สามารถลบสลิปเงินเดือนได้",
+      "fileLabel": "ไฟล์สลิปเงินเดือน",
+      "documentType": {
+        "payslip": "สลิปเงินเดือน",
+        "tax": "ภาษี",
+        "bonus": "โบนัส"
+      },
+      "formTemplates": {
+        "other": "แบบฟอร์มสลิปเงินเดือน อื่นๆ",
+        "daily": "แบบฟอร์มสลิปเงินเดือน รายวัน",
+        "monthly": "แบบฟอร์มสลิปเงินเดือน รายเดือน"
+      }
+    },
+    "employeeSalary": {
+      "title": "เงินเดือนพนักงาน",
+      "subtitle": "จัดการฐานเงินเดือน",
+      "breadcrumb": "เงินเดือนพนักงาน / จัดการฐานเงินเดือน"
+    },
+    "calculate": {
+      "title": "คำนวณเงินเดือน",
+      "breadcrumb": "คำนวณเงินเดือน / คำนวณเงินเดือน",
+      "calculated": "คำนวณแล้ว",
+      "pending": "รอคำนวณ",
+      "recalculate": "คำนวณใหม่",
+      "viewResult": "ดูผลการคำนวณ",
+      "resultTitle": "ผลการคำนวณเงินเดือน - {{name}}"
+    },
+    "items": {
+      "breadcrumb": "คำนวณเงินเดือน / Payroll Items",
+      "breadcrumbCategory": "คำนวณเงินเดือน / Payroll Items / {{name}}"
+    },
+    "calculationFormat": {
+      "title": "รูปแบบการคำนวณ",
+      "breadcrumb": "คำนวณเงินเดือน / รูปแบบการคำนวณ",
+      "add": "เพิ่มรูปแบบการคำนวณเงินเดือน",
+      "edit": "แก้ไขรูปแบบการคำนวณ",
+      "addSuccess": "เพิ่มรูปแบบการคำนวณเรียบร้อย",
+      "editSuccess": "แก้ไขรูปแบบการคำนวณเรียบร้อย",
+      "deleteSuccess": "ลบรูปแบบการคำนวณเรียบร้อย",
+      "deleteTitle": "ยืนยันการลบรูปแบบการคำนวณ",
+      "details": "รายละเอียดรูปแบบการคำนวณ",
+      "namePlaceholder": "ชื่อรูปแบบการคำนวณ",
+      "noData": "ไม่พบข้อมูลรูปแบบการคำนวณ",
+      "description": {
+        "permanent": "การคำนวณเงินเดือนสำหรับพนักงานประจำ",
+        "contract": "การคำนวณเงินเดือนสำหรับพนักงานสัญญาจ้าง",
+        "daily": "การคำนวณค่าจ้างรายวัน"
+      }
+    }
+  },
+  "companyNews": {
+    "title": "จัดการข่าวสาร",
+    "breadcrumb": "จัดการข่าวสาร",
+    "tabs": {
+      "general": "ข่าวสารทั่วไป",
+      "important": "ประกาศสำคัญ"
+    },
+    "searchPlaceholder": "ค้นหา หัวข้อ, เนื้อหา",
+    "addButton": "เพิ่มข่าวสาร",
+    "table": {
+      "title": "หัวข้อ",
+      "content": "เนื้อหา",
+      "dateCreated": "วันที่สร้าง",
+      "status": "สถานะ",
+      "actions": "ดำเนินการ"
+    },
+    "pagination": {
+      "rowsPerPage": "แสดงผลทีละ",
+      "items": "รายการ"
+    },
+    "dialog": {
+      "addTitle": "เพิ่มข่าวสาร",
+      "editTitle": "แก้ไขข่าวสาร",
+      "viewTitle": "รายละเอียดข่าวสาร",
+      "deleteTitle": "ยืนยันการลบ",
+      "deleteDesc": "คุณต้องการลบข่าวสารนี้หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+      "titleLabel": "หัวข้อ",
+      "titlePlaceholder": "กรอกหัวข้อข่าวสาร",
+      "contentLabel": "เนื้อหา",
+      "typeLabel": "ประเภท",
+      "statusLabel": "สถานะ",
+      "dateCreatedLabel": "วันที่สร้าง",
+      "published": "เผยแพร่"
+    },
+    "toast": {
+      "addSuccess": "เพิ่มข่าวสารเรียบร้อย",
+      "updateSuccess": "อัปเดตข่าวสารเรียบร้อย",
+      "deleteSuccess": "ลบข่าวสารเรียบร้อย",
+      "error": "เกิดข้อผิดพลาด"
+    }
+  },
+  "appointments": {
+    "title": "จัดการนัดหมาย",
+    "breadcrumb": "จัดการนัดหมาย",
+    "searchPlaceholder": "ค้นหา หัวข้อ, เนื้อหา",
+    "createButton": "สร้างนัดหมาย",
+    "table": {
+      "topic": "หัวข้อ",
+      "dateTime": "วันที่/เวลา",
+      "location": "สถานที่",
+      "participants": "ผู้เข้าร่วม",
+      "creator": "ผู้สร้าง",
+      "actions": "ดำเนินการ"
+    },
+    "pagination": {
+      "rowsPerPage": "แสดงผลทีละ",
+      "items": "รายการ"
+    },
+    "dialog": {
+      "addTitle": "สร้างนัดหมายใหม่",
+      "editTitle": "แก้ไขนัดหมาย",
+      "viewTitle": "รายละเอียดนัดหมาย",
+      "deleteTitle": "ยืนยันการลบ",
+      "deleteDesc": "คุณต้องการลบนัดหมายนี้หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+      "titleEnLabel": "หัวข้อ (อังกฤษ)",
+      "titleThLabel": "หัวข้อ (ไทย)",
+      "titlePlaceholder": "หัวข้อนัดหมาย",
+      "descriptionLabel": "คำอธิบาย",
+      "locationLabel": "สถานที่",
+      "startDateLabel": "วันที่/เวลาเริ่ม",
+      "endDateLabel": "วันที่/เวลาสิ้นสุด",
+      "participantsLabel": "ผู้เข้าร่วม",
+      "participantsCount": "{{count}} คน",
+      "creatorLabel": "ผู้สร้าง",
+      "saveButton": "บันทึกการแก้ไข",
+      "createButton": "สร้างนัดหมาย"
+    },
+    "toast": {
+      "createSuccess": "สร้างนัดหมายเรียบร้อย",
+      "updateSuccess": "อัปเดตนัดหมายเรียบร้อย",
+      "deleteSuccess": "ลบนัดหมายเรียบร้อย",
+      "error": "เกิดข้อผิดพลาด"
+    }
+  },
+  "organizationSettings": {
+    "title": "ตั้งค่า",
+    "subtitle": "การจัดการองค์กร",
+    "breadcrumb": "ตั้งค่า / การจัดการองค์กร"
+  },
+  "leaveRequest": {
+    "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, ประเภทการลา",
+    "allStatus": "ทุกสถานะ",
+    "downloadButton": "ดาวน์โหลด",
+    "pendingCount": "{{count}} รายการรออนุมัติ",
+    "table": {
+      "employeeName": "ชื่อพนักงาน",
+      "leaveType": "ประเภทการลา",
+      "startDate": "วันที่เริ่ม",
+      "endDate": "วันที่สิ้นสุด",
+      "days": "จำนวนวัน",
+      "status": "สถานะ",
+      "actions": "ดำเนินการ"
+    },
+    "status": {
+      "pending": "รอการอนุมัติ",
+      "approved": "อนุมัติแล้ว",
+      "rejected": "ไม่อนุมัติ"
+    },
+    "actions": {
+      "view": "ดูรายละเอียด",
+      "approve": "อนุมัติ",
+      "reject": "ไม่อนุมัติ"
+    },
+    "pagination": {
+      "rowsPerPage": "แสดงผลทีละ",
+      "items": "รายการ"
+    },
+    "dialog": {
+      "viewTitle": "รายละเอียดคำขอลา",
+      "rejectTitle": "ยืนยันการไม่อนุมัติ",
+      "rejectDesc": "คุณต้องการปฏิเสธคำขอลาของ {{name}} หรือไม่?",
+      "statusLabel": "สถานะ",
+      "typeLabel": "ประเภท",
+      "daysLabel": "จำนวนวัน",
+      "daysUnit": "วัน",
+      "startDateLabel": "วันที่เริ่ม",
+      "endDateLabel": "วันที่สิ้นสุด",
+      "reasonLabel": "เหตุผล"
+    }
+  },
+  "leaveHistory": {
+    "searchPlaceholder": "ค้นหา ชื่อ-นามสกุล, ประเภทการลา",
+    "allStatus": "ทุกสถานะ",
+    "downloadButton": "ดาวน์โหลด",
+    "table": {
+      "employeeName": "ชื่อพนักงาน",
+      "leaveType": "ประเภทการลา",
+      "startDate": "วันที่เริ่ม",
+      "endDate": "วันที่สิ้นสุด",
+      "days": "จำนวนวัน",
+      "status": "สถานะ",
+      "actions": "ดำเนินการ"
+    },
+    "status": {
+      "approved": "อนุมัติแล้ว",
+      "rejected": "ไม่อนุมัติ"
+    },
+    "pagination": {
+      "rowsPerPage": "แสดงผลทีละ",
+      "items": "รายการ"
+    }
+  },
+  "leaveSettings": {
+    "title": "ตั้งค่าประเภทการลา",
+    "subtitle": "จัดการประเภทการลาและกฎเกณฑ์ต่างๆ",
+    "addButton": "เพิ่มประเภทการลา",
+    "table": {
+      "name": "ชื่อประเภท",
+      "daysPerYear": "จำนวนวัน/ปี",
+      "unlimited": "ไม่จำกัด",
+      "status": "สถานะ"
+    },
+    "emptyState": {
+      "title": "ยังไม่มีประเภทการลา",
+      "hint": "คลิก \"เพิ่มประเภทการลา\" เพื่อเริ่มต้น"
+    },
+    "dialog": {
+      "addTitle": "เพิ่มประเภทการลา",
+      "editTitle": "แก้ไขประเภทการลา",
+      "viewTitle": "รายละเอียดประเภทการลา",
+      "deleteTitle": "ยืนยันการลบประเภทการลา",
+      "deleteDesc": "คุณต้องการลบประเภทการลา \"{{name}}\" หรือไม่?<br />การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+      "nameLabel": "ชื่อประเภท",
+      "daysPerYearLabel": "จำนวนวันต่อปี (0 = ไม่จำกัด)",
+      "daysPerYearValue": "จำนวนวัน/ปี",
+      "statusLabel": "สถานะ"
+    }
+  },
+  "expense": {
+    "title": "การจัดการค่าใช้จ่าย",
+    "subtitle": "จัดการการเบิกจ่ายและการคืนเงิน",
+    "newClaim": "เบิกค่าใช้จ่ายใหม่",
+    "pendingClaims": "รออนุมัติ",
+    "approvedUnpaid": "อนุมัติแล้ว (รอจ่าย)",
+    "paidThisMonth": "จ่ายแล้ว (เดือนนี้)",
+    "total": "รวม",
+    "myRequests": "รายการของฉัน",
+    "approvals": "การอนุมัติ",
+    "noClaims": "ไม่พบรายการเบิกค่าใช้จ่าย",
+    "createFirstClaim": "สร้างรายการเบิกแรกของคุณ",
+    "receipt": "ใบเสร็จ",
+    "employee": "พนักงาน",
+    "date": "วันที่",
+    "category": "หมวดหมู่",
+    "description": "รายละเอียด",
+    "amount": "จำนวนเงิน",
+    "noPendingApprovals": "ไม่มีรายการรออนุมัติ",
+    "amountLabel": "จำนวนเงิน (บาท)",
+    "descPlaceholder": "เช่น ค่าอาหารกลางวันลูกค้า...",
+    "receiptOptional": "ใบเสร็จ (ไม่บังคับ)",
+    "clickToUpload": "คลิกเพื่ออัปโหลดใบเสร็จ",
+    "submitClaim": "ส่งรายการเบิก",
+    "submitSuccess": "ส่งรายการเบิกค่าใช้จ่ายสำเร็จ",
+    "submitError": "ไม่สามารถส่งรายการเบิกค่าใช้จ่ายได้",
+    "statusUpdateSuccess": "อัปเดตสถานะค่าใช้จ่ายสำเร็จ",
+    "statusUpdateError": "ไม่สามารถอัปเดตสถานะได้",
+    "validationError": "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน",
+    "cat": {
+      "travel": "การเดินทาง",
+      "food": "อาหาร",
+      "officeSupplies": "อุปกรณ์สำนักงาน",
+      "accommodation": "ที่พัก",
+      "other": "อื่นๆ"
+    }
+  },
+  "status": {
+    "approved": "อนุมัติ",
+    "rejected": "ไม่อนุมัติ",
+    "paid": "จ่ายแล้ว",
+    "pending": "รอดำเนินการ"
+  }
 }

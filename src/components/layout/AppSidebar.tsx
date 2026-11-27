@@ -148,6 +148,12 @@ const navigation: NavItem[] = [
         href: "/attendance/monthly",
         allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
       },
+      {
+        key: "menu.workSchedules",
+        icon: Clock,
+        href: "/attendance/schedules",
+        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
     ],
   },
 
@@ -232,6 +238,14 @@ const navigation: NavItem[] = [
     allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
   },
 
+  // 💰 เงินเดือน (HR_ADMIN, CEO)
+  {
+    key: "menu.payroll",
+    icon: Wallet,
+    href: "/payroll",
+    allowedRoles: ["HR_ADMIN", "CEO"],
+  },
+
   // 📦 ทรัพย์สิน (HR_ADMIN, CEO, MANAGER)
   {
     key: "menu.assetManagement",
@@ -254,6 +268,18 @@ const navigation: NavItem[] = [
         key: "menu.companySettings",
         icon: Building2,
         href: "/settings/company",
+        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
+      {
+        key: "menu.holidays",
+        icon: CalendarDays,
+        href: "/settings/holidays",
+        allowedRoles: ["HR_ADMIN", "CEO"],
+      },
+      {
+        key: "menu.approvalWorkflow",
+        icon: UserCheck,
+        href: "/settings/approvals",
         allowedRoles: ["HR_ADMIN", "CEO"],
       },
       {
@@ -297,17 +323,20 @@ function SidebarItem({ item, isCollapsed, onToggle, isOpen, onOpenChange, itemKe
             }
           }}
           className={cn(
-            "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ease-in-out",
-            isOpen ? "text-[#C2410C] bg-orange-50" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
+            isOpen ? "font-medium text-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent"
           )}
         >
-          <Icon className={cn("h-5 w-5 shrink-0", isOpen ? "text-[#C2410C]" : "text-gray-500")} />
+          <Icon
+            className={cn("h-4 w-4 shrink-0", isOpen ? "text-primary" : "text-sidebar-muted")}
+            strokeWidth={1.75}
+          />
           {!isCollapsed && (
             <>
-              <span className="flex-1 text-left truncate">{title}</span>
+              <span className="flex-1 truncate text-left">{title}</span>
               <ChevronDown
                 className={cn(
-                  "h-4 w-4 shrink-0 transition-transform duration-300 ease-in-out",
+                  "h-3.5 w-3.5 shrink-0 text-sidebar-muted transition-transform duration-200",
                   isOpen ? "rotate-0" : "-rotate-90"
                 )}
               />
@@ -317,14 +346,11 @@ function SidebarItem({ item, isCollapsed, onToggle, isOpen, onOpenChange, itemKe
         {!isCollapsed && (
           <div
             className={cn(
-              "overflow-hidden transition-all duration-500 ease-in-out",
-              isOpen ? "max-h-[500px] opacity-100 mt-1" : "max-h-0 opacity-0 mt-0"
+              "overflow-hidden transition-[max-height,opacity] duration-200 ease-out",
+              isOpen ? "mt-0.5 max-h-[520px] opacity-100" : "max-h-0 opacity-0"
             )}
-            style={{
-              transitionProperty: 'max-height, opacity, margin-top',
-            }}
           >
-            <div className="ml-4 pl-4 border-l-2 border-orange-100 space-y-1">
+            <div className="ml-4 space-y-0.5 border-l border-sidebar-border pl-2.5">
               {item.children!.map((child) => (
                 <SidebarItem
                   key={child.href}
@@ -372,14 +398,17 @@ function SidebarItem({ item, isCollapsed, onToggle, isOpen, onOpenChange, itemKe
       to={item.href!}
       className={() =>
         cn(
-          "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200",
+          "group relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
           isActive
-            ? "bg-[#C2410C] text-white shadow-md"
-            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            ? "bg-card font-medium text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]"
+            : "text-sidebar-foreground hover:bg-sidebar-accent"
         )
       }
     >
-      <Icon className="h-5 w-5 shrink-0" />
+      {isActive && (
+        <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-r bg-primary" />
+      )}
+      <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-primary" : "text-sidebar-muted")} strokeWidth={1.75} />
       {!isCollapsed && <span className="truncate">{title}</span>}
     </NavLink>
   );
@@ -440,57 +469,43 @@ export function AppSidebar({
 
   return (
     <aside
-      className={cn(
-        "fixed left-0 top-0 z-40 h-screen bg-[#FFF7ED] transition-all duration-300 flex flex-col border-r border-[#FED7AA]",
-        isCollapsed ? "w-20" : "w-72"
-      )}
-    >
-      {/* Logo Header */}
-      <div className="flex items-center gap-3 h-20 px-6 mb-2">
-        {!isCollapsed && (
-          <div className="flex items-center gap-2">
-            <div className="bg-white p-1.5 rounded-full shadow-sm border border-orange-100">
-              <span className="text-2xl pt-1 block">🐙</span>
+        className={cn(
+          "fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-sidebar-border bg-sidebar-background transition-[width] duration-200",
+          isCollapsed ? "w-[72px]" : "w-64"
+        )}
+      >
+        <div className={cn("flex h-14 shrink-0 items-center border-b border-sidebar-border", isCollapsed ? "justify-center px-2" : "px-4")}>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-[13px] font-semibold text-primary-foreground">
+              T
             </div>
-            <span className="font-bold text-2xl text-gray-800 tracking-tight">TakoHR</span>
+            {!isCollapsed && (
+              <span className="text-[15px] font-semibold tracking-tight text-foreground">TakoHR</span>
+            )}
           </div>
-        )}
-        {isCollapsed && (
-          <div className="bg-white p-1.5 rounded-full shadow-sm border border-orange-100 mx-auto">
-            <span className="text-2xl pt-1 block">🐙</span>
-          </div>
-        )}
-      </div>
+        </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-4 space-y-1 py-4 custom-scrollbar">
-        {filteredNavigation.map((item) => (
-          <SidebarItem
-            key={item.key}
-            item={item}
-            isCollapsed={isCollapsed}
-            onToggle={onToggle}
-            isOpen={openKey === item.key}
-            onOpenChange={setOpenKey}
-            itemKey={item.key}
-          />
-        ))}
-      </nav>
+        <nav className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
+          {filteredNavigation.map((item) => (
+            <SidebarItem
+              key={item.key}
+              item={item}
+              isCollapsed={isCollapsed}
+              onToggle={onToggle}
+              isOpen={openKey === item.key}
+              onOpenChange={setOpenKey}
+              itemKey={item.key}
+            />
+          ))}
+        </nav>
 
-      {/* Footer - Show role badge */}
-      <div className="p-4 border-t border-[#FED7AA] bg-[#FFF7ED]">
-        {!isCollapsed && user && (
-          <div className="flex items-center gap-2 px-2">
-            <span className={`text-xs font-semibold px-2 py-1 rounded-full ${userRole === 'CEO' ? 'bg-purple-100 text-purple-700' :
-              userRole === 'HR_ADMIN' ? 'bg-orange-100 text-orange-700' :
-                userRole === 'MANAGER' ? 'bg-blue-100 text-blue-700' :
-                  'bg-gray-100 text-gray-700'
-              }`}>
-              {userRole === 'HR_ADMIN' ? 'HR Admin' : userRole}
-            </span>
-          </div>
-        )}
-      </div>
-    </aside>
+        <div className={cn("shrink-0 border-t border-sidebar-border py-3", isCollapsed ? "px-2" : "px-4")}>
+          {!isCollapsed && user && (
+            <p className="truncate text-[11px] text-sidebar-muted">
+              {userRole === "HR_ADMIN" ? "HR Admin" : userRole}
+            </p>
+          )}
+        </div>
+      </aside>
   );
 }

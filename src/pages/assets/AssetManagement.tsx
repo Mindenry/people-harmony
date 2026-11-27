@@ -78,7 +78,7 @@ const statusColors: Record<string, string> = {
   AVAILABLE: 'bg-green-100 text-green-700',
   ASSIGNED: 'bg-blue-100 text-blue-700',
   MAINTENANCE: 'bg-yellow-100 text-yellow-700',
-  RETIRED: 'bg-gray-100 text-gray-700',
+  RETIRED: 'bg-muted text-foreground',
 };
 
 // Status labels will be translated using i18n
@@ -224,34 +224,34 @@ export default function AssetManagement() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
             <Package className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">
-            {t('menu.assetManagement')} <span className="text-gray-400 mx-2">/</span> จัดการทรัพย์สิน
+          <h1 className="text-2xl font-bold text-foreground">
+            {t('menu.assetManagement')} <span className="text-muted-foreground/70 mx-2">/</span> จัดการทรัพย์สิน
           </h1>
         </div>
         {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[500px] flex flex-col">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[500px] flex flex-col">
           {/* Top Action Section */}
           <div className="p-6 space-y-6">
             {/* Search and Filters */}
             <div className="flex flex-wrap gap-4">
               <div className="relative flex-1 min-w-[300px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/70" />
                 <Input
                   placeholder="ค้นหาทรัพย์สิน..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
+                  className="pl-10 h-11 border-border bg-muted/40 focus:bg-white rounded-lg w-full"
                 />
               </div>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-[180px] h-11 border-gray-200">
+                <SelectTrigger className="w-[180px] h-11 border-border">
                   <SelectValue placeholder="หมวดหมู่" />
                 </SelectTrigger>
                 <SelectContent>
@@ -263,7 +263,7 @@ export default function AssetManagement() {
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-[180px] h-11 border-gray-200">
+                <SelectTrigger className="w-[180px] h-11 border-border">
                   <SelectValue placeholder="สถานะ" />
                 </SelectTrigger>
                 <SelectContent>
@@ -273,7 +273,7 @@ export default function AssetManagement() {
                   <SelectItem value="MAINTENANCE">กำลังซ่อมบำรุง</SelectItem>
                 </SelectContent>
               </Select>
-              <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-11 px-6 rounded-lg shadow-sm font-medium">
+              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
                 ดาวน์โหลด
               </Button>
@@ -347,7 +347,7 @@ export default function AssetManagement() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setDialogOpen(false)}>ยกเลิก</Button>
-                <Button onClick={handleCreateAsset} className="bg-[#D97706] hover:bg-[#B45309]">
+                <Button onClick={handleCreateAsset} className="bg-[#C2410C] hover:bg-[#9A3412]">
                   สร้างทรัพย์สิน
                 </Button>
               </DialogFooter>
@@ -359,7 +359,7 @@ export default function AssetManagement() {
           {/* Table */}
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+              <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100">
                   <th className="px-6 py-3 w-[5%] text-sm">#</th>
                   <th className="px-6 py-3 w-[25%] text-sm">ทรัพย์สิน</th>
@@ -373,18 +373,18 @@ export default function AssetManagement() {
               <tbody className="divide-y divide-gray-100 bg-white">
                 {paginatedAssets.map((asset, index) => (
                   <tr key={asset.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
-                    <td className="px-6 py-3 text-gray-500">
+                    <td className="px-6 py-3 text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
                     </td>
                     <td className="px-6 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-gray-100">
+                        <div className="p-2 rounded-lg bg-muted">
                           {getCategoryIcon(asset.category)}
                         </div>
                         <div>
-                          <p className="font-medium text-gray-800">{asset.name}</p>
+                          <p className="font-medium text-foreground">{asset.name}</p>
                           {asset.serialNo && (
-                            <p className="text-xs text-gray-500">SN: {asset.serialNo}</p>
+                            <p className="text-xs text-muted-foreground">SN: {asset.serialNo}</p>
                           )}
                         </div>
                       </div>
@@ -397,7 +397,7 @@ export default function AssetManagement() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 px-2 text-gray-600 hover:text-orange-600 hover:bg-orange-50"
+                                className="h-7 px-2 text-muted-foreground hover:text-orange-600 hover:bg-orange-50"
                                 onClick={() => handlePrintQR(asset)}
                               >
                                 <QrCode className="w-4 h-4" />
@@ -406,7 +406,7 @@ export default function AssetManagement() {
                             <TooltipContent>ดู/พิมพ์ QR Code</TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
-                        <code className="text-sm bg-gray-100 px-2 py-1 rounded">{asset.code}</code>
+                        <code className="text-sm bg-muted px-2 py-1 rounded">{asset.code}</code>
                       </div>
                     </td>
                     <td className="px-6 py-3">
@@ -423,12 +423,12 @@ export default function AssetManagement() {
                           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white text-xs font-bold">
                             {asset.currentAssignment.user.firstName?.charAt(0)}
                           </div>
-                          <span className="text-gray-700">
+                          <span className="text-foreground">
                             {asset.currentAssignment.user.firstName} {asset.currentAssignment.user.lastName}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-gray-400">-</span>
+                        <span className="text-muted-foreground/70">-</span>
                       )}
                     </td>
                     <td className="px-6 py-3">
@@ -496,7 +496,7 @@ export default function AssetManagement() {
                 ))}
                 {paginatedAssets.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground">
                       <div className="flex flex-col items-center gap-2">
                         <Package className="h-12 w-12 text-gray-300" />
                         <p className="font-medium">ไม่พบข้อมูลทรัพย์สิน</p>
@@ -509,11 +509,11 @@ export default function AssetManagement() {
           </div>
 
           {/* Pagination */}
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="p-4 border-t border-border flex items-center justify-between bg-white">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>แสดง</span>
               <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
-                <SelectTrigger className="w-[70px] h-8 border-gray-200">
+                <SelectTrigger className="w-[70px] h-8 border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -522,13 +522,13 @@ export default function AssetManagement() {
                   <SelectItem value="50">50</SelectItem>
                 </SelectContent>
               </Select>
-              <span className="text-gray-400">({filteredAssets.length} รายการ)</span>
+              <span className="text-muted-foreground/70">({filteredAssets.length} รายการ)</span>
             </div>
             <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-gray-400 hover:text-orange-600"
+                className="h-8 w-8 text-muted-foreground/70 hover:text-orange-600"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               >
@@ -540,8 +540,8 @@ export default function AssetManagement() {
                   variant={currentPage === page ? "default" : "ghost"}
                   className={`h-8 w-8 p-0 text-xs rounded-md ${
                     currentPage === page
-                      ? "bg-[#D97706] hover:bg-[#B45309] text-white"
-                      : "text-gray-600 hover:bg-orange-50"
+                      ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
+                      : "text-muted-foreground hover:bg-orange-50"
                   }`}
                   onClick={() => setCurrentPage(page)}
                 >
@@ -575,28 +575,28 @@ export default function AssetManagement() {
                   {getCategoryIcon(selectedAsset.category)}
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800">{selectedAsset.name}</h3>
-                  <p className="text-sm text-gray-500">{selectedAsset.code}</p>
+                  <h3 className="text-lg font-semibold text-foreground">{selectedAsset.name}</h3>
+                  <p className="text-sm text-muted-foreground">{selectedAsset.code}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-500">หมวดหมู่:</span>
-                  <span className="ml-2 text-gray-800">{selectedAsset.category}</span>
+                  <span className="text-muted-foreground">หมวดหมู่:</span>
+                  <span className="ml-2 text-foreground">{selectedAsset.category}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">สถานะ:</span>
+                  <span className="text-muted-foreground">สถานะ:</span>
                   <span className={`ml-2 px-2 py-1 text-xs font-medium rounded ${statusColors[selectedAsset.status]}`}>
                     {getStatusLabel(selectedAsset.status, t)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">หมายเลขซีเรียล:</span>
-                  <span className="ml-2 text-gray-800">{selectedAsset.serialNo || '-'}</span>
+                  <span className="text-muted-foreground">หมายเลขซีเรียล:</span>
+                  <span className="ml-2 text-foreground">{selectedAsset.serialNo || '-'}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">ผู้รับผิดชอบ:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">ผู้รับผิดชอบ:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedAsset.currentAssignment
                       ? `${selectedAsset.currentAssignment.user.firstName} ${selectedAsset.currentAssignment.user.lastName}`
                       : '-'}
@@ -604,8 +604,8 @@ export default function AssetManagement() {
                 </div>
                 {selectedAsset.description && (
                   <div className="col-span-2">
-                    <span className="text-gray-500">รายละเอียด:</span>
-                    <span className="ml-2 text-gray-800">{selectedAsset.description}</span>
+                    <span className="text-muted-foreground">รายละเอียด:</span>
+                    <span className="ml-2 text-foreground">{selectedAsset.description}</span>
                   </div>
                 )}
               </div>
@@ -626,15 +626,15 @@ export default function AssetManagement() {
           {selectedQrAsset && (
             <div className="space-y-4 py-4">
               <div className="flex flex-col items-center gap-4">
-                <div className="p-4 bg-white border-2 border-gray-200 rounded-lg">
+                <div className="p-4 bg-white border-2 border-border rounded-lg">
                   {/* QR Code would be generated here */}
-                  <div className="w-48 h-48 bg-gray-100 flex items-center justify-center rounded">
-                    <QrCode className="w-32 h-32 text-gray-400" />
+                  <div className="w-48 h-48 bg-muted flex items-center justify-center rounded">
+                    <QrCode className="w-32 h-32 text-muted-foreground/70" />
                   </div>
                 </div>
                 <div className="text-center">
-                  <p className="font-medium text-gray-800">{selectedQrAsset.name}</p>
-                  <p className="text-sm text-gray-500">{selectedQrAsset.code}</p>
+                  <p className="font-medium text-foreground">{selectedQrAsset.name}</p>
+                  <p className="text-sm text-muted-foreground">{selectedQrAsset.code}</p>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -680,14 +680,14 @@ export default function AssetManagement() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-              <p className="text-sm text-gray-700 mb-3">
+              <p className="text-sm text-foreground mb-3">
                 พนักงานที่ลาออกต้องคืนทรัพย์สินต่อไปนี้ก่อนวันสุดท้าย:
               </p>
               <div className="space-y-2">
                 {/* Mock data - in production, fetch from resignation + asset assignment */}
                 <div className="flex items-center justify-between p-2 bg-white rounded border">
                   <div className="flex items-center gap-2">
-                    <Package className="h-4 w-4 text-gray-500" />
+                    <Package className="h-4 w-4 text-muted-foreground" />
                     <span className="text-sm font-medium">MacBook Pro</span>
                     <Badge variant="outline" className="text-xs">ASS-001</Badge>
                   </div>
@@ -716,7 +716,7 @@ export default function AssetManagement() {
           </DialogHeader>
           {selectedAsset && (
             <div className="space-y-4 py-4">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 เลือกพนักงานที่จะรับผิดชอบ <strong>{selectedAsset.name}</strong>
               </p>
               <div className="max-h-[300px] overflow-y-auto space-y-2">

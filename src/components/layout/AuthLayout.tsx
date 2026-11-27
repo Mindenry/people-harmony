@@ -20,17 +20,17 @@ export default function AuthLayout() {
       <header className="flex items-center justify-between px-6 lg:px-12 py-5 border-b border-orange-100/50 shadow-sm sticky top-0 z-50 bg-white/95 backdrop-blur-lg">
         <div className="flex items-center gap-3">
           {/* Logo */}
-          <div className="w-11 h-11 bg-gradient-to-br from-orange-400 to-orange-600 rounded-xl flex items-center justify-center shadow-md hover:shadow-lg transition-shadow">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
             <span className="text-2xl pt-1">🐙</span>
           </div>
-          <span className="text-2xl font-bold bg-gradient-to-r from-gray-800 to-gray-700 bg-clip-text text-transparent tracking-tight">
+          <span className="text-xl font-semibold tracking-tight text-foreground">
             TakoHR
           </span>
         </div>
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
-            className="rounded-full text-gray-600 hover:text-orange-600 hover:bg-orange-50 gap-2 border border-gray-200 hover:border-orange-200 transition-all"
+            className="rounded-full text-muted-foreground hover:text-orange-600 hover:bg-orange-50 gap-2 border border-border hover:border-orange-200 transition-all"
           >
             <Smartphone className="h-4 w-4" />
             <span className="font-normal text-sm hidden sm:inline">ดาวน์โหลดแอพ</span>
@@ -39,7 +39,7 @@ export default function AuthLayout() {
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-50 border border-gray-200 transition-all"
+            className="rounded-full text-muted-foreground/70 hover:text-muted-foreground hover:bg-muted/40 border border-border transition-all"
           >
             <ArrowRightFromLine className="h-4 w-4" />
           </Button>
@@ -112,7 +112,7 @@ export default function AuthLayout() {
           className={`px-3 py-1.5 rounded-md transition-all ${
             language === "en"
               ? "text-orange-600 font-semibold bg-orange-50"
-              : "text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              : "text-muted-foreground/70 hover:text-muted-foreground hover:bg-muted/40"
           }`}
         >
           English
@@ -123,7 +123,7 @@ export default function AuthLayout() {
           className={`px-3 py-1.5 rounded-md transition-all ${
             language === "th"
               ? "text-orange-600 font-semibold bg-orange-50"
-              : "text-gray-400 hover:text-gray-600 hover:bg-gray-50"
+              : "text-muted-foreground/70 hover:text-muted-foreground hover:bg-muted/40"
           }`}
         >
           ภาษาไทย

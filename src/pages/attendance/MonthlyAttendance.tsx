@@ -10,6 +10,7 @@ import {
     AlertCircle,
     TrendingUp,
     FileText,
+    FileSpreadsheet,
     Eye,
     BarChart3,
 } from "lucide-react";
@@ -248,6 +249,24 @@ export default function MonthlyAttendance() {
         toast.success('ส่งออกข้อมูลสำเร็จ');
     };
 
+    // Export per-day rows from the server (สำหรับตรวจสอบย้อนหลัง)
+    const handleExportDetail = async () => {
+        try {
+            const response = await api.get('/attendance/export', {
+                params: { month: parseInt(selectedMonth), year: parseInt(selectedYear) },
+                responseType: 'blob',
+            });
+            const url = URL.createObjectURL(new Blob([response.data], { type: 'text/csv' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `attendance-detail-${selectedYear}-${selectedMonth}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            toast.error('ส่งออกรายละเอียดไม่สำเร็จ');
+        }
+    };
+
     // Generate year options
     const yearOptions = [];
     for (let y = currentDate.getFullYear() - 2; y <= currentDate.getFullYear() + 1; y++) {
@@ -255,7 +274,7 @@ export default function MonthlyAttendance() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+        <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1400px] mx-auto space-y-6">
                 {/* Page Header */}
                 <div className="flex items-center justify-between">
@@ -264,8 +283,8 @@ export default function MonthlyAttendance() {
                             <BarChart3 className="h-6 w-6 text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-800">สรุปข้อมูลรายเดือน</h1>
-                            <p className="text-sm text-gray-500">ดูสรุปการลงเวลาของพนักงานแยกตามเดือน</p>
+                            <h1 className="text-2xl font-bold text-foreground">สรุปข้อมูลรายเดือน</h1>
+                            <p className="text-sm text-muted-foreground">ดูสรุปการลงเวลาของพนักงานแยกตามเดือน</p>
                         </div>
                     </div>
                     <Button
@@ -279,7 +298,7 @@ export default function MonthlyAttendance() {
                 </div>
 
                 {/* Month/Year Navigation */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+                <div className="bg-white rounded-xl shadow-sm border border-border p-4">
                     <div className="flex items-center justify-between flex-wrap gap-4">
                         <div className="flex items-center gap-2">
                             <Button
@@ -293,7 +312,7 @@ export default function MonthlyAttendance() {
 
                             <div className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-50 to-orange-100/50 rounded-lg border border-orange-200">
                                 <Calendar className="h-5 w-5 text-orange-600" />
-                                <span className="font-semibold text-gray-800 min-w-[180px] text-center">
+                                <span className="font-semibold text-foreground min-w-[180px] text-center">
                                     {displayMonthYear()}
                                 </span>
                             </div>
@@ -340,15 +359,15 @@ export default function MonthlyAttendance() {
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                    <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                    <Card className="border-border shadow-sm hover:shadow-md transition-shadow">
                         <CardContent className="p-4">
                             <div className="flex items-center gap-3">
-                                <div className="p-2.5 bg-gray-100 rounded-xl">
-                                    <Users className="h-5 w-5 text-gray-600" />
+                                <div className="p-2.5 bg-muted rounded-xl">
+                                    <Users className="h-5 w-5 text-muted-foreground" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-500">พนักงานทั้งหมด</p>
-                                    <p className="text-xl font-bold text-gray-800">{stats.totalEmployees}</p>
+                                    <p className="text-xs text-muted-foreground">พนักงานทั้งหมด</p>
+                                    <p className="text-xl font-bold text-foreground">{stats.totalEmployees}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -361,7 +380,7 @@ export default function MonthlyAttendance() {
                                     <Calendar className="h-5 w-5 text-blue-600" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-500">วันทำงาน</p>
+                                    <p className="text-xs text-muted-foreground">วันทำงาน</p>
                                     <p className="text-xl font-bold text-blue-600">{workingDays} วัน</p>
                                 </div>
                             </div>
@@ -375,7 +394,7 @@ export default function MonthlyAttendance() {
                                     <CheckCircle2 className="h-5 w-5 text-green-600" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-500">อัตราเข้างาน</p>
+                                    <p className="text-xs text-muted-foreground">อัตราเข้างาน</p>
                                     <p className="text-xl font-bold text-green-600">
                                         {stats.avgAttendanceRate.toFixed(0)}%
                                     </p>
@@ -391,7 +410,7 @@ export default function MonthlyAttendance() {
                                     <AlertCircle className="h-5 w-5 text-yellow-600" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-500">มาสาย (รวม)</p>
+                                    <p className="text-xs text-muted-foreground">มาสาย (รวม)</p>
                                     <p className="text-xl font-bold text-yellow-600">{stats.totalLate} ครั้ง</p>
                                 </div>
                             </div>
@@ -405,7 +424,7 @@ export default function MonthlyAttendance() {
                                     <TrendingUp className="h-5 w-5 text-purple-600" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-500">ชั่วโมงรวม</p>
+                                    <p className="text-xs text-muted-foreground">ชั่วโมงรวม</p>
                                     <p className="text-xl font-bold text-purple-600">
                                         {stats.totalHours.toFixed(0)} ชม.
                                     </p>
@@ -416,26 +435,36 @@ export default function MonthlyAttendance() {
                 </div>
 
                 {/* Main Table */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
                     {/* Header */}
-                    <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-                        <h2 className="font-semibold text-gray-800 flex items-center gap-2">
+                    <div className="p-4 border-b border-border flex items-center justify-between">
+                        <h2 className="font-semibold text-foreground flex items-center gap-2">
                             <FileText className="h-5 w-5 text-orange-600" />
                             รายงานสรุปรายบุคคล
                         </h2>
-                        <Button
-                            variant="outline"
-                            className="h-9 gap-2 hover:bg-green-50 hover:text-green-700 hover:border-green-300"
-                            onClick={handleExport}
-                        >
-                            <Download className="h-4 w-4" />
-                            ส่งออก CSV
-                        </Button>
+                        <div className="flex gap-2">
+                            <Button
+                                variant="outline"
+                                className="h-9 gap-2 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300"
+                                onClick={handleExportDetail}
+                            >
+                                <FileSpreadsheet className="h-4 w-4" />
+                                รายละเอียดรายวัน
+                            </Button>
+                            <Button
+                                variant="outline"
+                                className="h-9 gap-2 hover:bg-green-50 hover:text-green-700 hover:border-green-300"
+                                onClick={handleExport}
+                            >
+                                <Download className="h-4 w-4" />
+                                ส่งออก CSV
+                            </Button>
+                        </div>
                     </div>
 
                     {/* Table */}
                     {isLoading ? (
-                        <div className="p-16 text-center text-gray-500">
+                        <div className="p-16 text-center text-muted-foreground">
                             <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-100 rounded-full mb-4">
                                 <Clock className="h-6 w-6 animate-spin text-orange-600" />
                             </div>
@@ -444,46 +473,46 @@ export default function MonthlyAttendance() {
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full">
-                                <thead className="bg-gray-50 border-b border-gray-100">
+                                <thead className="bg-muted/40 border-b border-border">
                                     <tr>
-                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase w-16">#</th>
-                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase">รหัส</th>
-                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase">ชื่อ-นามสกุล</th>
-                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-600 uppercase">แผนก</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase">วันมา</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase">วันสาย</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase">วันขาด</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase">ชม.รวม</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase">เฉลี่ย/วัน</th>
-                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 uppercase w-20">ดู</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase w-16">#</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase">รหัส</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase">ชื่อ-นามสกุล</th>
+                                        <th className="px-4 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase">แผนก</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase">วันมา</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase">วันสาย</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase">วันขาด</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase">ชม.รวม</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase">เฉลี่ย/วัน</th>
+                                        <th className="px-4 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase w-20">ดู</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
                                     {employeeSummaries.length === 0 ? (
                                         <tr>
-                                            <td colSpan={10} className="px-4 py-16 text-center text-gray-500">
-                                                <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-                                                    <Users className="h-8 w-8 text-gray-400" />
+                                            <td colSpan={10} className="px-4 py-16 text-center text-muted-foreground">
+                                                <div className="inline-flex items-center justify-center w-16 h-16 bg-muted rounded-full mb-4">
+                                                    <Users className="h-8 w-8 text-muted-foreground/70" />
                                                 </div>
-                                                <p className="font-medium text-gray-700">ไม่พบข้อมูล</p>
+                                                <p className="font-medium text-foreground">ไม่พบข้อมูล</p>
                                                 <p className="text-sm mt-1">ยังไม่มีข้อมูลการลงเวลาในเดือนที่เลือก</p>
                                             </td>
                                         </tr>
                                     ) : (
                                         employeeSummaries.map((emp, index) => (
                                             <tr key={emp.userId} className="hover:bg-orange-50/40 transition-colors">
-                                                <td className="px-4 py-3.5 text-sm text-gray-500">{index + 1}</td>
-                                                <td className="px-4 py-3.5 text-sm font-mono text-gray-600">{emp.employeeId}</td>
+                                                <td className="px-4 py-3.5 text-sm text-muted-foreground">{index + 1}</td>
+                                                <td className="px-4 py-3.5 text-sm font-mono text-muted-foreground">{emp.employeeId}</td>
                                                 <td className="px-4 py-3.5">
-                                                    <div className="font-medium text-gray-800">
+                                                    <div className="font-medium text-foreground">
                                                         {i18n.language === 'th' ? emp.nameTh : emp.name}
                                                     </div>
-                                                    <div className="text-xs text-gray-400">{emp.position}</div>
+                                                    <div className="text-xs text-muted-foreground/70">{emp.position}</div>
                                                 </td>
-                                                <td className="px-4 py-3.5 text-sm text-gray-600">{emp.department}</td>
+                                                <td className="px-4 py-3.5 text-sm text-muted-foreground">{emp.department}</td>
                                                 <td className="px-4 py-3.5 text-center">
                                                     <span className="font-semibold text-green-600">{emp.presentDays}</span>
-                                                    <span className="text-gray-400 text-xs">/{workingDays}</span>
+                                                    <span className="text-muted-foreground/70 text-xs">/{workingDays}</span>
                                                 </td>
                                                 <td className="px-4 py-3.5 text-center">
                                                     {emp.lateDays > 0 ? (
@@ -503,17 +532,17 @@ export default function MonthlyAttendance() {
                                                         <span className="text-gray-300">-</span>
                                                     )}
                                                 </td>
-                                                <td className="px-4 py-3.5 text-center text-sm font-medium text-gray-700">
+                                                <td className="px-4 py-3.5 text-center text-sm font-medium text-foreground">
                                                     {emp.totalHours.toFixed(1)}
                                                 </td>
-                                                <td className="px-4 py-3.5 text-center text-sm text-gray-600">
+                                                <td className="px-4 py-3.5 text-center text-sm text-muted-foreground">
                                                     {emp.avgHoursPerDay.toFixed(1)}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-center">
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-gray-500 hover:text-orange-600 hover:bg-orange-50"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-orange-600 hover:bg-orange-50"
                                                         onClick={() => handleViewDetail(emp)}
                                                     >
                                                         <Eye className="h-4 w-4" />
@@ -558,7 +587,7 @@ export default function MonthlyAttendance() {
                     {selectedEmployee && (
                         <div className="space-y-4 py-4">
                             {/* Employee Info */}
-                            <div className="bg-gray-50 rounded-lg p-4">
+                            <div className="bg-muted/40 rounded-lg p-4">
                                 <div className="flex items-center gap-3">
                                     <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
                                         <span className="text-lg font-bold text-orange-600">
@@ -566,10 +595,10 @@ export default function MonthlyAttendance() {
                                         </span>
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-gray-800">
+                                        <p className="font-semibold text-foreground">
                                             {i18n.language === 'th' ? selectedEmployee.nameTh : selectedEmployee.name}
                                         </p>
-                                        <p className="text-sm text-gray-500">
+                                        <p className="text-sm text-muted-foreground">
                                             {selectedEmployee.employeeId} • {selectedEmployee.department}
                                         </p>
                                     </div>
@@ -601,22 +630,22 @@ export default function MonthlyAttendance() {
 
                             {/* Additional Info */}
                             <div className="space-y-2">
-                                <div className="flex justify-between py-2 border-b border-gray-100">
-                                    <span className="text-gray-500">เดือน</span>
+                                <div className="flex justify-between py-2 border-b border-border">
+                                    <span className="text-muted-foreground">เดือน</span>
                                     <span className="font-medium">{displayMonthYear()}</span>
                                 </div>
-                                <div className="flex justify-between py-2 border-b border-gray-100">
-                                    <span className="text-gray-500">ตำแหน่ง</span>
+                                <div className="flex justify-between py-2 border-b border-border">
+                                    <span className="text-muted-foreground">ตำแหน่ง</span>
                                     <span className="font-medium">{selectedEmployee.position}</span>
                                 </div>
-                                <div className="flex justify-between py-2 border-b border-gray-100">
-                                    <span className="text-gray-500">อัตราเข้างาน</span>
+                                <div className="flex justify-between py-2 border-b border-border">
+                                    <span className="text-muted-foreground">อัตราเข้างาน</span>
                                     <span className="font-medium text-green-600">
                                         {((selectedEmployee.presentDays / workingDays) * 100).toFixed(0)}%
                                     </span>
                                 </div>
-                                <div className="flex justify-between py-2 border-b border-gray-100">
-                                    <span className="text-gray-500">ชั่วโมงเฉลี่ย/วัน</span>
+                                <div className="flex justify-between py-2 border-b border-border">
+                                    <span className="text-muted-foreground">ชั่วโมงเฉลี่ย/วัน</span>
                                     <span className="font-medium">{selectedEmployee.avgHoursPerDay.toFixed(1)} ชม.</span>
                                 </div>
                             </div>

@@ -22,6 +22,15 @@ export interface Employee {
   bankAccount?: string;
   profileImage?: string;
   role: string;
+  // ข้อมูลภาษี (ภ.ง.ด.1)
+  citizenId?: string | null;
+  taxSpouse?: boolean;
+  taxChildren?: number;
+  taxParents?: number;
+  lifeInsurance?: number;
+  healthInsurance?: number;
+  mortgageInterest?: number;
+  taxDeductionsYearly?: number;
 }
 
 export interface Department {
@@ -188,7 +197,15 @@ export const userApi = {
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
       profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
-      role: u.role || "EMPLOYEE"
+      role: u.role || "EMPLOYEE",
+      citizenId: u.citizenId ?? null,
+      taxSpouse: u.taxSpouse ?? false,
+      taxChildren: u.taxChildren ?? 0,
+      taxParents: u.taxParents ?? 0,
+      lifeInsurance: u.lifeInsurance ?? 0,
+      healthInsurance: u.healthInsurance ?? 0,
+      mortgageInterest: u.mortgageInterest ?? 0,
+      taxDeductionsYearly: u.taxDeductionsYearly ?? 0
     }));
   },
   getById: async (id: number): Promise<Employee> => {
@@ -209,7 +226,15 @@ export const userApi = {
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
       profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
-      role: u.role || "EMPLOYEE"
+      role: u.role || "EMPLOYEE",
+      citizenId: u.citizenId ?? null,
+      taxSpouse: u.taxSpouse ?? false,
+      taxChildren: u.taxChildren ?? 0,
+      taxParents: u.taxParents ?? 0,
+      lifeInsurance: u.lifeInsurance ?? 0,
+      healthInsurance: u.healthInsurance ?? 0,
+      mortgageInterest: u.mortgageInterest ?? 0,
+      taxDeductionsYearly: u.taxDeductionsYearly ?? 0
     };
   },
   create: async (data: any): Promise<Employee> => {
@@ -230,7 +255,15 @@ export const userApi = {
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
       profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
-      role: u.role || "EMPLOYEE"
+      role: u.role || "EMPLOYEE",
+      citizenId: u.citizenId ?? null,
+      taxSpouse: u.taxSpouse ?? false,
+      taxChildren: u.taxChildren ?? 0,
+      taxParents: u.taxParents ?? 0,
+      lifeInsurance: u.lifeInsurance ?? 0,
+      healthInsurance: u.healthInsurance ?? 0,
+      mortgageInterest: u.mortgageInterest ?? 0,
+      taxDeductionsYearly: u.taxDeductionsYearly ?? 0
     };
   },
   update: async (id: number, data: any): Promise<Employee> => {
@@ -251,7 +284,15 @@ export const userApi = {
       phone: u.phone || "-",
       salary: u.baseSalary || 0,
       profileImage: u.profileImage ? `${FILE_BASE_URL}${u.profileImage}` : undefined,
-      role: u.role || "EMPLOYEE"
+      role: u.role || "EMPLOYEE",
+      citizenId: u.citizenId ?? null,
+      taxSpouse: u.taxSpouse ?? false,
+      taxChildren: u.taxChildren ?? 0,
+      taxParents: u.taxParents ?? 0,
+      lifeInsurance: u.lifeInsurance ?? 0,
+      healthInsurance: u.healthInsurance ?? 0,
+      mortgageInterest: u.mortgageInterest ?? 0,
+      taxDeductionsYearly: u.taxDeductionsYearly ?? 0
     };
   },
   delete: async (id: number): Promise<void> => {

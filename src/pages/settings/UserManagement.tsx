@@ -53,10 +53,10 @@ export default function UserManagement() {
 
     const getRoleBadge = (role: string) => {
         // Mock logic for roles based on position or just standard
-        if (role === "CEO") return <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-700 rounded">CEO</span>;
-        if (role === "HR_ADMIN" || role === "Admin") return <span className="px-2 py-1 text-xs font-medium bg-purple-100 text-purple-700 rounded">HR Admin</span>;
-        if (role === "MANAGER" || role === "Manager") return <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded">Manager</span>;
-        return <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded">Employee</span>;
+        if (role === "CEO") return <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">CEO</span>;
+        if (role === "HR_ADMIN" || role === "Admin") return <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">HR Admin</span>;
+        if (role === "MANAGER" || role === "Manager") return <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">Manager</span>;
+        return <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Employee</span>;
     };
 
     const handleInvite = async () => {
@@ -120,34 +120,34 @@ export default function UserManagement() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+        <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1600px] mx-auto space-y-6">
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md"><Users className="h-6 w-6 text-white" /></div>
-                    <h1 className="text-2xl font-bold text-gray-800">{t("menu.systemAdministration")} <span className="text-gray-400 mx-2">/</span> {t("menu.userManagement")}</h1>
+                    <h1 className="text-2xl font-bold text-foreground">{t("menu.systemAdministration")} <span className="text-muted-foreground/70 mx-2">/</span> {t("menu.userManagement")}</h1>
                 </div>
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-4 gap-4">
-                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-gray-500 text-sm">ผู้ใช้งานทั้งหมด</p><p className="text-2xl font-bold text-gray-800">{employees.length}</p></div>
-                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-gray-500 text-sm">HR Admin</p><p className="text-2xl font-bold text-purple-600">1</p></div>
-                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-gray-500 text-sm">Manager</p><p className="text-2xl font-bold text-blue-600">3</p></div>
-                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-gray-500 text-sm">Employee</p><p className="text-2xl font-bold text-gray-600">{Math.max(0, employees.length - 4)}</p></div>
+                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">ผู้ใช้งานทั้งหมด</p><p className="text-2xl font-bold text-foreground">{employees.length}</p></div>
+                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">HR Admin</p><p className="text-2xl font-bold text-foreground">1</p></div>
+                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">Manager</p><p className="text-2xl font-bold text-blue-600">3</p></div>
+                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">Employee</p><p className="text-2xl font-bold text-muted-foreground">{Math.max(0, employees.length - 4)}</p></div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[500px] flex flex-col">
+                <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[500px] flex flex-col">
                     <div className="p-6 space-y-4">
                         <div className="flex flex-wrap gap-4">
                             <div className="relative flex-1 min-w-[300px]">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                                <Input placeholder="ค้นหาชื่อหรืออีเมล..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full" />
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
+                                <Input placeholder="ค้นหาชื่อหรืออีเมล..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-border bg-muted/40 focus:bg-white rounded-lg w-full" />
                             </div>
-                            <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm font-medium" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4 mr-2" />เชิญผู้ใช้งาน</Button>
+                            <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4 mr-2" />เชิญผู้ใช้งาน</Button>
                         </div>
                     </div>
                     <div className="flex-1 w-full overflow-auto">
                         <table className="w-full text-left border-collapse">
-                            <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+                            <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                                 <tr className="h-12 border-b border-orange-100">
                                     <th className="px-6 py-3 w-[5%] text-sm">#</th>
                                     <th className="px-6 py-3 w-[20%] text-sm">ชื่อ-นามสกุล</th>
@@ -162,11 +162,11 @@ export default function UserManagement() {
                                     const rowNumber = (currentPage - 1) * perPage + index + 1;
                                     return (
                                         <tr key={user.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
-                                            <td className="px-6 py-3 text-gray-500">{rowNumber}</td>
-                                            <td className="px-6 py-3 font-medium text-gray-800">{user.name}</td>
-                                            <td className="px-6 py-3 text-gray-600">{user.email}</td>
+                                            <td className="px-6 py-3 text-muted-foreground">{rowNumber}</td>
+                                            <td className="px-6 py-3 font-medium text-foreground">{user.name}</td>
+                                            <td className="px-6 py-3 text-muted-foreground">{user.email}</td>
                                             <td className="px-6 py-3">{getRoleBadge(user.role)}</td>
-                                            <td className="px-6 py-3"><span className={`px-2 py-1 text-xs font-medium rounded ${user.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>{user.status}</span></td>
+                                            <td className="px-6 py-3"><span className={`px-2 py-1 text-xs font-medium rounded ${user.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-muted text-foreground'}`}>{user.status}</span></td>
                                             <td className="px-6 py-3">
                                                 <div className="flex items-center justify-center gap-1">
                                                     <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-blue-200 text-blue-500 hover:bg-blue-50" onClick={() => handleEdit(user)}><Edit className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>จัดการสิทธิ์</TooltipContent></Tooltip></TooltipProvider>
@@ -176,19 +176,19 @@ export default function UserManagement() {
                                         </tr>
                                     );
                                 })}
-                                {paginatedUsers.length === 0 && (<tr><td colSpan={6} className="px-6 py-12 text-center text-gray-500"><div className="flex flex-col items-center gap-2"><Users className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่พบข้อมูลผู้ใช้งาน</p></div></td></tr>)}
+                                {paginatedUsers.length === 0 && (<tr><td colSpan={6} className="px-6 py-12 text-center text-muted-foreground"><div className="flex flex-col items-center gap-2"><Users className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่พบข้อมูลผู้ใช้งาน</p></div></td></tr>)}
                             </tbody>
                         </table>
                     </div>
-                    <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <div className="p-4 border-t border-border flex items-center justify-between bg-white">
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <span>แสดงผลทีละ</span>
-                            <Select value={itemsPerPage} onValueChange={setItemsPerPage}><SelectTrigger className="w-[70px] h-8 border-gray-200"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="10">10</SelectItem><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem></SelectContent></Select>
-                            <span className="text-gray-400">({filteredUsers.length} รายการ)</span>
+                            <Select value={itemsPerPage} onValueChange={setItemsPerPage}><SelectTrigger className="w-[70px] h-8 border-border"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="10">10</SelectItem><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem></SelectContent></Select>
+                            <span className="text-muted-foreground/70">({filteredUsers.length} รายการ)</span>
                         </div>
                         <div className="flex items-center gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>
-                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-[#D97706] hover:bg-[#B45309] text-white" : "text-gray-600 hover:bg-orange-50"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>
+                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-[#C2410C] hover:bg-[#9A3412] text-white" : "text-muted-foreground hover:bg-orange-50"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
                         </div>
                     </div>
@@ -211,7 +211,7 @@ export default function UserManagement() {
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsInviteOpen(false)}>ยกเลิก</Button>
                         <Button
-                            className="bg-[#D97706] hover:bg-[#B45309]"
+                            className="bg-[#C2410C] hover:bg-[#9A3412]"
                             onClick={handleInvite}
                             disabled={!inviteEmail || inviteLoading}
                         >
@@ -245,7 +245,7 @@ export default function UserManagement() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsEditOpen(false)}>ยกเลิก</Button>
-                        <Button className="bg-[#D97706] hover:bg-[#B45309]" onClick={handleUpdateUser}><UserPlus className="mr-2 h-4 w-4" />บันทึก</Button>
+                        <Button className="bg-[#C2410C] hover:bg-[#9A3412]" onClick={handleUpdateUser}><UserPlus className="mr-2 h-4 w-4" />บันทึก</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -257,7 +257,7 @@ export default function UserManagement() {
                         <DialogTitle className="text-xl font-bold text-gray-900">
                             ยืนยันการลบพนักงาน
                         </DialogTitle>
-                        <DialogDescription className="text-base text-gray-600 py-3">
+                        <DialogDescription className="text-base text-muted-foreground py-3">
                             คุณต้องการลบ "{selectedUser?.name}" หรือไม่?
                             <br />
                             การดำเนินการนี้ไม่สามารถย้อนกลับได้
@@ -267,7 +267,7 @@ export default function UserManagement() {
                         <Button
                             variant="outline"
                             onClick={() => setIsDeleteOpen(false)}
-                            className="border-gray-300 text-gray-700 hover:bg-gray-50 font-medium"
+                            className="border-gray-300 text-foreground hover:bg-muted/40 font-medium"
                         >
                             ยกเลิก
                         </Button>

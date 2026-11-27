@@ -1,0 +1,922 @@
+{
+  "welcome": "Welcome",
+  "loginButton": "Login",
+  "logout": "Logout",
+  "email": "Email",
+  "password": "Password",
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "save": "Save",
+  "edit": "Edit",
+  "delete": "Delete",
+  "confirmDelete": "Are you sure you want to delete this data? This action cannot be undone.",
+  "search": "Search",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done",
+  "loading": "Loading...",
+  "success": "Success",
+  "error": "Error",
+  "login": {
+    "title": "Login to TakoHR",
+    "subtitle": "Welcome to the Human Resource Management System",
+    "email": "Email",
+    "password": "Password",
+    "phone": "Phone Number",
+    "phoneShort": "Phone",
+    "emailPlaceholder": "name@company.com",
+    "passwordPlaceholder": "••••••••",
+    "phonePlaceholder": "Enter phone number",
+    "otp": "OTP Code",
+    "otpPlaceholder": "Enter OTP code (6 digits)",
+    "sendOtp": "Send OTP",
+    "otpExpire": "OTP code will expire in 5 minutes",
+    "rememberMe": "Remember me",
+    "loginButton": "Login",
+    "loggingIn": "Logging in...",
+    "loggingInShort": "Logging in",
+    "verifyViaSms": "Verify via SMS",
+    "errors": {
+      "phoneRequired": "Please enter phone number",
+      "phoneInvalid": "Please enter a valid phone number (at least 9 digits)",
+      "otpRequired": "Please enter OTP code",
+      "otpInvalid": "OTP code must be 6 digits",
+      "emailRequired": "Please enter email",
+      "emailInvalid": "Invalid email format",
+      "passwordRequired": "Please enter password",
+      "passwordMin": "Password must be at least 6 characters",
+      "invalidCredentials": "Invalid email or password",
+      "loginError": "An error occurred during login",
+      "accessDenied": "Sorry, only HR Admin, CEO, and Managers can access the Website. Please use the Mobile App",
+      "phoneNotAvailable": "Phone login is not available yet. Please use Email"
+    },
+    "success": {
+      "loginSuccess": "Login successful",
+      "otpSent": "OTP code sent to {{phone}}"
+    }
+  },
+  "home": "Home",
+  "leave": "Leave",
+  "ot": "OT",
+  "profile": "Profile",
+  "payslip": "Payslip",
+  "myProfile": "My Profile",
+  "personalInfo": "Personal Information",
+  "employeeId": "Employee ID",
+  "department": "Department",
+  "position": "Position",
+  "startDate": "Start Date",
+  "phoneNumber": "Phone Number",
+  "settings": "Settings",
+  "language": "Language",
+  "selectLanguage": "Select Language",
+  "security": "Security",
+  "changePassword": "Change Password",
+  "resetPassword": "Reset Password",
+  "help": "Help & Support",
+  "passwordCondition": "New password must be at least 8 characters",
+  "currentPassword": "Current Password",
+  "newPassword": "New Password",
+  "confirmPassword": "Confirm New Password",
+  "enterCurrentPassword": "Enter current password",
+  "enterNewPassword": "Enter new password",
+  "enterConfirmPassword": "Confirm new password",
+  "saveNewPassword": "Save New Password",
+  "selectOTP": "Select OTP channel",
+  "sendOTPEmail": "Send OTP via Email",
+  "sendOTPSMS": "Send OTP via SMS",
+  "enterOTP": "Enter 6-digit OTP sent to",
+  "resendOTP": "Resend OTP",
+  "resendOTPIn": "Resend OTP in",
+  "verifyOTP": "Verify OTP",
+  "otpVerified": "OTP Verified Success",
+  "setupNewPassword": "Please set up a new password (min 8 chars)",
+  "clockIn": "Clock In",
+  "clockOut": "Clock Out",
+  "currentLocation": "Current Location",
+  "history": "History",
+  "requestLeave": "Request Leave",
+  "leaveType": "Leave Type",
+  "startDateLabel": "Start Date",
+  "endDateLabel": "End Date",
+  "reason": "Reason",
+  "submit": "Submit",
+  "requestOT": "Request OT",
+  "startTime": "Start Time",
+  "endTime": "End Time",
+  "news": "Office News",
+  "readMore": "Read More",
+  "menu": {
+    "dashboard": "Dashboard",
+    "organization": "Organization",
+    "orgStructure": "Organization Structure",
+    "leaveOt": "Leave & OT",
+    "departmentStructure": "Department Structure",
+    "positionManagement": "Position Management",
+    "employeeManagement": "Employee Management",
+    "employeeInfo": "Employee Information",
+    "probationManagement": "Probation Management",
+    "resignationManagement": "Resignation Management",
+    "companyNews": "Company News",
+    "appointments": "Appointments",
+    "timeAttendance": "Time & Attendance",
+    "dailyOperations": "Daily Operations",
+    "attendanceList": "Attendance List",
+    "shiftManagement": "Shift Management",
+    "leaveManagement": "Leave Management",
+    "leaveRequest": "Leave Request",
+    "leaveHistory": "Leave History",
+    "otManagement": "OT Management",
+    "otRequest": "OT Request",
+    "otHistory": "OT History",
+    "payroll": "Payroll",
+    "systemAdministration": "System Administration",
+    "userManagement": "User Management",
+    "addEmployee": "Add Employee",
+    "editEmployee": "Edit Employee",
+    "myLeave": "My Leave",
+    "leaveSettings": "Leave Settings",
+    "approvalRecords": "Approval Records",
+    "approvalSettings": "Approval Settings",
+    "employeeSalary": "Employee Salary",
+    "payrollItems": "Payroll Items",
+    "calculationFormat": "Calculation Format",
+    "calculateSalary": "Calculate Salary",
+    "payslip": "Payslip",
+    "documentDownloads": "Document Downloads",
+    "governmentDocs": "Government Documents",
+    "certificates": "Certificates",
+    "formSettings": "Form Settings",
+    "organizationManagement": "Organization Management",
+    "privacyPolicy": "Privacy Policy",
+    "operationHistory": "Operation History",
+    "inviteMembers": "Invite Members",
+    "companySettings": "Company Settings",
+    "positions": "Positions",
+    "allEmployees": "All Employees",
+    "attendanceSettings": "Attendance Settings",
+    "payrollDashboard": "Payroll Dashboard",
+    "payslipDistribution": "Payslip Distribution",
+    "taxDocuments": "Tax Documents",
+    "approvals": "Approvals",
+    "assetManagement": "Asset Management",
+    "helpdesk": "Helpdesk",
+    "shiftScheduler": "Shift Scheduler",
+    "questManagement": "Quests & Badges",
+    "expenseManagement": "Expense Management",
+    "myExpenses": "My Expenses",
+    "expenseApprovals": "Expense Approvals",
+    "employeePerformance": "Performance Evaluation",
+    "holidays": "Holidays",
+    "workSchedules": "Shifts & Schedules",
+    "approvalWorkflow": "Approval Workflow"
+  },
+  "dashboard": {
+    "title": "System Overview",
+    "subtitle": "Welcome to TakoHR - Human Resource Management System",
+    "notifications": "Notifications",
+    "allEmployees": "All Employees",
+    "active": "Active",
+    "probation": "Probation",
+    "pendingApproval": "Pending Approval",
+    "leaveCount": "Leave {{count}} items",
+    "pendingProbation": "Pending Probation",
+    "pendingProbationDesc": "Waiting for probation pass",
+    "pendingResignation": "Pending Resignation",
+    "pendingResignationDesc": "Pending items",
+    "calendar": "Calendar",
+    "viewAll": "View All",
+    "noPending": "No pending approvals",
+    "attendanceOverview": "Today's Attendance Overview",
+    "viewDetails": "View Details",
+    "employees": "Employees",
+    "onTime": "On Time",
+    "late": "Late",
+    "absent": "Absent",
+    "weeklyTrend": "Weekly Attendance Trend",
+    "latestNews": "Latest News",
+    "departmentStats": "Department Statistics",
+    "employeeCount": "Employee Count"
+  },
+  "newsType": {
+    "urgent": "Urgent",
+    "important": "Important",
+    "general": "General"
+  },
+  "employees": {
+    "addSuccess": "Employee added successfully",
+    "addError": "Cannot add employee",
+    "updateSuccess": "Employee updated successfully",
+    "updateError": "Cannot update employee",
+    "deleteSuccess": "Employee deleted successfully",
+    "deleteError": "Cannot delete employee",
+    "fillAllFields": "Please fill in all fields",
+    "title": "Employee Management",
+    "subtitle": "Employee Information",
+    "searchPlaceholder": "Search Name, Code, Position, Phone",
+    "addEmployee": "Add Employee",
+    "inviteMember": "Invite Member",
+    "transferDepartment": "Transfer Dept",
+    "download": "Download",
+    "table": {
+      "order": "No.",
+      "code": "Code",
+      "nameTh": "Name (TH)",
+      "nameEn": "Name (EN)",
+      "department": "Department",
+      "position": "Position",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "rowsPerPage": "Rows per page",
+    "totalItems": "Total {{count}} items",
+    "status": {
+      "active": "Active",
+      "probation": "Probation",
+      "resigned": "Resigned",
+      "onLeave": "On Leave"
+    },
+    "dialog": {
+      "addTitle": "Add New Employee",
+      "editTitle": "Edit Employee Information",
+      "viewTitle": "Employee Information",
+      "deleteTitle": "Confirm Delete",
+      "deleteDesc": "Are you sure you want to delete \"{{name}}\"? <br /> This action cannot be undone.",
+      "deleteConfirm": "Delete Employee",
+      "saveEdit": "Save Changes",
+      "actions": {
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "save": "Save",
+        "submit": "Submit",
+        "close": "Close",
+        "edit": "Edit",
+        "delete": "Delete"
+      }
+    },
+    "form": {
+      "code": "Employee Code",
+      "joinDate": "Join Date",
+      "nameEn": "Name (EN) *",
+      "nameTh": "Name (TH) *",
+      "email": "Email *",
+      "phone": "Phone",
+      "department": "Department",
+      "selectDepartment": "Select Department",
+      "position": "Position",
+      "selectPosition": "Select Position",
+      "salary": "Salary",
+      "tabs": {
+        "personal": "Personal Info",
+        "employment": "Employment Info"
+      }
+    },
+    "import": {
+      "button": "Import from Excel/CSV",
+      "title": "Import Employees",
+      "description": "Upload a CSV file with employee data. The system will automatically create user accounts (default password: password123).",
+      "selectFile": "Select CSV file",
+      "selectedFile": "Selected file: {{name}}",
+      "requiredColumnsTitle": "Required columns in file",
+      "requiredColumnsHint": "All required columns must be present so the system can create employees correctly.",
+      "optionalColumns": "Optional extra columns you can include",
+      "noFile": "Please select a CSV file first",
+      "processing": "Importing data...",
+      "confirm": "Start Import",
+      "success": "Imported {{created}} employees successfully ({{skipped}} rows skipped)",
+      "error": "Unable to import employees. Please try again."
+    }
+  },
+  "departments": {
+    "title": "Organization Management",
+    "subtitle": "Department Structure",
+    "stats": {
+      "total": "Total Departments",
+      "employees": "Total Employees",
+      "avg": "Avg. Employees/Dept"
+    },
+    "searchPlaceholder": "Search departments...",
+    "create": "Create Department",
+    "addTitle": "Add New Department",
+    "addDesc": "Enter department details to add to the system",
+    "editTitle": "Edit Department",
+    "editDesc": "Edit department information: {{name}}",
+    "deleteTitle": "Confirm Delete",
+    "deleteDesc": "Are you sure you want to delete department \"{{name}}\"?",
+    "deleteConfirm": "Confirm",
+    "form": {
+      "name": "Department Name",
+      "head": "Manager / Head",
+      "headId": "Head Employee ID",
+      "headName": "Head Name"
+    },
+    "table": {
+      "name": "Department Name",
+      "headId": "Head ID",
+      "headName": "Head Name",
+      "employees": "Employees",
+      "actions": "Actions"
+    },
+    "footer": {
+      "showing": "Showing {{count}} of {{total}} departments"
+    },
+    "notFound": "No departments found"
+  },
+  "positions": {
+    "title": "Organization Management",
+    "subtitle": "Position Management",
+    "stats": {
+      "total": "Total Positions",
+      "employees": "Total Employees",
+      "topRank": "Highest Rank"
+    },
+    "searchPlaceholder": "Search positions...",
+    "manageLevel": "Manage Levels",
+    "addPosition": "Add Position",
+    "deleteTitle": "Confirm Position Deletion",
+    "addTitle": "Add Position",
+    "addDesc": "Add new position to organization",
+    "form": {
+      "name": "Position Name",
+      "placeholder": "Enter position name"
+    },
+    "table": {
+      "name": "Position Name",
+      "employees": "Employees",
+      "type": "Type",
+      "level": "Level",
+      "grade": "Grade",
+      "desc": "Description",
+      "manage": "Manage"
+    },
+    "notFound": "No positions found",
+    "rowsPerPage": "Rows per page"
+  },
+  "attendance": {
+    "title": "Time Attendance",
+    "daily": {
+      "title": "Daily Operations",
+      "stats": {
+        "total": "Total Employees",
+        "present": "Present",
+        "late": "Late",
+        "absent": "Absent"
+      },
+      "table": {
+        "name": "Name",
+        "department": "Department",
+        "position": "Position",
+        "checkIn": "Check In",
+        "checkOut": "Check Out",
+        "workHours": "Work Hours",
+        "status": "Status"
+      },
+      "status": {
+        "normal": "Normal",
+        "late": "Late",
+        "absent": "Absent",
+        "leave": "Leave",
+        "notCheckedIn": "Not Checked In"
+      },
+      "dialog": {
+        "clockIn": "Clock In",
+        "clockOut": "Clock Out",
+        "confirmClockIn": "Confirm clock in for employee {{id}}",
+        "confirmClockOut": "Confirm clock out for employee {{id}}",
+        "confirm": "Confirm",
+        "cancel": "Cancel"
+      }
+    },
+    "record": {
+      "title": "Time Record",
+      "searchPlaceholder": "Search Name, ID, Position, Phone",
+      "table": {
+        "empId": "Employee ID",
+        "name": "Name",
+        "department": "Department",
+        "position": "Position",
+        "status": "Employee Status",
+        "startDate": "Start Date",
+        "probationPassDate": "Probation Pass Date",
+        "condition": "Status"
+      }
+    },
+    "settings": {
+      "title": "Rules Settings",
+      "tabs": {
+        "leave": "Leave",
+        "overtime": "Overtime",
+        "retroactive": "Retroactive"
+      },
+      "leave": {
+        "settings": "Leave Settings",
+        "quota": "Employee Leave Quota",
+        "table": {
+          "type": "Type",
+          "status": "Status",
+          "limit": "Limit (Days)",
+          "eligible": "Eligible Count",
+          "condition": "Condition",
+          "remark": "Remark",
+          "vacation": "Vacation",
+          "sick": "Sick",
+          "business": "Business"
+        }
+      },
+      "overtime": {
+        "title": "Overtime Settings",
+        "create": "Create Setting",
+        "table": {
+          "type": "Type",
+          "details": "Details",
+          "eligible": "Eligible Count"
+        },
+        "rules": {
+          "normalDay": {
+            "title": "Normal Day: Calculated after approval, ignoring clock-in time",
+            "description": "All employees (except daily/hourly staff)"
+          },
+          "weekend": {
+            "title": "Weekend: Calculated from approval, ignoring clock-in/out time",
+            "description": "All employees (except daily/hourly staff)"
+          },
+          "holiday": {
+            "title": "Holiday Overtime: Calculated based on approval, ignoring clock-in/out time",
+            "description": "All employees (except daily/hourly staff)"
+          }
+        }
+      },
+      "retroactive": {
+        "title": "Retroactive Rules",
+        "limitFrequency": "Limit frequency of retroactive requests",
+        "limitFrequencyUnit": "Times/Month",
+        "limitDays": "Limit retroactive period",
+        "limitDaysUnit": "Days"
+      }
+    }
+  },
+  "companySettings": {
+    "title": "Company Settings",
+    "subtitle": "Attendance Settings",
+    "loadError": "Unable to load company settings",
+    "saveSuccess": "Settings saved successfully",
+    "saveError": "Unable to save company settings",
+    "loading": "Loading data...",
+    "saving": "Saving settings...",
+    "save": "Save Settings",
+    "companyName": "Company Name",
+    "companyNamePlaceholder": "Enter company name",
+    "faceVerification": "Face verification",
+    "faceVerificationDesc": "Enable face scan to verify identity when clocking in",
+    "locationVerification": "Location verification",
+    "locationVerificationDesc": "Enable location verification for clock-in",
+    "locationSectionTitle": "Company location",
+    "addressLabel": "Address",
+    "addressPlaceholder": "Enter company address",
+    "radiusLabel": "Allowed radius (meters)",
+    "radiusHelper": "Employees must be within this radius to clock in",
+    "workingHoursSectionTitle": "Working hours",
+    "workStartLabel": "Start time",
+    "workEndLabel": "End time",
+    "validation": {
+      "companyNameRequired": "Please enter company name",
+      "locationLatLngRequired": "Please enter latitude and longitude",
+      "addressRequired": "Please enter address",
+      "radiusRequired": "Please enter allowed radius (meters)"
+    }
+  },
+  "probation": {
+    "title": "Employee Management",
+    "subtitle": "Probation Management",
+    "breadcrumb": "Employee Management / Probation Management",
+    "searchPlaceholder": "Search Name, Department, Position",
+    "addButton": "Add Probationary Employee",
+    "downloadButton": "Download",
+    "table": {
+      "name": "Name",
+      "department": "Department",
+      "position": "Position",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "inProgress": "In Progress",
+      "passed": "Passed",
+      "failed": "Failed",
+      "extended": "Extended"
+    },
+    "actions": {
+      "view": "View Details",
+      "pass": "Pass Probation",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "pagination": {
+      "rowsPerPage": "Rows per page",
+      "items": "items"
+    },
+    "emptyState": "No probation records found",
+    "dialog": {
+      "addTitle": "Add Probationary Employee",
+      "editTitle": "Edit Probation Record",
+      "viewTitle": "Probation Details",
+      "deleteTitle": "Confirm Delete",
+      "deleteDesc": "Do you want to delete this probation record?",
+      "startDateLabel": "Probation Start Date",
+      "endDateLabel": "Probation End Date",
+      "statusLabel": "Status",
+      "notesLabel": "Notes",
+      "employeeLabel": "Employee",
+      "departmentLabel": "Department",
+      "positionLabel": "Position",
+      "startDateValue": "Start Date",
+      "endDateValue": "End Date",
+      "statusValue": "Status",
+      "notesValue": "Notes"
+    }
+  },
+  "resignation": {
+    "title": "Employee Management",
+    "subtitle": "Resignation Management",
+    "breadcrumb": "Employee Management / Resignation Management",
+    "searchPlaceholder": "Search Name, Department, Position",
+    "addButton": "Add Resignation",
+    "downloadButton": "Download",
+    "table": {
+      "name": "Name",
+      "department": "Department",
+      "position": "Position",
+      "startDate": "Start Date",
+      "submitDate": "Submit Date",
+      "lastWorkingDay": "Last Working Day",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "completed": "Completed"
+    },
+    "actions": {
+      "view": "View Details",
+      "approve": "Approve",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "pagination": {
+      "rowsPerPage": "Rows per page",
+      "items": "items"
+    },
+    "emptyState": "No resignation records found",
+    "dialog": {
+      "addTitle": "Add Resignation",
+      "editTitle": "Edit Resignation",
+      "viewTitle": "Resignation Details",
+      "deleteTitle": "Confirm Delete",
+      "deleteDesc": "Do you want to delete this resignation record?",
+      "employeeLabel": "Employee",
+      "submitDateLabel": "Submit Date",
+      "lastWorkingDayLabel": "Last Working Day",
+      "statusLabel": "Status",
+      "reasonLabel": "Resignation Reason",
+      "reasonPlaceholder": "Enter resignation reason",
+      "departmentLabel": "Department",
+      "positionLabel": "Position",
+      "startDateLabel": "Start Date",
+      "submitDateValue": "Submit Date",
+      "lastWorkingDayValue": "Last Working Day",
+      "statusValue": "Status",
+      "reasonValue": "Reason",
+      "saveButton": "Save",
+      "addButton": "Add"
+    }
+  },
+  "payroll": {
+    "title": "Calculate Salary",
+    "subtitle": "Employee Payroll Information",
+    "breadcrumb": "Calculate Salary / Employee Payroll Information",
+    "calculateBtn": "Calculate Salary",
+    "calculateAll": "Calculate All Salaries",
+    "calculating": "Calculating Salary",
+    "calculatingFor": "Calculating salary for {{count}} employees...",
+    "calculateSuccess": "All salaries calculated successfully",
+    "calculateNew": "Recalculate Salary",
+    "calculatingNew": "Recalculating salary for {{count}} employees...",
+    "calculateNewSuccess": "Salary recalculated successfully",
+    "manageBaseSalary": "Manage Base Salary",
+    "manageBaseSalaryTitle": "Manage Employee Base Salary",
+    "editPayroll": "Edit Payroll Information",
+    "noData": "No payroll data found for this period",
+    "noDataHint": "Click \"Calculate Salary\" button to create data",
+    "selectPeriod": "Select Period:",
+    "payslip": {
+      "title": "Calculate Salary / Payslip",
+      "breadcrumb": "Calculate Salary / Payslip",
+      "tabs": {
+        "form": "Payslip Form",
+        "pending": "Pending Payslips",
+        "sent": "Sent Payslips"
+      },
+      "upload": "Upload Payslip",
+      "uploadTitle": "Upload Payslip",
+      "uploadDesc": "Please fill in the information and select payslip file",
+      "generatePDF": "Generate Payslip PDF",
+      "generatePDFDesc": "Automatically generate payslip from calculated payroll data",
+      "generatePDFAuto": "Automatically generate payslip from calculated payroll data. System will create PDF according to standard form",
+      "generatePDFButton": "Generate PDF",
+      "standardForm": "Standard Payslip Form",
+      "formNote": "Note: System will use these forms to automatically generate payslips by pulling data from calculated payroll records",
+      "noPending": "No pending payslips",
+      "noDataForPeriod": "No payslips for selected period",
+      "details": "Payslip Details",
+      "deleteTitle": "Confirm Delete Payslip",
+      "deleteDesc": "Do you want to delete payslip \"{{name}}\"? This action cannot be undone",
+      "loadError": "Unable to load payslip data",
+      "downloadSuccess": "Payslip downloaded successfully",
+      "downloadError": "Unable to download payslip",
+      "downloadAllSuccess": "Downloaded {{count}} payslip files successfully",
+      "noDownload": "No payslips to download",
+      "uploadSuccess": "Payslip uploaded successfully",
+      "uploadError": "Unable to upload payslip",
+      "generateSuccess": "Payslip PDF generated successfully",
+      "generateError": "Unable to generate payslip",
+      "sendSuccess": "Payslip sent successfully",
+      "sendError": "Unable to send payslip",
+      "sendBulkSuccess": "Sent {{count}} payslip files successfully",
+      "selectToSend": "Please select payslips to send",
+      "deleteSuccess": "Payslip deleted successfully",
+      "deleteError": "Unable to delete payslip",
+      "fileLabel": "Payslip File",
+      "documentType": {
+        "payslip": "Payslip",
+        "tax": "Tax",
+        "bonus": "Bonus"
+      },
+      "formTemplates": {
+        "other": "Other Payslip Form",
+        "daily": "Daily Payslip Form",
+        "monthly": "Monthly Payslip Form"
+      }
+    },
+    "employeeSalary": {
+      "title": "Employee Salary",
+      "subtitle": "Manage Base Salary",
+      "breadcrumb": "Employee Salary / Manage Base Salary"
+    },
+    "calculate": {
+      "title": "Calculate Salary",
+      "breadcrumb": "Calculate Salary / Calculate Salary",
+      "calculated": "Calculated",
+      "pending": "Pending",
+      "recalculate": "Recalculate",
+      "viewResult": "View Calculation Result",
+      "resultTitle": "Salary Calculation Result - {{name}}"
+    },
+    "items": {
+      "breadcrumb": "Calculate Salary / Payroll Items",
+      "breadcrumbCategory": "Calculate Salary / Payroll Items / {{name}}"
+    },
+    "calculationFormat": {
+      "title": "Calculation Format",
+      "breadcrumb": "Calculate Salary / Calculation Format",
+      "add": "Add Calculation Format",
+      "edit": "Edit Calculation Format",
+      "addSuccess": "Calculation format added successfully",
+      "editSuccess": "Calculation format updated successfully",
+      "deleteSuccess": "Calculation format deleted successfully",
+      "deleteTitle": "Confirm Delete Calculation Format",
+      "details": "Calculation Format Details",
+      "namePlaceholder": "Calculation format name",
+      "noData": "No calculation format data found",
+      "description": {
+        "permanent": "Salary calculation for permanent employees",
+        "contract": "Salary calculation for contract employees",
+        "daily": "Daily wage calculation"
+      }
+    }
+  },
+  "companyNews": {
+    "title": "Manage News",
+    "breadcrumb": "Manage News",
+    "tabs": {
+      "general": "General News",
+      "important": "Important Announcements"
+    },
+    "searchPlaceholder": "Search Title, Content",
+    "addButton": "Add News",
+    "table": {
+      "title": "Title",
+      "content": "Content",
+      "dateCreated": "Date Created",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "pagination": {
+      "rowsPerPage": "Rows per page",
+      "items": "items"
+    },
+    "dialog": {
+      "addTitle": "Add News",
+      "editTitle": "Edit News",
+      "viewTitle": "News Details",
+      "deleteTitle": "Confirm Delete",
+      "deleteDesc": "Do you want to delete this news? This action cannot be undone",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Enter news title",
+      "contentLabel": "Content",
+      "typeLabel": "Type",
+      "statusLabel": "Status",
+      "dateCreatedLabel": "Date Created",
+      "published": "Published"
+    },
+    "toast": {
+      "addSuccess": "News added successfully",
+      "updateSuccess": "News updated successfully",
+      "deleteSuccess": "News deleted successfully",
+      "error": "An error occurred"
+    }
+  },
+  "appointments": {
+    "title": "Manage Appointments",
+    "breadcrumb": "Manage Appointments",
+    "searchPlaceholder": "Search Topic, Content",
+    "createButton": "Create Appointment",
+    "table": {
+      "topic": "Topic",
+      "dateTime": "Date/Time",
+      "location": "Location",
+      "participants": "Participants",
+      "creator": "Creator",
+      "actions": "Actions"
+    },
+    "pagination": {
+      "rowsPerPage": "Rows per page",
+      "items": "items"
+    },
+    "dialog": {
+      "addTitle": "Create New Appointment",
+      "editTitle": "Edit Appointment",
+      "viewTitle": "Appointment Details",
+      "deleteTitle": "Confirm Delete",
+      "deleteDesc": "Do you want to delete this appointment? This action cannot be undone",
+      "titleEnLabel": "Title (English)",
+      "titleThLabel": "Title (Thai)",
+      "titlePlaceholder": "Appointment title",
+      "descriptionLabel": "Description",
+      "locationLabel": "Location",
+      "startDateLabel": "Start Date/Time",
+      "endDateLabel": "End Date/Time",
+      "participantsLabel": "Participants",
+      "participantsCount": "{{count}} people",
+      "creatorLabel": "Creator",
+      "saveButton": "Save Changes",
+      "createButton": "Create Appointment"
+    },
+    "toast": {
+      "createSuccess": "Appointment created successfully",
+      "updateSuccess": "Appointment updated successfully",
+      "deleteSuccess": "Appointment deleted successfully",
+      "error": "An error occurred"
+    }
+  },
+  "organizationSettings": {
+    "title": "Settings",
+    "subtitle": "Organization Management",
+    "breadcrumb": "Settings / Organization Management"
+  },
+  "leaveRequest": {
+    "searchPlaceholder": "Search Name, Leave Type",
+    "allStatus": "All Statuses",
+    "downloadButton": "Download",
+    "pendingCount": "{{count}} items awaiting approval",
+    "table": {
+      "employeeName": "Employee Name",
+      "leaveType": "Leave Type",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "days": "Number of Days",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "pending": "Pending Approval",
+      "approved": "Approved",
+      "rejected": "Not Approved"
+    },
+    "actions": {
+      "view": "View Details",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "pagination": {
+      "rowsPerPage": "Rows per page",
+      "items": "items"
+    },
+    "dialog": {
+      "viewTitle": "Leave Request Details",
+      "rejectTitle": "Confirm Rejection",
+      "rejectDesc": "Do you want to reject the leave request from {{name}}?",
+      "statusLabel": "Status",
+      "typeLabel": "Type",
+      "daysLabel": "Number of Days",
+      "daysUnit": "days",
+      "startDateLabel": "Start Date",
+      "endDateLabel": "End Date",
+      "reasonLabel": "Reason"
+    }
+  },
+  "leaveHistory": {
+    "searchPlaceholder": "Search Name, Leave Type",
+    "allStatus": "All Statuses",
+    "downloadButton": "Download",
+    "table": {
+      "employeeName": "Employee Name",
+      "leaveType": "Leave Type",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "days": "Number of Days",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "approved": "Approved",
+      "rejected": "Not Approved"
+    },
+    "pagination": {
+      "rowsPerPage": "Rows per page",
+      "items": "items"
+    }
+  },
+  "leaveSettings": {
+    "title": "Leave Type Settings",
+    "subtitle": "Manage leave types and rules",
+    "addButton": "Add Leave Type",
+    "table": {
+      "name": "Type Name",
+      "daysPerYear": "Days/Year",
+      "unlimited": "Unlimited",
+      "status": "Status"
+    },
+    "emptyState": {
+      "title": "No leave types yet",
+      "hint": "Click \"Add Leave Type\" to get started"
+    },
+    "dialog": {
+      "addTitle": "Add Leave Type",
+      "editTitle": "Edit Leave Type",
+      "viewTitle": "Leave Type Details",
+      "deleteTitle": "Confirm Delete Leave Type",
+      "deleteDesc": "Do you want to delete leave type \"{{name}}\"?<br />This action cannot be undone",
+      "nameLabel": "Type Name",
+      "daysPerYearLabel": "Days per year (0 = unlimited)",
+      "daysPerYearValue": "Days/Year",
+      "statusLabel": "Status"
+    }
+  },
+  "expense": {
+    "title": "Expense Management",
+    "subtitle": "Manage claims and reimbursements",
+    "newClaim": "New Claim",
+    "pendingClaims": "Pending Claims",
+    "approvedUnpaid": "Approved (Unpaid)",
+    "paidThisMonth": "Paid (This Month)",
+    "total": "Total",
+    "myRequests": "My Requests",
+    "approvals": "Approvals",
+    "noClaims": "No expense claims found.",
+    "createFirstClaim": "Create your first claim",
+    "receipt": "Receipt",
+    "employee": "Employee",
+    "date": "Date",
+    "category": "Category",
+    "description": "Description",
+    "amount": "Amount",
+    "noPendingApprovals": "No pending approvals found.",
+    "amountLabel": "Amount (THB)",
+    "descPlaceholder": "e.g. Lunch with client...",
+    "receiptOptional": "Receipt (Optional)",
+    "clickToUpload": "Click to upload receipt",
+    "submitClaim": "Submit Claim",
+    "submitSuccess": "Expense claim submitted successfully",
+    "submitError": "Failed to submit expense claim",
+    "statusUpdateSuccess": "Expense status updated",
+    "statusUpdateError": "Failed to update status",
+    "validationError": "Please fill in all required fields",
+    "cat": {
+      "travel": "Travel",
+      "food": "Food",
+      "officeSupplies": "Office Supplies",
+      "accommodation": "Accommodation",
+      "other": "Other"
+    }
+  },
+  "status": {
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "paid": "Paid",
+    "pending": "Pending"
+  }
+}

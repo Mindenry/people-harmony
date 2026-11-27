@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { userApi, leaveApi, attendanceApi, newsApi, departmentApi, probationApi, resignationApi, notificationApi } from "@/services/apiService";
+import { holidayApi } from "@/services/holiday.api";
 import { Badge } from "@/components/ui/badge";
 import {
   BarChart,
@@ -40,6 +41,8 @@ import {
   Package,
   DollarSign,
   Zap,
+  Wallet,
+  FileText,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -113,8 +116,29 @@ export default function Dashboard() {
     return notifications.filter(n => !n.read).length;
   }, [notifications]);
 
-  // Get current year holidays
-  const currentYearHolidays = useMemo(() => getCurrentYearHolidays(), []);
+  // Get current year holidays (จากฐานข้อมูล — ตั้งค่าได้ในหน้าวันหยุด)
+  const { data: holidayRows = [] } = useQuery({
+    queryKey: ['holidays', new Date().getFullYear()],
+    queryFn: () => holidayApi.getAll(new Date().getFullYear()),
+  });
+
+  const currentYearHolidays = useMemo(() => {
+    if (!holidayRows.length) {
+      // ยังไม่ได้ตั้งวันหยุดในระบบ ใช้ปฏิทินไทยมาตรฐานเป็นตัวสำรอง
+      return getCurrentYearHolidays();
+    }
+
+    return holidayRows.map((holiday) => {
+      const dateObj = new Date(holiday.date);
+      return {
+        key: String(holiday.id),
+        date: holiday.date.slice(0, 10),
+        name: holiday.nameTh || holiday.name,
+        nameEn: holiday.name,
+        dateObj,
+      };
+    });
+  }, [holidayRows]);
 
   // Get holidays for current month
   const monthHolidays = useMemo(() => {
@@ -163,9 +187,9 @@ export default function Dashboard() {
   const absentCount = Math.max(0, activeEmployees - presentCount - lateCount);
 
   const attendancePieData = [
-    { name: t('dashboard.onTime'), value: presentCount || 3, color: "#EA580C" },
+    { name: t('dashboard.onTime'), value: presentCount || 3, color: "hsl(21 90% 45%)" },
     { name: t('dashboard.late'), value: lateCount || 1, color: "#FDBA74" },
-    { name: t('dashboard.absent'), value: absentCount || 1, color: "#FED7AA" },
+    { name: t('dashboard.absent'), value: absentCount || 1, color: "hsl(32 20% 82%)" },
   ];
 
   // Department distribution
@@ -314,22 +338,22 @@ export default function Dashboard() {
   }, [employees, attendances, departments, probations, resignations, leaveRequests]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1800px] mx-auto space-y-6">
         {/* Welcome Header */}
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">
+            <h1 className="text-2xl font-bold text-foreground">
               {t('dashboard.title')}
             </h1>
-            <p className="text-gray-500 mt-1">{t('dashboard.subtitle')}</p>
+            <p className="text-muted-foreground mt-1">{t('dashboard.subtitle')}</p>
           </div>
           <div className="hidden md:flex items-center gap-3">
             <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className="border-orange-200 text-orange-600 hover:bg-orange-50 relative"
+                  className="border-border text-orange-600 hover:bg-orange-50 relative"
                 >
                   <Bell className="h-4 w-4 mr-2" />
                   {t('dashboard.notifications')}
@@ -342,9 +366,9 @@ export default function Dashboard() {
               </PopoverTrigger>
               <PopoverContent className="w-96 p-0" align="end">
                 <div className="flex items-center justify-between p-4 border-b">
-                  <h3 className="font-semibold text-gray-800">{t('dashboard.notifications')}</h3>
+                  <h3 className="font-semibold text-foreground">{t('dashboard.notifications')}</h3>
                   {unreadCount > 0 && (
-                    <Badge variant="secondary" className="bg-orange-100 text-orange-700">
+                    <Badge variant="secondary" className="bg-muted text-foreground">
                       {unreadCount} {i18n.language === 'th' ? 'รายการใหม่' : 'new'}
                     </Badge>
                   )}
@@ -352,7 +376,7 @@ export default function Dashboard() {
                 <ScrollArea className="h-[400px]">
                   <div className="p-2">
                     {notifications.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+                      <div className="flex flex-col items-center justify-center py-12 text-muted-foreground/70">
                         <Bell className="h-12 w-12 mb-3 opacity-30" />
                         <p className="text-sm">{i18n.language === 'th' ? 'ไม่มีแจ้งเตือน' : 'No notifications'}</p>
                       </div>
@@ -361,7 +385,7 @@ export default function Dashboard() {
                         {notifications.map((notification) => (
                           <div
                             key={notification.id}
-                            className={`p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-all ${!notification.read ? 'bg-orange-50/50 border-l-4 border-orange-500' : 'bg-white'
+                            className={`p-3 rounded-lg hover:bg-muted/40 cursor-pointer transition-all ${!notification.read ? 'bg-muted' : 'bg-card'
                               }`}
                             onClick={async () => {
                               // Mark as read
@@ -392,20 +416,20 @@ export default function Dashboard() {
                                     {notification.title}
                                   </p>
                                   <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap ${notification.type === 'approval' || notification.type === 'leave'
-                                    ? 'bg-orange-100 text-orange-700'
+                                    ? 'bg-muted text-foreground'
                                     : notification.type === 'attendance'
                                       ? 'bg-blue-100 text-blue-700'
                                       : notification.type === 'news'
                                         ? 'bg-green-100 text-green-700'
-                                        : 'bg-gray-100 text-gray-700'
+                                        : 'bg-muted text-foreground'
                                     }`}>
                                     {notification.type}
                                   </span>
                                 </div>
-                                <p className="text-xs text-gray-600 line-clamp-2 mb-2">
+                                <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
                                   {notification.message}
                                 </p>
-                                <p className="text-xs text-gray-400">
+                                <p className="text-xs text-muted-foreground/70">
                                   {new Date(notification.createdAt).toLocaleString(
                                     i18n.language === 'th' ? 'th-TH' : 'en-US',
                                     {
@@ -425,7 +449,7 @@ export default function Dashboard() {
                   </div>
                 </ScrollArea>
                 {notifications.length > 0 && (
-                  <div className="p-3 border-t bg-gray-50">
+                  <div className="p-3 border-t bg-muted/40">
                     <Link to="/approvals">
                       <Button
                         variant="ghost"
@@ -446,17 +470,17 @@ export default function Dashboard() {
         {/* Quick Stats Row - Orange Theme */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Link to="/employees" className="group">
-            <Card className="border-orange-100 shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-orange-200">
+            <Card className="border-border shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-border">
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-500 text-sm font-medium">{t('dashboard.allEmployees')}</p>
-                    <p className="text-3xl font-bold text-gray-800 mt-1">{employees.length}</p>
-                    <p className="text-gray-400 text-xs mt-1">
+                    <p className="text-muted-foreground text-sm font-medium">{t('dashboard.allEmployees')}</p>
+                    <p className="text-3xl font-bold text-foreground mt-1">{employees.length}</p>
+                    <p className="text-muted-foreground/70 text-xs mt-1">
                       {t('dashboard.active')} {activeEmployees} • {t('dashboard.probation')} {probationEmployees}
                     </p>
                   </div>
-                  <div className="p-3 bg-orange-50 rounded-xl group-hover:bg-orange-100 transition-colors">
+                  <div className="p-3 bg-muted rounded-lg">
                     <Users className="h-6 w-6 text-orange-500" />
                   </div>
                 </div>
@@ -465,17 +489,17 @@ export default function Dashboard() {
           </Link>
 
           <Link to="/approvals" className="group">
-            <Card className="border-orange-100 shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-orange-200">
+            <Card className="border-border shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-border">
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-500 text-sm font-medium">{t('dashboard.pendingApproval')}</p>
+                    <p className="text-muted-foreground text-sm font-medium">{t('dashboard.pendingApproval')}</p>
                     <p className="text-3xl font-bold text-orange-600 mt-1">{pendingApprovals}</p>
-                    <p className="text-gray-400 text-xs mt-1">
+                    <p className="text-muted-foreground/70 text-xs mt-1">
                       {t('dashboard.leaveCount', { count: pendingLeaves })}
                     </p>
                   </div>
-                  <div className="p-3 bg-orange-50 rounded-xl group-hover:bg-orange-100 transition-colors">
+                  <div className="p-3 bg-muted rounded-lg">
                     <Clock className="h-6 w-6 text-orange-500" />
                   </div>
                 </div>
@@ -484,15 +508,15 @@ export default function Dashboard() {
           </Link>
 
           <Link to="/employees/probation" className="group">
-            <Card className="border-orange-100 shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-orange-200">
+            <Card className="border-border shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-border">
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-500 text-sm font-medium">{t('dashboard.pendingProbation')}</p>
-                    <p className="text-3xl font-bold text-gray-800 mt-1">{pendingProbations}</p>
-                    <p className="text-gray-400 text-xs mt-1">{t('dashboard.pendingProbationDesc')}</p>
+                    <p className="text-muted-foreground text-sm font-medium">{t('dashboard.pendingProbation')}</p>
+                    <p className="text-3xl font-bold text-foreground mt-1">{pendingProbations}</p>
+                    <p className="text-muted-foreground/70 text-xs mt-1">{t('dashboard.pendingProbationDesc')}</p>
                   </div>
-                  <div className="p-3 bg-orange-50 rounded-xl group-hover:bg-orange-100 transition-colors">
+                  <div className="p-3 bg-muted rounded-lg">
                     <UserCheck className="h-6 w-6 text-orange-500" />
                   </div>
                 </div>
@@ -501,15 +525,15 @@ export default function Dashboard() {
           </Link>
 
           <Link to="/employees/resignation" className="group">
-            <Card className="border-orange-100 shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-orange-200">
+            <Card className="border-border shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-border">
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-500 text-sm font-medium">{t('dashboard.pendingResignation')}</p>
-                    <p className="text-3xl font-bold text-gray-800 mt-1">{pendingResignations}</p>
-                    <p className="text-gray-400 text-xs mt-1">{t('dashboard.pendingResignationDesc')}</p>
+                    <p className="text-muted-foreground text-sm font-medium">{t('dashboard.pendingResignation')}</p>
+                    <p className="text-3xl font-bold text-foreground mt-1">{pendingResignations}</p>
+                    <p className="text-muted-foreground/70 text-xs mt-1">{t('dashboard.pendingResignationDesc')}</p>
                   </div>
-                  <div className="p-3 bg-orange-50 rounded-xl group-hover:bg-orange-100 transition-colors">
+                  <div className="p-3 bg-muted rounded-lg">
                     <UserX className="h-6 w-6 text-orange-500" />
                   </div>
                 </div>
@@ -520,14 +544,14 @@ export default function Dashboard() {
 
         {/* Actionable Insights - Anomaly Detection */}
         {anomalies.length > 0 && (
-          <Card className="border-orange-200 bg-gradient-to-br from-orange-50/50 to-white shadow-sm">
-            <CardHeader className="pb-3 bg-gradient-to-r from-[#EBCFB2]/30 to-white border-b border-orange-100/50">
+          <Card className="border-border bg-card shadow-sm">
+            <CardHeader className="pb-3 border-b border-border/50">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
+                <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                   <Zap className="h-5 w-5 text-orange-600" />
                   Actionable Insights
                 </CardTitle>
-                <Badge variant="secondary" className="bg-orange-100 text-orange-700">
+                <Badge variant="secondary" className="bg-muted text-foreground">
                   {anomalies.length} ข้อแนะนำ
                 </Badge>
               </div>
@@ -538,7 +562,7 @@ export default function Dashboard() {
                   const Icon = anomaly.icon;
                   const severityColors = {
                     high: 'border-red-200 bg-red-50/50',
-                    medium: 'border-orange-200 bg-orange-50/50',
+                    medium: 'border-border bg-orange-50/50',
                     low: 'border-yellow-200 bg-yellow-50/50',
                   };
                   const severityIcons = {
@@ -559,7 +583,7 @@ export default function Dashboard() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-gray-800 group-hover:text-orange-700 transition-colors">
+                            <h4 className="font-semibold text-foreground group-hover:text-orange-700 transition-colors">
                               {anomaly.title}
                             </h4>
                             {anomaly.count && (
@@ -568,7 +592,7 @@ export default function Dashboard() {
                               </Badge>
                             )}
                           </div>
-                          <p className="text-sm text-gray-600 mb-2">
+                          <p className="text-sm text-muted-foreground mb-2">
                             {anomaly.description}
                           </p>
                           <div className="flex items-center gap-2">
@@ -587,21 +611,21 @@ export default function Dashboard() {
           </Card>
         )}
 
-        {/* Quick Actions - New Features */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <Link to="/assets" className="group">
-            <Card className="border-emerald-100 shadow-sm bg-gradient-to-br from-emerald-50 to-white hover:shadow-md transition-all duration-300 hover:border-emerald-200">
-              <CardContent className="p-4 text-center">
-                <div className="w-12 h-12 mx-auto mb-2 rounded-xl bg-emerald-100 flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
-                  <Briefcase className="h-6 w-6 text-emerald-600" />
-                </div>
-                <p className="text-sm font-medium text-gray-700">{t('menu.assetManagement')}</p>
-              </CardContent>
-            </Card>
-          </Link>
-
-
-
+        {/* Quick links */}
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { to: "/payroll", label: t("menu.payroll"), icon: Wallet },
+            { to: "/assets", label: t("menu.assetManagement"), icon: Briefcase },
+            { to: "/approvals", label: t("menu.approvalRecords"), icon: CheckCircle2 },
+            { to: "/documents", label: t("menu.documentDownloads"), icon: FileText },
+          ].map((action) => (
+            <Link key={action.to} to={action.to}>
+              <Button variant="outline" size="sm" className="gap-2">
+                <action.icon className="h-3.5 w-3.5 text-muted-foreground" />
+                {action.label}
+              </Button>
+            </Link>
+          ))}
         </div>
 
 
@@ -610,10 +634,10 @@ export default function Dashboard() {
           {/* Left Column - Calendar & Pending Items */}
           <div className="lg:col-span-4 space-y-6">
             {/* Calendar Card */}
-            <Card className="border-gray-100 shadow-sm overflow-hidden">
-              <CardHeader className="pb-2 bg-gradient-to-r from-[#EBCFB2]/30 to-white border-b border-orange-100/50">
+            <Card className="border-border shadow-sm overflow-hidden">
+              <CardHeader className="pb-2 border-b border-border/50">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
+                  <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                     <CalendarIcon className="h-5 w-5 text-orange-500" />
                     {t('dashboard.calendar')}
                   </CardTitle>
@@ -626,7 +650,7 @@ export default function Dashboard() {
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
-                    <span className="text-sm font-medium text-gray-600 min-w-[120px] text-center">
+                    <span className="text-sm font-medium text-muted-foreground min-w-[120px] text-center">
                       {currentMonth}
                     </span>
                     <Button
@@ -658,11 +682,11 @@ export default function Dashboard() {
                     holiday: "bg-blue-100 text-blue-700 font-semibold hover:bg-blue-200"
                   }}
                   classNames={{
-                    head_cell: "text-gray-500 font-medium text-sm w-10",
+                    head_cell: "text-muted-foreground font-medium text-sm w-10",
                     cell: "text-center text-sm p-0 relative [&:has([aria-selected])]:bg-transparent",
                     day: "h-9 w-9 p-0 font-normal hover:bg-orange-50 rounded-full transition-colors cursor-pointer",
-                    day_selected: "bg-[#D97706] text-white hover:bg-[#B45309] focus:bg-[#D97706]",
-                    day_today: "bg-orange-100 text-orange-700 font-semibold",
+                    day_selected: "bg-[#C2410C] text-white hover:bg-[#9A3412] focus:bg-[#C2410C]",
+                    day_today: "bg-muted text-foreground font-semibold",
                     nav: "hidden",
                     caption: "flex justify-center pt-1 relative items-center mb-4",
                   }}
@@ -691,28 +715,28 @@ export default function Dashboard() {
 
                 {/* Upcoming Holidays List */}
                 {upcomingHolidays.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <h4 className="text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">
+                  <div className="mt-4 pt-4 border-t border-border">
+                    <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
                       {i18n.language === 'th' ? 'วันหยุดที่จะมาถึง' : 'Upcoming Holidays'}
                     </h4>
                     <div className="space-y-2 max-h-32 overflow-y-auto">
                       {upcomingHolidays.map((holiday, index) => (
                         <div
                           key={index}
-                          className="flex items-center gap-2 text-xs cursor-pointer hover:bg-gray-50 p-1 rounded"
+                          className="flex items-center gap-2 text-xs cursor-pointer hover:bg-muted/40 p-1 rounded"
                           onClick={() => {
                             setDate(holiday.dateObj);
                             setCalendarMonth(holiday.dateObj);
                           }}
                         >
                           <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                          <span className="text-gray-500 flex-shrink-0">
+                          <span className="text-muted-foreground flex-shrink-0">
                             {holiday.dateObj.toLocaleDateString(i18n.language === 'th' ? 'th-TH' : 'en-US', {
                               day: 'numeric',
                               month: 'short'
                             })}
                           </span>
-                          <span className="text-gray-700 truncate">
+                          <span className="text-foreground truncate">
                             {i18n.language === 'th' ? holiday.name : holiday.nameEn}
                           </span>
                         </div>
@@ -724,10 +748,10 @@ export default function Dashboard() {
             </Card>
 
             {/* Pending Approvals Card */}
-            <Card className="border-gray-100 shadow-sm">
-              <CardHeader className="pb-3 bg-gradient-to-r from-[#EBCFB2]/30 to-white border-b border-orange-100/50">
+            <Card className="border-border shadow-sm">
+              <CardHeader className="pb-3 border-b border-border/50">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
+                  <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                     <FileCheck className="h-5 w-5 text-orange-500" />
                     {t('dashboard.pendingApproval')}
                   </CardTitle>
@@ -740,7 +764,7 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="p-4">
                 {recentApprovals.length === 0 ? (
-                  <div className="text-center py-8 text-gray-400">
+                  <div className="text-center py-8 text-muted-foreground/70">
                     <CheckCircle2 className="h-10 w-10 mx-auto mb-2 text-gray-200" />
                     <p className="text-sm">{t('dashboard.noPending')}</p>
                   </div>
@@ -750,18 +774,18 @@ export default function Dashboard() {
                       <Link
                         key={item.id}
                         to={`/approvals?type=${item.type.toLowerCase()}&id=${item.id}`}
-                        className="flex items-center justify-between p-3 rounded-lg bg-gray-50/50 hover:bg-orange-50/50 transition-colors border border-transparent hover:border-orange-100 cursor-pointer"
+                        className="flex items-center justify-between p-3 rounded-lg bg-muted/40/50 hover:bg-orange-50/50 transition-colors border border-transparent hover:border-border cursor-pointer"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center">
+                          <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center">
                             <Timer className="h-4 w-4 text-orange-600" />
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-800">{item.title}</p>
-                            <p className="text-xs text-gray-500">{item.requesterName}</p>
+                            <p className="text-sm font-medium text-foreground">{item.title}</p>
+                            <p className="text-xs text-muted-foreground">{item.requesterName}</p>
                           </div>
                         </div>
-                        <span className="px-2 py-1 text-xs font-medium rounded-full bg-orange-100 text-orange-700">
+                        <span className="px-2 py-1 text-xs font-medium rounded-full bg-muted text-foreground">
                           {item.type}
                         </span>
                       </Link>
@@ -775,10 +799,10 @@ export default function Dashboard() {
           {/* Right Column - Charts & Analytics */}
           <div className="lg:col-span-8 space-y-6">
             {/* Attendance Overview */}
-            <Card className="border-gray-100 shadow-sm">
-              <CardHeader className="pb-2 bg-gradient-to-r from-[#EBCFB2]/30 to-white border-b border-orange-100/50">
+            <Card className="border-border shadow-sm">
+              <CardHeader className="pb-2 border-b border-border/50">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
+                  <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                     <TrendingUp className="h-5 w-5 text-orange-500" />
                     {t('dashboard.attendanceOverview')}
                   </CardTitle>
@@ -815,8 +839,8 @@ export default function Dashboard() {
                       </ResponsiveContainer>
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="text-center">
-                          <p className="text-3xl font-bold text-gray-800">{activeEmployees}</p>
-                          <p className="text-xs text-gray-500">{t('dashboard.employees')}</p>
+                          <p className="text-3xl font-bold text-foreground">{activeEmployees}</p>
+                          <p className="text-xs text-muted-foreground">{t('dashboard.employees')}</p>
                         </div>
                       </div>
                     </div>
@@ -824,31 +848,31 @@ export default function Dashboard() {
 
                   {/* Attendance Stats */}
                   <div className="flex flex-col justify-center gap-4">
-                    <div className="flex items-center gap-4 p-4 rounded-xl bg-[#EBCFB2]/20 border border-orange-100">
-                      <div className="w-12 h-12 rounded-xl bg-[#D97706] flex items-center justify-center">
+                    <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/40 border border-border">
+                      <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
                         <CheckCircle2 className="h-6 w-6 text-white" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-gray-800">{presentCount}</p>
-                        <p className="text-sm text-gray-600">{t('dashboard.onTime')}</p>
+                        <p className="text-2xl font-bold text-foreground">{presentCount}</p>
+                        <p className="text-sm text-muted-foreground">{t('dashboard.onTime')}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 p-4 rounded-xl bg-orange-50 border border-orange-100">
+                    <div className="flex items-center gap-4 p-4 rounded-xl bg-orange-50 border border-border">
                       <div className="w-12 h-12 rounded-xl bg-orange-400 flex items-center justify-center">
                         <Clock className="h-6 w-6 text-white" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-gray-800">{lateCount}</p>
-                        <p className="text-sm text-gray-600">{t('dashboard.late')}</p>
+                        <p className="text-2xl font-bold text-foreground">{lateCount}</p>
+                        <p className="text-sm text-muted-foreground">{t('dashboard.late')}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 p-4 rounded-xl bg-orange-50/50 border border-orange-100/50">
+                    <div className="flex items-center gap-4 p-4 rounded-xl bg-orange-50/50 border border-border/50">
                       <div className="w-12 h-12 rounded-xl bg-orange-300 flex items-center justify-center">
                         <AlertTriangle className="h-6 w-6 text-white" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-gray-800">{absentCount}</p>
-                        <p className="text-sm text-gray-600">{t('dashboard.absent')}</p>
+                        <p className="text-2xl font-bold text-foreground">{absentCount}</p>
+                        <p className="text-sm text-muted-foreground">{t('dashboard.absent')}</p>
                       </div>
                     </div>
                   </div>
@@ -857,9 +881,9 @@ export default function Dashboard() {
             </Card>
 
             {/* Weekly Trend Chart */}
-            <Card className="border-gray-100 shadow-sm">
-              <CardHeader className="pb-2 bg-gradient-to-r from-[#EBCFB2]/30 to-white border-b border-orange-100/50">
-                <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
+            <Card className="border-border shadow-sm">
+              <CardHeader className="pb-2 border-b border-border/50">
+                <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                   <Briefcase className="h-5 w-5 text-orange-500" />
                   {t('dashboard.weeklyTrend')}
                 </CardTitle>
@@ -889,7 +913,7 @@ export default function Dashboard() {
                       <Tooltip
                         contentStyle={{
                           borderRadius: "12px",
-                          border: "1px solid #FED7AA",
+                          border: "1px solid hsl(32 12% 86%)",
                           boxShadow: "0 4px 12px -2px rgb(0 0 0 / 0.1)",
                         }}
                       />
@@ -917,10 +941,10 @@ export default function Dashboard() {
 
             {/* News Section */}
             {pinnedNews.length > 0 && (
-              <Card className="border-gray-100 shadow-sm">
-                <CardHeader className="pb-2 bg-gradient-to-r from-[#EBCFB2]/30 to-white border-b border-orange-100/50">
+              <Card className="border-border shadow-sm">
+                <CardHeader className="pb-2 border-b border-border/50">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
+                    <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                       <Bell className="h-5 w-5 text-orange-500" />
                       {t('dashboard.latestNews')}
                     </CardTitle>
@@ -937,23 +961,23 @@ export default function Dashboard() {
                       <Link
                         key={item.id}
                         to={`/news?id=${item.id}`}
-                        className="group p-4 rounded-xl bg-gray-50/50 hover:bg-orange-50/50 border border-gray-100 hover:border-orange-200 transition-all cursor-pointer"
+                        className="group p-4 rounded-xl bg-muted/40/50 hover:bg-orange-50/50 border border-border hover:border-border transition-all cursor-pointer"
                       >
                         <div className="flex items-center gap-2 mb-3">
                           <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${item.type === "Urgent"
                             ? "bg-orange-200 text-orange-800"
                             : item.type === "Important"
-                              ? "bg-orange-100 text-orange-700"
-                              : "bg-gray-100 text-gray-600"
+                              ? "bg-muted text-foreground"
+                              : "bg-muted text-muted-foreground"
                             }`}>
                             {item.type === "Urgent" ? t('newsType.urgent') : item.type === "Important" ? t('newsType.important') : t('newsType.general')}
                           </span>
-                          <span className="text-xs text-gray-400">{item.date}</span>
+                          <span className="text-xs text-muted-foreground/70">{item.date}</span>
                         </div>
-                        <h4 className="font-semibold text-gray-800 mb-2 group-hover:text-orange-700 transition-colors">
+                        <h4 className="font-semibold text-foreground mb-2 group-hover:text-orange-700 transition-colors">
                           {item.titleTh}
                         </h4>
-                        <p className="text-sm text-gray-500 line-clamp-2">{item.content}</p>
+                        <p className="text-sm text-muted-foreground line-clamp-2">{item.content}</p>
                       </Link>
                     ))}
                   </div>
@@ -965,9 +989,9 @@ export default function Dashboard() {
 
         {/* Department Distribution */}
         {departmentData.length > 0 && (
-          <Card className="border-gray-100 shadow-sm">
-            <CardHeader className="pb-2 bg-gradient-to-r from-[#EBCFB2]/30 to-white border-b border-orange-100/50">
-              <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
+          <Card className="border-border shadow-sm">
+            <CardHeader className="pb-2 border-b border-border/50">
+              <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                 <Briefcase className="h-5 w-5 text-orange-500" />
                 {t('dashboard.departmentStats')}
               </CardTitle>
@@ -989,7 +1013,7 @@ export default function Dashboard() {
                     <Tooltip
                       contentStyle={{
                         borderRadius: "12px",
-                        border: "1px solid #FED7AA",
+                        border: "1px solid hsl(32 12% 86%)",
                         boxShadow: "0 4px 12px -2px rgb(0 0 0 / 0.1)",
                       }}
                     />

@@ -205,37 +205,37 @@ export default function ResignationManagement() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
             <UserMinus className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">
+          <h1 className="text-2xl font-bold text-foreground">
             {t('resignation.breadcrumb')}
           </h1>
         </div>
 
         {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[600px]">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden flex flex-col min-h-[600px]">
           {/* Top Action Section */}
           <div className="p-6 space-y-4">
             {/* Search Bar */}
             <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
               <Input
                 placeholder={t('resignation.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
+                className="pl-10 h-11 border-border bg-muted/40 focus:bg-white rounded-lg w-full"
               />
             </div>
 
             {/* Buttons Row */}
             <div className="flex flex-wrap items-center gap-3">
               <Button
-                className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
+                className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
                 onClick={openAddDialog}
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -244,7 +244,7 @@ export default function ResignationManagement() {
 
               <div className="flex-1"></div>
 
-              <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
+              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
                 {t('resignation.downloadButton')}
               </Button>
@@ -254,7 +254,7 @@ export default function ResignationManagement() {
           {/* Table */}
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+              <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100 text-sm">
                   <th className="px-4 py-3 w-[5%]">#</th>
                   <th className="px-4 py-3 w-[18%]">{t('resignation.table.name')}</th>
@@ -273,17 +273,17 @@ export default function ResignationManagement() {
                     key={item.id}
                     className="hover:bg-orange-50/30 transition-colors h-14 group"
                   >
-                    <td className="px-4 py-3 text-gray-500">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
                     </td>
-                    <td className="px-4 py-3 font-medium text-gray-800">
+                    <td className="px-4 py-3 font-medium text-foreground">
                       {item.employeeName}
                     </td>
-                    <td className="px-4 py-3 text-gray-600">{item.department}</td>
-                    <td className="px-4 py-3 text-gray-600">{item.position}</td>
-                    <td className="px-4 py-3 text-gray-600">{item.startDate}</td>
-                    <td className="px-4 py-3 text-gray-600">{item.submitDate}</td>
-                    <td className="px-4 py-3 text-gray-600">{item.lastWorkingDay}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{item.department}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{item.position}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{item.startDate}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{item.submitDate}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{item.lastWorkingDay}</td>
                     <td className="px-4 py-3 text-center">
                       {getStatusBadge(item.status)}
                     </td>
@@ -295,7 +295,7 @@ export default function ResignationManagement() {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50"
+                                className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40"
                                 onClick={() => openViewDialog(item)}
                               >
                                 <Eye className="h-4 w-4" />
@@ -365,7 +365,7 @@ export default function ResignationManagement() {
                 ))}
                 {paginatedItems.length === 0 && (
                   <tr>
-                    <td colSpan={10} className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan={10} className="px-6 py-12 text-center text-muted-foreground">
                       <div className="flex flex-col items-center gap-2">
                         <UserMinus className="h-12 w-12 text-gray-300" />
                         <p className="font-medium">{t('resignation.emptyState')}</p>
@@ -378,11 +378,11 @@ export default function ResignationManagement() {
           </div>
 
           {/* Pagination */}
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="p-4 border-t border-border flex items-center justify-between bg-white">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>{t('resignation.pagination.rowsPerPage')}</span>
               <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
-                <SelectTrigger className="w-[70px] h-8 border-gray-200">
+                <SelectTrigger className="w-[70px] h-8 border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -391,14 +391,14 @@ export default function ResignationManagement() {
                   <SelectItem value="50">50</SelectItem>
                 </SelectContent>
               </Select>
-              <span className="text-gray-400">({filteredItems.length} {t('resignation.pagination.items')})</span>
+              <span className="text-muted-foreground/70">({filteredItems.length} {t('resignation.pagination.items')})</span>
             </div>
 
             <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-gray-400"
+                className="h-8 w-8 text-muted-foreground/70"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               >
@@ -410,8 +410,8 @@ export default function ResignationManagement() {
                     key={page}
                     variant={currentPage === page ? "default" : "ghost"}
                     className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                      ? "bg-[#D97706] hover:bg-[#B45309] text-white"
-                      : "text-gray-600 hover:bg-orange-50"
+                      ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
+                      : "text-muted-foreground hover:bg-orange-50"
                       }`}
                     onClick={() => setCurrentPage(page)}
                   >
@@ -523,7 +523,7 @@ export default function ResignationManagement() {
               {t('employees.dialog.actions.cancel')}
             </Button>
             <Button
-              className="bg-[#D97706] hover:bg-[#B45309]"
+              className="bg-[#C2410C] hover:bg-[#9A3412]"
               onClick={handleSave}
             >
               {dialogMode === "add" ? t('resignation.dialog.addButton') : t('resignation.dialog.saveButton')}
@@ -542,36 +542,36 @@ export default function ResignationManagement() {
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-500">{t('resignation.dialog.employeeLabel')}:</span>
-                  <span className="ml-2 font-medium text-gray-800">
+                  <span className="text-muted-foreground">{t('resignation.dialog.employeeLabel')}:</span>
+                  <span className="ml-2 font-medium text-foreground">
                     {enrichedResignation.find((r) => r.id === selectedItem.id)
                       ?.employeeName || "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('resignation.dialog.departmentLabel')}:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">{t('resignation.dialog.departmentLabel')}:</span>
+                  <span className="ml-2 text-foreground">
                     {enrichedResignation.find((r) => r.id === selectedItem.id)
                       ?.department || "-"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('resignation.dialog.submitDateValue')}:</span>
-                  <span className="ml-2 text-gray-800">{selectedItem.submitDate}</span>
+                  <span className="text-muted-foreground">{t('resignation.dialog.submitDateValue')}:</span>
+                  <span className="ml-2 text-foreground">{selectedItem.submitDate}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('resignation.dialog.lastWorkingDayValue')}:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">{t('resignation.dialog.lastWorkingDayValue')}:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedItem.lastWorkingDay}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('resignation.dialog.statusValue')}:</span>
+                  <span className="text-muted-foreground">{t('resignation.dialog.statusValue')}:</span>
                   <span className="ml-2">{getStatusBadge(selectedItem.status)}</span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-gray-500">{t('resignation.dialog.reasonValue')}:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">{t('resignation.dialog.reasonValue')}:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedItem.reason || "-"}
                   </span>
                 </div>

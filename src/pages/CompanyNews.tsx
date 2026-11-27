@@ -221,20 +221,20 @@ export default function CompanyNews() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+        <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1600px] mx-auto space-y-6">
                 {/* Header */}
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                         <Megaphone className="h-6 w-6 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-800">{t('companyNews.breadcrumb')}</h1>
+                    <h1 className="text-2xl font-bold text-foreground">{t('companyNews.breadcrumb')}</h1>
                 </div>
 
                 {/* Top Controls */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     {/* Tabs */}
-                    <div className="flex bg-white rounded-lg border border-gray-200 p-1 shadow-sm">
+                    <div className="flex bg-white rounded-lg border border-border p-1 shadow-sm">
                         <button
                             onClick={() => {
                                 setActiveTab("General");
@@ -243,8 +243,8 @@ export default function CompanyNews() {
                             className={cn(
                                 "px-6 py-2 rounded-md text-sm font-medium transition-all",
                                 activeTab === "General"
-                                    ? "bg-[#D97706] text-white shadow-sm"
-                                    : "text-gray-600 hover:bg-gray-50"
+                                    ? "bg-[#C2410C] text-white shadow-sm"
+                                    : "text-muted-foreground hover:bg-muted/40"
                             )}
                         >
                             {t('companyNews.tabs.general')}
@@ -258,8 +258,8 @@ export default function CompanyNews() {
                             className={cn(
                                 "px-6 py-2 rounded-md text-sm font-medium transition-all",
                                 activeTab === "Important"
-                                    ? "bg-[#D97706] text-white shadow-sm"
-                                    : "text-gray-600 hover:bg-gray-50"
+                                    ? "bg-[#C2410C] text-white shadow-sm"
+                                    : "text-muted-foreground hover:bg-muted/40"
                             )}
                         >
                             {t('companyNews.tabs.important')}
@@ -270,17 +270,17 @@ export default function CompanyNews() {
                 {/* Search & Add */}
                 <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
                     <div className="relative flex-1 min-w-[300px]">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                         <Input
                             placeholder={t('companyNews.searchPlaceholder')}
-                            className="pl-10 h-11 border-gray-200 shadow-sm focus:border-orange-500 w-full"
+                            className="pl-10 h-11 border-border shadow-sm focus:border-orange-500 w-full"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
 
                     <Button
-                        className="bg-[#D97706] hover:bg-[#B45309] text-white px-8 h-11 min-w-[120px]"
+                        className="bg-[#C2410C] hover:bg-[#9A3412] text-white px-8 h-11 min-w-[120px]"
                         onClick={openAddDialog}
                     >
                         <Plus className="h-4 w-4 mr-2" />
@@ -291,24 +291,24 @@ export default function CompanyNews() {
                 {/* Table */}
                 <div className="bg-white rounded-xl shadow-sm border border-orange-100 overflow-hidden">
                     <table className="w-full">
-                        <thead className="bg-[#EBCFB2]/50 border-b border-orange-200">
+                        <thead className="bg-transparent border-b border-orange-200">
                             <tr>
-                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[5%]">
+                                <th className="px-6 py-4 text-left text-sm font-bold text-foreground w-[5%]">
                                     #
                                 </th>
-                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[30%]">
+                                <th className="px-6 py-4 text-left text-sm font-bold text-foreground w-[30%]">
                                     {t('companyNews.table.title')}
                                 </th>
-                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[25%]">
+                                <th className="px-6 py-4 text-left text-sm font-bold text-foreground w-[25%]">
                                     {t('companyNews.table.content')}
                                 </th>
-                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-800 w-[15%]">
+                                <th className="px-6 py-4 text-left text-sm font-bold text-foreground w-[15%]">
                                     {t('companyNews.table.dateCreated')}
                                 </th>
-                                <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[10%]">
+                                <th className="px-6 py-4 text-center text-sm font-bold text-foreground w-[10%]">
                                     {t('companyNews.table.status')}
                                 </th>
-                                <th className="px-6 py-4 text-center text-sm font-bold text-gray-800 w-[15%]">
+                                <th className="px-6 py-4 text-center text-sm font-bold text-foreground w-[15%]">
                                     {t('companyNews.table.actions')}
                                 </th>
                             </tr>
@@ -319,10 +319,10 @@ export default function CompanyNews() {
                                     key={item.id}
                                     className="hover:bg-orange-50/30 transition-colors group"
                                 >
-                                    <td className="px-6 py-4 text-gray-500">
+                                    <td className="px-6 py-4 text-muted-foreground">
                                         {(currentPage - 1) * perPage + index + 1}
                                     </td>
-                                    <td className="px-6 py-4 text-gray-700 font-medium">
+                                    <td className="px-6 py-4 text-foreground font-medium">
                                         <div className="flex items-center gap-2">
                                             {item.pinned && (
                                                 <Pin className="h-4 w-4 text-orange-500" />
@@ -330,10 +330,10 @@ export default function CompanyNews() {
                                             {item.title}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-gray-600 text-sm truncate max-w-[300px]">
+                                    <td className="px-6 py-4 text-muted-foreground text-sm truncate max-w-[300px]">
                                         {item.content}
                                     </td>
-                                    <td className="px-6 py-4 text-gray-600 text-sm">
+                                    <td className="px-6 py-4 text-muted-foreground text-sm">
                                         {item.date}
                                     </td>
                                     <td className="px-6 py-4 text-center">
@@ -356,7 +356,7 @@ export default function CompanyNews() {
                                                         <Button
                                                             variant="outline"
                                                             size="icon"
-                                                            className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50"
+                                                            className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40"
                                                             onClick={() => openViewDialog(item)}
                                                         >
                                                             <Eye className="h-4 w-4" />
@@ -392,7 +392,7 @@ export default function CompanyNews() {
                                                                 "h-8 w-8 rounded-full",
                                                                 item.pinned
                                                                     ? "border-orange-400 bg-orange-50 text-orange-600"
-                                                                    : "border-gray-200 text-gray-400 hover:bg-gray-50"
+                                                                    : "border-border text-muted-foreground/70 hover:bg-muted/40"
                                                             )}
                                                             onClick={() => handleTogglePin(item)}
                                                         >
@@ -429,7 +429,7 @@ export default function CompanyNews() {
                             ))}
                             {currentItems.length === 0 && (
                                 <tr>
-                                    <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                                    <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
                                         <div className="flex flex-col items-center gap-2">
                                             <Megaphone className="h-12 w-12 text-gray-300" />
                                             <p className="font-medium">ไม่พบข่าวสาร</p>
@@ -441,8 +441,8 @@ export default function CompanyNews() {
                     </table>
 
                     {/* Pagination */}
-                    <div className="p-4 border-t border-gray-100 flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <div className="p-4 border-t border-border flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <span>{t('companyNews.pagination.rowsPerPage')}</span>
                             <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
                                 <SelectTrigger className="w-[70px] h-8">
@@ -454,14 +454,14 @@ export default function CompanyNews() {
                                     <SelectItem value="20">20</SelectItem>
                                 </SelectContent>
                             </Select>
-                            <span className="text-gray-400">({filteredNews.length} {t('companyNews.pagination.items')})</span>
+                            <span className="text-muted-foreground/70">({filteredNews.length} {t('companyNews.pagination.items')})</span>
                         </div>
 
                         <div className="flex items-center gap-1">
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-8 w-8 text-gray-400"
+                                className="h-8 w-8 text-muted-foreground/70"
                                 disabled={currentPage === 1}
                                 onClick={() => setCurrentPage((c) => Math.max(1, c - 1))}
                             >
@@ -475,8 +475,8 @@ export default function CompanyNews() {
                                         className={cn(
                                             "h-8 w-8 p-0 text-xs rounded-md",
                                             currentPage === page
-                                                ? "bg-[#D97706] hover:bg-[#B45309] text-white"
-                                                : "text-gray-600 hover:bg-orange-50"
+                                                ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
+                                                : "text-muted-foreground hover:bg-orange-50"
                                         )}
                                         onClick={() => setCurrentPage(page)}
                                     >
@@ -524,14 +524,14 @@ export default function CompanyNews() {
                             <Label>รูปภาพปก</Label>
                             <div className="flex flex-col gap-3">
                                 {(formData.imageUrl || formData.image) && (
-                                    <div className="relative w-full h-40 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                                    <div className="relative w-full h-40 bg-muted rounded-lg overflow-hidden border border-border">
                                          <img 
                                             src={formData.image ? URL.createObjectURL(formData.image) : formData.imageUrl} 
                                             alt="Preview" 
                                             className="w-full h-full object-cover"
                                          />
                                          <button 
-                                            className="absolute top-2 right-2 p-1 bg-white/80 rounded-full hover:bg-white text-gray-600"
+                                            className="absolute top-2 right-2 p-1 bg-white/80 rounded-full hover:bg-white text-muted-foreground"
                                             onClick={() => setFormData({...formData, image: undefined, imageUrl: ""})}
                                          >
                                             <X className="h-4 w-4" />
@@ -608,7 +608,7 @@ export default function CompanyNews() {
                             {t('employees.dialog.actions.cancel')}
                         </Button>
                         <Button
-                            className="bg-[#D97706] hover:bg-[#B45309] text-white"
+                            className="bg-[#C2410C] hover:bg-[#9A3412] text-white"
                             onClick={handleSave}
                         >
                             {dialogMode === "add" ? t('companyNews.addButton') : t('employees.dialog.saveEdit')}
@@ -626,35 +626,35 @@ export default function CompanyNews() {
                     {selectedNews && (
                         <div className="space-y-4 py-4">
                             {selectedNews.imageUrl && (
-                                <div className="w-full h-48 bg-gray-100 rounded-lg overflow-hidden mb-4">
+                                <div className="w-full h-48 bg-muted rounded-lg overflow-hidden mb-4">
                                     <img src={selectedNews.imageUrl} alt={selectedNews.title} className="w-full h-full object-cover" />
                                 </div>
                             )}
                             <div>
-                                <Label className="text-gray-500 text-sm">{t('companyNews.dialog.titleLabel')}</Label>
-                                <p className="text-lg font-medium text-gray-800 mt-1">
+                                <Label className="text-muted-foreground text-sm">{t('companyNews.dialog.titleLabel')}</Label>
+                                <p className="text-lg font-medium text-foreground mt-1">
                                     {selectedNews.title}
                                 </p>
                             </div>
                             <div>
-                                <Label className="text-gray-500 text-sm">{t('companyNews.dialog.contentLabel')}</Label>
-                                <p className="text-gray-600 mt-1 whitespace-pre-wrap">
+                                <Label className="text-muted-foreground text-sm">{t('companyNews.dialog.contentLabel')}</Label>
+                                <p className="text-muted-foreground mt-1 whitespace-pre-wrap">
                                     {selectedNews.content}
                                 </p>
                             </div>
                             <div className="grid grid-cols-3 gap-4 text-sm">
                                 <div>
-                                    <Label className="text-gray-500">{t('companyNews.dialog.typeLabel')}</Label>
-                                    <p className="text-gray-800 mt-1">
+                                    <Label className="text-muted-foreground">{t('companyNews.dialog.typeLabel')}</Label>
+                                    <p className="text-foreground mt-1">
                                         {selectedNews.type === "General" ? t('companyNews.tabs.general') : t('companyNews.tabs.important')}
                                     </p>
                                 </div>
                                 <div>
-                                    <Label className="text-gray-500">{t('companyNews.dialog.dateCreatedLabel')}</Label>
-                                    <p className="text-gray-800 mt-1">{selectedNews.date}</p>
+                                    <Label className="text-muted-foreground">{t('companyNews.dialog.dateCreatedLabel')}</Label>
+                                    <p className="text-foreground mt-1">{selectedNews.date}</p>
                                 </div>
                                 <div>
-                                    <Label className="text-gray-500">{t('companyNews.dialog.statusLabel')}</Label>
+                                    <Label className="text-muted-foreground">{t('companyNews.dialog.statusLabel')}</Label>
                                     <p className="mt-1">
                                         <span className="text-green-600">{t('companyNews.dialog.published')}</span>
                                     </p>
@@ -667,7 +667,7 @@ export default function CompanyNews() {
                             ปิด
                         </Button>
                         <Button
-                            className="bg-[#D97706] hover:bg-[#B45309]"
+                            className="bg-[#C2410C] hover:bg-[#9A3412]"
                             onClick={() => selectedNews && openEditDialog(selectedNews)}
                         >
                             <Edit className="h-4 w-4 mr-2" />

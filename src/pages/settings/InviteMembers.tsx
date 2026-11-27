@@ -75,44 +75,44 @@ export default function InviteMembers() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[800px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
             <Settings className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">
-            ตั้งค่า <span className="text-gray-400 mx-2">/</span>{" "}
+          <h1 className="text-2xl font-bold text-foreground">
+            ตั้งค่า <span className="text-muted-foreground/70 mx-2">/</span>{" "}
             ส่งคำเชิญเข้าร่วม
           </h1>
         </div>
 
         {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
           <div className="p-6">
             {/* Card Header */}
             <div className="mb-6">
-              <h2 className="text-lg font-semibold text-gray-800 mb-2">
+              <h2 className="text-lg font-semibold text-foreground mb-2">
                 ส่งคำเชิญเข้าร่วมองค์กร
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted-foreground">
                 กรอกอีเมลของพนักงานที่ต้องการเชิญเข้าร่วมระบบ
               </p>
             </div>
 
             {/* Email Inputs */}
             <div className="space-y-4 mb-6">
-              <Label className="text-sm font-medium text-gray-700">
+              <Label className="text-sm font-medium text-foreground">
                 อีเมลพนักงาน
               </Label>
               {emails.map((email, index) => (
                 <div key={index} className="flex gap-2 items-center">
                   <div className="relative flex-1">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                     <Input
                       placeholder="ตัวอย่าง: employee@company.com"
-                      className="pl-10 h-11 border-gray-200 bg-gray-50/50 focus:bg-white rounded-lg"
+                      className="pl-10 h-11 border-border bg-muted/40/50 focus:bg-white rounded-lg"
                       value={email}
                       onChange={(e) => updateEmail(index, e.target.value)}
                     />
@@ -122,7 +122,7 @@ export default function InviteMembers() {
                       variant="ghost"
                       size="icon"
                       onClick={() => removeEmail(index)}
-                      className="h-10 w-10 text-gray-400 hover:text-red-500 hover:bg-red-50"
+                      className="h-10 w-10 text-muted-foreground/70 hover:text-red-500 hover:bg-red-50"
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -135,14 +135,14 @@ export default function InviteMembers() {
             <Button
               variant="outline"
               onClick={addEmail}
-              className="w-full border-dashed border-gray-300 text-gray-600 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 mb-6"
+              className="w-full border-dashed border-gray-300 text-muted-foreground hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 mb-6"
             >
               <Plus className="mr-2 h-4 w-4" />
               เพิ่มอีเมล
             </Button>
 
             {/* Divider */}
-            <div className="border-t border-gray-100 my-6"></div>
+            <div className="border-t border-border my-6"></div>
 
             {/* Submit Button */}
             <Button
@@ -155,7 +155,7 @@ export default function InviteMembers() {
             </Button>
 
             {/* Info Note */}
-            <p className="text-xs text-gray-500 text-center mt-4">
+            <p className="text-xs text-muted-foreground text-center mt-4">
               ผู้รับจะได้รับอีเมลพร้อมลิงก์สำหรับลงทะเบียนเข้าสู่ระบบ
             </p>
           </div>

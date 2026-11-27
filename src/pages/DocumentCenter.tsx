@@ -184,7 +184,7 @@ export default function DocumentCenter() {
   }) || [];
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="min-h-screen space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">ศูนย์รวมเอกสาร</h1>

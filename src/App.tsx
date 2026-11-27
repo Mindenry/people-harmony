@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BrowserRouter, Routes, Route, Outlet, useLocation, Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Outlet, useLocation, useNavigate, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,6 +9,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { cn } from "@/lib/utils";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { DataProvider } from "@/contexts/DataContext";
+import api from "@/services/api";
 
 // Layouts
 import AuthLayout from "@/components/layout/AuthLayout";
@@ -62,6 +63,11 @@ import CompanyNews from "@/pages/CompanyNews";
 
 // New Enhanced Features
 import AssetManagement from "@/pages/assets/AssetManagement";
+import Payroll from "@/pages/payroll/Payroll";
+import SetupWizard from "@/pages/setup/SetupWizard";
+import Holidays from "@/pages/settings/Holidays";
+import WorkSchedules from "@/pages/attendance/WorkSchedules";
+import ApprovalWorkflow from "@/pages/settings/ApprovalWorkflow";
 // import Helpdesk from "@/pages/helpdesk/Helpdesk";
 // import ShiftScheduler from "@/pages/shifts/ShiftScheduler";
 import ContractSign from "@/pages/contracts/ContractSign";
@@ -94,6 +100,9 @@ const pageTitles: Record<string, string> = {
   "/documents/certificates": "menu.certificates",
   "/documents/settings": "menu.formSettings",
   "/settings/company": "menu.companySettings",
+  "/settings/holidays": "menu.holidays",
+  "/settings/approvals": "menu.approvalWorkflow",
+  "/attendance/schedules": "menu.workSchedules",
   "/settings/privacy": "menu.privacyPolicy",
   "/settings/invite": "menu.inviteMembers",
   "/settings/users": "menu.userManagement",
@@ -119,6 +128,36 @@ function ProtectedRoute() {
   return <MainLayout />;
 }
 
+/**
+ * ถ้าบริษัทยังตั้งค่าไม่เสร็จ ให้เด้งไปหน้า wizard ก่อน
+ * (เฉพาะ HR_ADMIN/CEO — พนักงานทั่วไปใช้งานแอปมือถือได้ตามปกติ)
+ */
+function SetupGate() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
+  useEffect(() => {
+    if (!user || !["HR_ADMIN", "CEO"].includes(user.role)) return;
+    if (location.pathname === "/setup") return;
+
+    let cancelled = false;
+    api
+      .get("/setup/status")
+      .then((response) => {
+        if (!cancelled && !response.data.completed) {
+          navigate("/setup", { replace: true });
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, location.pathname, user]);
+
+  return null;
+}
+
 function MainLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [language, setLanguage] = useState<"en" | "th">("th");
@@ -128,21 +167,22 @@ function MainLayout() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SetupGate />
       <AppSidebar
         isCollapsed={isCollapsed}
         onToggle={() => setIsCollapsed(!isCollapsed)}
       />
       <div
         className={cn(
-          "transition-all duration-300",
-          isCollapsed ? "ml-16" : "ml-64"
+          "transition-[margin] duration-200",
+          isCollapsed ? "ml-[72px]" : "ml-64"
         )}
       >
         <TopBar
           pageTitle={currentPage}
           onToggleSidebar={() => setIsCollapsed(!isCollapsed)}
         />
-        <main className="p-6">
+        <main className="min-h-[calc(100vh-3.5rem)] overflow-x-hidden px-6 py-5">
           <Outlet />
         </main>
       </div>
@@ -161,6 +201,7 @@ const App = () => (
             <Routes>
               {/* Auth Routes */}
               <Route path="/auth/login" element={<Login />} />
+              <Route path="/setup" element={<SetupWizard />} />
               <Route element={<AuthLayout />}>
                 <Route path="/auth/register" element={<Register />} />
               </Route>
@@ -183,6 +224,7 @@ const App = () => (
 
                 {/* Assets & Helpdesk */}
                 <Route path="/assets" element={<AssetManagement />} />
+                <Route path="/payroll" element={<Payroll />} />
                 {/* <Route path="/helpdesk" element={<Helpdesk />} /> */}
 
                 {/* Shifts & Contracts */}
@@ -238,6 +280,9 @@ const App = () => (
                 {/* Settings */}
 
                 <Route path="/settings/company" element={<CompanySettings />} />
+                <Route path="/settings/holidays" element={<Holidays />} />
+                <Route path="/attendance/schedules" element={<WorkSchedules />} />
+                <Route path="/settings/approvals" element={<ApprovalWorkflow />} />
                 <Route path="/settings/privacy" element={<PrivacyPolicy />} />
                 <Route path="/settings/invite" element={<InviteMembers />} />
                 <Route path="/settings/users" element={<UserManagement />} />

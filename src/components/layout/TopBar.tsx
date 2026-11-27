@@ -1,13 +1,12 @@
-import { Bell, Search, User, ChevronDown, Menu, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Menu, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,135 +27,104 @@ export function TopBar({ pageTitle, pageTitleTh, onToggleSidebar }: TopBarProps)
   const displayTitle = i18n.language === "th" && pageTitleTh ? pageTitleTh : t(pageTitle);
   const { user, logout } = useAuth();
 
-  // Fetch fresh user data
   const { data: userData } = useQuery({
-    queryKey: ['user-profile'],
+    queryKey: ["user-profile"],
     queryFn: async () => {
       try {
-        const res = await api.get('/auth/me');
+        const res = await api.get("/auth/me");
         return res.data;
-      } catch (error) {
-        console.error('Failed to fetch user profile:', error);
+      } catch {
         return null;
       }
     },
     enabled: !!user,
-    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    staleTime: 5 * 60 * 1000,
   });
 
-  // Use fresh data or fallback to context user
   const displayUser = userData || user;
 
-  // Get display name
-  const getDisplayName = () => {
+  const displayName = (() => {
     if (!displayUser) return "User";
     if (i18n.language === "th" && displayUser.firstNameTh && displayUser.lastNameTh) {
       return `${displayUser.firstNameTh} ${displayUser.lastNameTh}`;
     }
     return `${displayUser.firstName || ""} ${displayUser.lastName || ""}`.trim() || displayUser.email || "User";
-  };
+  })();
 
-  // Get company name
-  const getCompanyName = () => {
-    return displayUser?.companyName || "Company";
-  };
-
-  // Get profile image
-  const getProfileImage = () => {
-    if (displayUser?.profileImage) {
-      return displayUser.profileImage;
-    }
-    return undefined;
-  };
-
-  // Get initials for avatar fallback
-  const getInitials = () => {
-    if (!displayUser) return "U";
-    const first = displayUser.firstName?.[0] || displayUser.firstNameTh?.[0] || "";
-    const last = displayUser.lastName?.[0] || displayUser.lastNameTh?.[0] || "";
-    return (first + last).toUpperCase() || displayUser.email?.[0]?.toUpperCase() || "U";
-  };
+  const companyName = displayUser?.companyName || "Company";
+  const profileImage = displayUser?.profileImage;
+  const initials =
+    ((displayUser?.firstName?.[0] || displayUser?.firstNameTh?.[0] || "") +
+      (displayUser?.lastName?.[0] || displayUser?.lastNameTh?.[0] || "")).toUpperCase() ||
+    displayUser?.email?.[0]?.toUpperCase() ||
+    "U";
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-[#D97706] shadow-md flex items-center justify-between px-6">
-      {/* Left Side: Toggle & Title */}
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={onToggleSidebar} className="text-white hover:bg-white/20 ml-4">
-          <Menu className="h-6 w-6" />
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border bg-card px-5">
+      <div className="flex min-w-0 items-center gap-3">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onToggleSidebar}
+          className="h-8 w-8 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="Toggle navigation"
+        >
+          <Menu className="h-4 w-4" />
         </Button>
-        {/* We can hide title if desired, but user design shows active tab in content area. 
-             If header is just for tools, we keep it clean. */}
+        <span className="truncate text-sm font-medium text-muted-foreground">{displayTitle}</span>
       </div>
 
-      {/* Right Side */}
-      <div className="flex items-center gap-4">
-        {/* Language Toggle */}
-        <div className="bg-white/20 p-1 rounded-full flex gap-1">
-          <button
-            onClick={() => i18n.changeLanguage("en")}
-            className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i18n.language === "en" ? "bg-white text-[#D97706]" : "text-white/80 hover:bg-white/10"}`}
-          >
-            EN
-          </button>
-          <button
-            onClick={() => i18n.changeLanguage("th")}
-            className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i18n.language === "th" ? "bg-white text-[#D97706]" : "text-white/80 hover:bg-white/10"}`}
-          >
-            TH
-          </button>
+      <div className="flex items-center gap-2">
+        <div className="flex h-8 items-center rounded-md border border-border p-0.5">
+          {(["en", "th"] as const).map((lang) => (
+            <button
+              key={lang}
+              onClick={() => i18n.changeLanguage(lang)}
+              className={`h-6 rounded px-2 text-[11px] font-medium uppercase transition-colors ${
+                i18n.language === lang
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {lang}
+            </button>
+          ))}
         </div>
 
-        {/* User Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              className="flex items-center gap-3 text-white hover:bg-white/20 pl-2 pr-4 h-12 rounded-full transition-all duration-200"
+              className="flex h-9 items-center gap-2 rounded-md px-2 hover:bg-muted"
             >
-              <Avatar className="h-9 w-9 border-2 border-white/60 shadow-sm">
-                <AvatarImage
-                  src={getProfileImage()}
-                  alt={getDisplayName()}
-                  className="object-cover"
-                />
-                <AvatarFallback className="bg-white/20 text-white font-semibold text-sm">
-                  {getInitials()}
+              <Avatar className="h-7 w-7">
+                <AvatarImage src={profileImage} alt={displayName} className="object-cover" />
+                <AvatarFallback className="bg-muted text-[11px] font-medium text-muted-foreground">
+                  {initials}
                 </AvatarFallback>
               </Avatar>
-              <div className="hidden lg:block text-left min-w-0">
-                <p className="text-sm font-semibold leading-tight truncate max-w-[150px]">
-                  {getDisplayName()}
-                </p>
-                <p className="text-xs text-white/90 mt-0.5 truncate max-w-[150px]">
-                  {getCompanyName()}
-                </p>
+              <div className="hidden min-w-0 text-left lg:block">
+                <p className="truncate text-[13px] font-medium leading-tight text-foreground">{displayName}</p>
+                <p className="truncate text-[11px] leading-tight text-muted-foreground">{companyName}</p>
               </div>
-              <ChevronDown className="h-4 w-4 text-white/80 hidden lg:block ml-1 flex-shrink-0" />
+              <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground lg:block" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64 bg-white shadow-lg border border-gray-100 rounded-lg">
-            {/* User Info Header */}
-            <DropdownMenuLabel className="px-4 py-3 border-b border-gray-100">
+
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuLabel className="border-b border-border pb-3">
               <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10 border-2 border-orange-100">
-                  <AvatarImage
-                    src={getProfileImage()}
-                    alt={getDisplayName()}
-                    className="object-cover"
-                  />
-                  <AvatarFallback className="bg-orange-100 text-orange-600 font-semibold">
-                    {getInitials()}
+                <Avatar className="h-9 w-9">
+                  <AvatarImage src={profileImage} alt={displayName} className="object-cover" />
+                  <AvatarFallback className="bg-muted text-xs font-medium text-muted-foreground">
+                    {initials}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-900 truncate">
-                    {getDisplayName()}
-                  </p>
-                  <p className="text-xs text-gray-500 truncate">
-                    {displayUser?.email || ""}
-                  </p>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+                  <p className="truncate text-xs text-muted-foreground">{displayUser?.email || ""}</p>
                   {displayUser?.employeeId && (
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground/80">
                       {displayUser.employeeId}
                     </p>
                   )}
@@ -164,35 +132,23 @@ export function TopBar({ pageTitle, pageTitleTh, onToggleSidebar }: TopBarProps)
               </div>
             </DropdownMenuLabel>
 
-            <div className="py-1">
-              <DropdownMenuItem
-                className="cursor-pointer px-4 py-2.5 hover:bg-orange-50 focus:bg-orange-50"
-                onClick={() => {
-                  // Navigate to profile page (you can create this page later)
-                  navigate('/profile');
-                }}
-              >
-                <User className="h-4 w-4 mr-3 text-gray-500" />
-                <span className="text-sm text-gray-700">{t('myProfile')}</span>
-              </DropdownMenuItem>
+            <DropdownMenuItem className="cursor-pointer" onClick={() => navigate("/profile")}>
+              <User className="mr-2 h-4 w-4 text-muted-foreground" />
+              {t("myProfile")}
+            </DropdownMenuItem>
 
+            <DropdownMenuSeparator />
 
-            </div>
-
-            <DropdownMenuSeparator className="bg-gray-100" />
-
-            <div className="py-1">
-              <DropdownMenuItem
-                className="cursor-pointer px-4 py-2.5 text-red-600 hover:bg-red-50 focus:bg-red-50"
-                onClick={() => {
-                  logout();
-                  navigate('/login');
-                }}
-              >
-                <LogOut className="h-4 w-4 mr-3" />
-                <span className="text-sm font-medium">{t('logout')}</span>
-              </DropdownMenuItem>
-            </div>
+            <DropdownMenuItem
+              className="cursor-pointer text-destructive focus:text-destructive"
+              onClick={() => {
+                logout();
+                navigate("/login");
+              }}
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              {t("logout")}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

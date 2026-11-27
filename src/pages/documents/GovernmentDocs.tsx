@@ -180,30 +180,30 @@ export default function GovernmentDocs() {
     ];
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+        <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1400px] mx-auto space-y-6">
                 {/* Page Header */}
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                         <Download className="h-6 w-6 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-800">
-                        ดาวน์โหลดเอกสาร <span className="text-gray-400 mx-2">/</span>{" "}
+                    <h1 className="text-2xl font-bold text-foreground">
+                        ดาวน์โหลดเอกสาร <span className="text-muted-foreground/70 mx-2">/</span>{" "}
                         เอกสารทางราชการ
                     </h1>
                 </div>
 
                 {/* Main Content Card */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
                     <div className="p-6">
                         {/* Tab Header with Actions */}
-                        <div className="flex items-center justify-between border-b border-gray-100 mb-6">
+                        <div className="flex items-center justify-between border-b border-border mb-6">
                             <span className="inline-block pb-3 border-b-2 border-orange-500 text-orange-600 font-medium">
                                 เอกสารทางราชการ
                             </span>
                             <Button
                                 variant="outline"
-                                className="border-gray-300 text-gray-600 hover:bg-gray-50 h-9 px-3 rounded-lg text-sm font-medium mb-3"
+                                className="border-gray-300 text-muted-foreground hover:bg-muted/40 h-9 px-3 rounded-lg text-sm font-medium mb-3"
                                 onClick={() => setHistoryDialogOpen(true)}
                             >
                                 <History className="h-4 w-4 mr-1" />
@@ -213,7 +213,7 @@ export default function GovernmentDocs() {
 
                         {/* Tax Documents Section */}
                         <div className="mb-8">
-                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                            <h2 className="text-lg font-semibold text-foreground mb-4">
                                 เอกสารสรรพากร
                             </h2>
 
@@ -221,20 +221,20 @@ export default function GovernmentDocs() {
                                 {taxDocuments.map((doc) => (
                                     <div
                                         key={doc.id}
-                                        className="border border-gray-200 rounded-lg p-4 bg-gray-50/50 hover:border-orange-200 hover:bg-orange-50/30 transition-all group"
+                                        className="border border-border rounded-lg p-4 bg-muted/40/50 hover:border-orange-200 hover:bg-orange-50/30 transition-all group"
                                     >
                                         <div className="flex items-start gap-3 mb-4">
                                             <FileText className="h-5 w-5 text-orange-500 mt-1 flex-shrink-0" />
                                             <div>
-                                                <h3 className="font-semibold text-gray-800 mb-2 group-hover:text-orange-600">
+                                                <h3 className="font-semibold text-foreground mb-2 group-hover:text-orange-600">
                                                     {doc.title}
                                                 </h3>
-                                                <p className="text-xs text-gray-600 leading-relaxed">
+                                                <p className="text-xs text-muted-foreground leading-relaxed">
                                                     {doc.description}
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-2 pt-3 border-t border-gray-100">
+                                        <div className="flex items-center gap-2 pt-3 border-t border-border">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
@@ -252,7 +252,7 @@ export default function GovernmentDocs() {
 
                         {/* Other Documents Section */}
                         <div>
-                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                            <h2 className="text-lg font-semibold text-foreground mb-4">
                                 เอกสารประกันสังคม
                             </h2>
 
@@ -260,20 +260,20 @@ export default function GovernmentDocs() {
                                 {otherDocuments.map((doc) => (
                                     <div
                                         key={doc.id}
-                                        className="border border-gray-200 rounded-lg p-4 bg-gray-50/50 hover:border-orange-200 hover:bg-orange-50/30 transition-all group"
+                                        className="border border-border rounded-lg p-4 bg-muted/40/50 hover:border-orange-200 hover:bg-orange-50/30 transition-all group"
                                     >
                                         <div className="flex items-start gap-3 mb-4">
                                             <FileText className="h-5 w-5 text-orange-500 mt-1 flex-shrink-0" />
                                             <div>
-                                                <h3 className="font-semibold text-gray-800 mb-2 group-hover:text-orange-600">
+                                                <h3 className="font-semibold text-foreground mb-2 group-hover:text-orange-600">
                                                     {doc.title}
                                                 </h3>
-                                                <p className="text-xs text-gray-600 leading-relaxed">
+                                                <p className="text-xs text-muted-foreground leading-relaxed">
                                                     {doc.description}
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-2 pt-3 border-t border-gray-100">
+                                        <div className="flex items-center gap-2 pt-3 border-t border-border">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
@@ -301,30 +301,30 @@ export default function GovernmentDocs() {
                     <div className="py-4">
                         <div className="border rounded-lg overflow-hidden">
                             <table className="w-full text-sm">
-                                <thead className="bg-gray-50">
+                                <thead className="bg-muted/40">
                                     <tr className="border-b">
-                                        <th className="px-4 py-3 text-left font-medium text-gray-700">
+                                        <th className="px-4 py-3 text-left font-medium text-foreground">
                                             เอกสาร
                                         </th>
-                                        <th className="px-4 py-3 text-left font-medium text-gray-700">
+                                        <th className="px-4 py-3 text-left font-medium text-foreground">
                                             งวด
                                         </th>
-                                        <th className="px-4 py-3 text-left font-medium text-gray-700">
+                                        <th className="px-4 py-3 text-left font-medium text-foreground">
                                             วันที่ส่ง
                                         </th>
-                                        <th className="px-4 py-3 text-center font-medium text-gray-700">
+                                        <th className="px-4 py-3 text-center font-medium text-foreground">
                                             สถานะ
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
                                     {mockHistory.map((item) => (
-                                        <tr key={item.id} className="hover:bg-gray-50">
-                                            <td className="px-4 py-3 font-medium text-gray-800">
+                                        <tr key={item.id} className="hover:bg-muted/40">
+                                            <td className="px-4 py-3 font-medium text-foreground">
                                                 {item.documentCode}
                                             </td>
-                                            <td className="px-4 py-3 text-gray-600">{item.period}</td>
-                                            <td className="px-4 py-3 text-gray-600">
+                                            <td className="px-4 py-3 text-muted-foreground">{item.period}</td>
+                                            <td className="px-4 py-3 text-muted-foreground">
                                                 {item.submittedDate}
                                             </td>
                                             <td className="px-4 py-3 text-center">
@@ -360,10 +360,10 @@ export default function GovernmentDocs() {
                                     <div className="flex items-start gap-3">
                                         <FileText className="h-5 w-5 text-orange-500 mt-0.5" />
                                         <div>
-                                            <h3 className="font-semibold text-gray-800 mb-1">
+                                            <h3 className="font-semibold text-foreground mb-1">
                                                 {selectedDoc.title}
                                             </h3>
-                                            <p className="text-sm text-gray-600">
+                                            <p className="text-sm text-muted-foreground">
                                                 {selectedDoc.description}
                                             </p>
                                         </div>
@@ -371,7 +371,7 @@ export default function GovernmentDocs() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-medium text-gray-700">
+                                    <label className="text-sm font-medium text-foreground">
                                         เลือกงวด
                                     </label>
                                     <Select
@@ -379,7 +379,7 @@ export default function GovernmentDocs() {
                                         onValueChange={setSelectedPeriod}
                                     >
                                         <SelectTrigger>
-                                            <Calendar className="h-4 w-4 mr-2 text-gray-400" />
+                                            <Calendar className="h-4 w-4 mr-2 text-muted-foreground/70" />
                                             <SelectValue placeholder="เลือกงวด" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -406,7 +406,7 @@ export default function GovernmentDocs() {
                             ดาวน์โหลด
                         </Button>
                         <Button
-                            className="bg-[#D97706] hover:bg-[#B45309]"
+                            className="bg-[#C2410C] hover:bg-[#9A3412]"
                             onClick={handleSubmit}
                         >
                             <Send className="h-4 w-4 mr-2" />

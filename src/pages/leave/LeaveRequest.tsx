@@ -52,33 +52,33 @@ export default function LeaveRequest() {
     const pendingCount = leaveRequests.filter((r) => r.status === "Pending").length;
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+        <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1600px] mx-auto space-y-6">
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md"><ClipboardList className="h-6 w-6 text-white" /></div>
-                    <h1 className="text-2xl font-bold text-gray-800">{t("menu.leaveManagement")} <span className="text-gray-400 mx-2">/</span> {t("menu.leaveRequest")}</h1>
+                    <h1 className="text-2xl font-bold text-foreground">{t("menu.leaveManagement")} <span className="text-muted-foreground/70 mx-2">/</span> {t("menu.leaveRequest")}</h1>
                     {pendingCount > 0 && <span className="px-3 py-1 text-sm font-medium bg-orange-100 text-orange-700 rounded-full">{t('leaveRequest.pendingCount', { count: pendingCount })}</span>}
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[600px] flex flex-col">
+                <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[600px] flex flex-col">
                     <div className="p-6 space-y-4">
                         <div className="flex flex-wrap gap-4">
                             <div className="relative flex-1 min-w-[300px]">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                                <Input placeholder={t('leaveRequest.searchPlaceholder')} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full" />
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
+                                <Input placeholder={t('leaveRequest.searchPlaceholder')} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-border bg-muted/40 focus:bg-white rounded-lg w-full" />
                             </div>
                             <Select value={filterStatus} onValueChange={setFilterStatus}>
-                                <SelectTrigger className="w-[180px] h-11 border-gray-200"><SelectValue placeholder={t('leaveRequest.allStatus')} /></SelectTrigger>
+                                <SelectTrigger className="w-[180px] h-11 border-border"><SelectValue placeholder={t('leaveRequest.allStatus')} /></SelectTrigger>
                                 <SelectContent><SelectItem value="all">{t('leaveRequest.allStatus')}</SelectItem><SelectItem value="Pending">{t('leaveRequest.status.pending')}</SelectItem><SelectItem value="Approved">{t('leaveRequest.status.approved')}</SelectItem><SelectItem value="Rejected">{t('leaveRequest.status.rejected')}</SelectItem></SelectContent>
                             </Select>
 
-                            <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-11 px-6 rounded-lg shadow-sm font-medium"><Download className="h-4 w-4 mr-2" />{t('leaveRequest.downloadButton')}</Button>
+                            <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium"><Download className="h-4 w-4 mr-2" />{t('leaveRequest.downloadButton')}</Button>
                         </div>
                     </div>
 
                     <div className="flex-1 w-full overflow-auto">
                         <table className="w-full text-left border-collapse">
-                            <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+                            <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                                 <tr className="h-12 border-b border-orange-100">
                                     <th className="px-6 py-3 w-[5%] text-sm">#</th>
                                     <th className="px-6 py-3 w-[18%] text-sm">{t('leaveRequest.table.employeeName')}</th>
@@ -93,16 +93,16 @@ export default function LeaveRequest() {
                             <tbody className="divide-y divide-gray-100 bg-white">
                                 {paginatedRequests.map((item, index) => (
                                     <tr key={item.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
-                                        <td className="px-6 py-3 text-gray-500">{(currentPage - 1) * perPage + index + 1}</td>
-                                        <td className="px-6 py-3 font-medium text-gray-800">{item.employeeName}</td>
-                                        <td className="px-6 py-3 text-gray-600">{item.type}</td>
-                                        <td className="px-6 py-3 text-gray-600">{item.startDate}</td>
-                                        <td className="px-6 py-3 text-gray-600">{item.endDate}</td>
-                                        <td className="px-6 py-3 text-gray-600">{item.days} {t('leaveRequest.dialog.daysUnit')}</td>
+                                        <td className="px-6 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
+                                        <td className="px-6 py-3 font-medium text-foreground">{item.employeeName}</td>
+                                        <td className="px-6 py-3 text-muted-foreground">{item.type}</td>
+                                        <td className="px-6 py-3 text-muted-foreground">{item.startDate}</td>
+                                        <td className="px-6 py-3 text-muted-foreground">{item.endDate}</td>
+                                        <td className="px-6 py-3 text-muted-foreground">{item.days} {t('leaveRequest.dialog.daysUnit')}</td>
                                         <td className="px-6 py-3">{getStatusBadge(item.status)}</td>
                                         <td className="px-6 py-3">
                                             <div className="flex items-center justify-center gap-1">
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50" onClick={() => { setSelectedRequest(item); setViewDialogOpen(true); }}><Eye className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent></Tooltip></TooltipProvider>
+                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40" onClick={() => { setSelectedRequest(item); setViewDialogOpen(true); }}><Eye className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent></Tooltip></TooltipProvider>
                                                 {item.status === "Pending" && (
                                                     <>
                                                         <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-green-200 text-green-600 hover:bg-green-50" onClick={() => { setSelectedRequest(item); setApproveDialogOpen(true); }}><Check className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.approve')}</TooltipContent></Tooltip></TooltipProvider>
@@ -113,20 +113,20 @@ export default function LeaveRequest() {
                                         </td>
                                     </tr>
                                 ))}
-                                {paginatedRequests.length === 0 && (<tr><td colSpan={8} className="px-6 py-12 text-center text-gray-500"><div className="flex flex-col items-center gap-2"><ClipboardList className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่พบข้อมูลคำขอลา</p></div></td></tr>)}
+                                {paginatedRequests.length === 0 && (<tr><td colSpan={8} className="px-6 py-12 text-center text-muted-foreground"><div className="flex flex-col items-center gap-2"><ClipboardList className="h-12 w-12 text-gray-300" /><p className="font-medium">ไม่พบข้อมูลคำขอลา</p></div></td></tr>)}
                             </tbody>
                         </table>
                     </div>
 
-                    <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <div className="p-4 border-t border-border flex items-center justify-between bg-white">
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <span>{t('leaveRequest.pagination.rowsPerPage')}</span>
-                            <Select value={itemsPerPage} onValueChange={setItemsPerPage}><SelectTrigger className="w-[70px] h-8 border-gray-200"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="10">10</SelectItem><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem></SelectContent></Select>
-                            <span className="text-gray-400">({filteredRequests.length} {t('leaveRequest.pagination.items')})</span>
+                            <Select value={itemsPerPage} onValueChange={setItemsPerPage}><SelectTrigger className="w-[70px] h-8 border-border"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="10">10</SelectItem><SelectItem value="20">20</SelectItem><SelectItem value="50">50</SelectItem></SelectContent></Select>
+                            <span className="text-muted-foreground/70">({filteredRequests.length} {t('leaveRequest.pagination.items')})</span>
                         </div>
                         <div className="flex items-center gap-1">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>
-                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-[#D97706] hover:bg-[#B45309] text-white" : "text-gray-600 hover:bg-orange-50"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>
+                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-[#C2410C] hover:bg-[#9A3412] text-white" : "text-muted-foreground hover:bg-orange-50"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
                         </div>
                     </div>
@@ -141,13 +141,13 @@ export default function LeaveRequest() {
                     <DialogHeader><DialogTitle>{t('leaveRequest.dialog.viewTitle')}</DialogTitle></DialogHeader>
                     {selectedRequest && (
                         <div className="grid grid-cols-2 gap-4 text-sm py-4">
-                            <div><span className="text-gray-500">{t('employees.form.nameTh')}:</span><span className="ml-2 font-medium">{selectedRequest.employeeName}</span></div>
-                            <div><span className="text-gray-500">{t('leaveRequest.dialog.statusLabel')}:</span><span className="ml-2">{getStatusBadge(selectedRequest.status)}</span></div>
-                            <div><span className="text-gray-500">{t('leaveRequest.dialog.typeLabel')}:</span><span className="ml-2">{selectedRequest.type}</span></div>
-                            <div><span className="text-gray-500">{t('leaveRequest.dialog.daysLabel')}:</span><span className="ml-2">{selectedRequest.days} {t('leaveRequest.dialog.daysUnit')}</span></div>
-                            <div><span className="text-gray-500">{t('leaveRequest.dialog.startDateLabel')}:</span><span className="ml-2">{selectedRequest.startDate}</span></div>
-                            <div><span className="text-gray-500">{t('leaveRequest.dialog.endDateLabel')}:</span><span className="ml-2">{selectedRequest.endDate}</span></div>
-                            <div className="col-span-2"><span className="text-gray-500">{t('leaveRequest.dialog.reasonLabel')}:</span><span className="ml-2">{selectedRequest.reason || "-"}</span></div>
+                            <div><span className="text-muted-foreground">{t('employees.form.nameTh')}:</span><span className="ml-2 font-medium">{selectedRequest.employeeName}</span></div>
+                            <div><span className="text-muted-foreground">{t('leaveRequest.dialog.statusLabel')}:</span><span className="ml-2">{getStatusBadge(selectedRequest.status)}</span></div>
+                            <div><span className="text-muted-foreground">{t('leaveRequest.dialog.typeLabel')}:</span><span className="ml-2">{selectedRequest.type}</span></div>
+                            <div><span className="text-muted-foreground">{t('leaveRequest.dialog.daysLabel')}:</span><span className="ml-2">{selectedRequest.days} {t('leaveRequest.dialog.daysUnit')}</span></div>
+                            <div><span className="text-muted-foreground">{t('leaveRequest.dialog.startDateLabel')}:</span><span className="ml-2">{selectedRequest.startDate}</span></div>
+                            <div><span className="text-muted-foreground">{t('leaveRequest.dialog.endDateLabel')}:</span><span className="ml-2">{selectedRequest.endDate}</span></div>
+                            <div className="col-span-2"><span className="text-muted-foreground">{t('leaveRequest.dialog.reasonLabel')}:</span><span className="ml-2">{selectedRequest.reason || "-"}</span></div>
                         </div>
                     )}
                     <DialogFooter><Button variant="outline" onClick={() => setViewDialogOpen(false)}>{t('employees.dialog.actions.close')}</Button></DialogFooter>

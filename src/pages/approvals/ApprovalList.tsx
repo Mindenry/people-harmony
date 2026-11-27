@@ -108,7 +108,7 @@ export default function ApprovalList() {
       Overtime: "bg-purple-100 text-purple-700",
       Expense: "bg-green-100 text-green-700",
       Resignation: "bg-red-100 text-red-700",
-      Other: "bg-gray-100 text-gray-700",
+      Other: "bg-muted text-foreground",
     };
     const labels: Record<string, string> = {
       Leave: "การลา",
@@ -158,15 +158,15 @@ export default function ApprovalList() {
   const pendingCount = approvals.filter((a) => a.status === "Pending").length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
             <ClipboardList className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">
-            จัดการการอนุมัติ <span className="text-gray-400 mx-2">/</span>{" "}
+          <h1 className="text-2xl font-bold text-foreground">
+            จัดการการอนุมัติ <span className="text-muted-foreground/70 mx-2">/</span>{" "}
             ข้อมูลการอนุมัติ
           </h1>
           {pendingCount > 0 && (
@@ -177,24 +177,24 @@ export default function ApprovalList() {
         </div>
 
         {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[600px] flex flex-col">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[600px] flex flex-col">
           {/* Top Action Section */}
           <div className="p-6 space-y-4">
             <div className="flex flex-wrap gap-4">
               {/* Search Bar */}
               <div className="relative flex-1 min-w-[300px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                 <Input
                   placeholder="ค้นหา ชื่อ-นามสกุล, ประเภทการอนุมัติ"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
+                  className="pl-10 h-11 border-border bg-muted/40 focus:bg-white rounded-lg w-full"
                 />
               </div>
 
               {/* Status Filter */}
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-[180px] h-11 border-gray-200">
+                <SelectTrigger className="w-[180px] h-11 border-border">
                   <SelectValue placeholder="ทุกสถานะ" />
                 </SelectTrigger>
                 <SelectContent>
@@ -205,7 +205,7 @@ export default function ApprovalList() {
                 </SelectContent>
               </Select>
 
-              <Button className="bg-[#D97706] hover:bg-[#B45309] text-white h-11 px-6 rounded-lg shadow-sm font-medium">
+              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
                 ดาวน์โหลด
               </Button>
@@ -215,7 +215,7 @@ export default function ApprovalList() {
           {/* Table */}
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+              <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100">
                   <th className="px-6 py-3 w-[5%] text-sm">#</th>
                   <th className="px-6 py-3 w-[18%] text-sm">ผู้ยื่นขอ</th>
@@ -234,20 +234,20 @@ export default function ApprovalList() {
                     key={item.id}
                     className="hover:bg-orange-50/30 transition-colors h-14 group text-sm"
                   >
-                    <td className="px-6 py-3 text-gray-500">
+                    <td className="px-6 py-3 text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
                     </td>
-                    <td className="px-6 py-3 font-medium text-gray-800">
+                    <td className="px-6 py-3 font-medium text-foreground">
                       {item.requesterName}
                     </td>
                     <td className="px-6 py-3">{getTypeBadge(item.type)}</td>
-                    <td className="px-6 py-3 text-gray-600">
+                    <td className="px-6 py-3 text-muted-foreground">
                       <div className="font-medium">{item.title}</div>
-                      <div className="text-xs text-gray-400 mt-0.5">
+                      <div className="text-xs text-muted-foreground/70 mt-0.5">
                         {item.description}
                       </div>
                     </td>
-                    <td className="px-6 py-3 text-gray-600">{item.createdAt}</td>
+                    <td className="px-6 py-3 text-muted-foreground">{item.createdAt}</td>
                     <td className="px-6 py-3">{getStatusBadge(item.status)}</td>
                     <td className="px-6 py-3">
                       <div className="flex items-center justify-center gap-1">
@@ -257,7 +257,7 @@ export default function ApprovalList() {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50"
+                                className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40"
                                 onClick={() => openViewDialog(item)}
                               >
                                 <Eye className="h-4 w-4" />
@@ -308,7 +308,7 @@ export default function ApprovalList() {
                 ))}
                 {paginatedApprovals.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground">
                       <div className="flex flex-col items-center gap-2">
                         <ClipboardList className="h-12 w-12 text-gray-300" />
                         <p className="font-medium">ไม่พบข้อมูลการอนุมัติ</p>
@@ -321,11 +321,11 @@ export default function ApprovalList() {
           </div>
 
           {/* Pagination */}
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="p-4 border-t border-border flex items-center justify-between bg-white">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>แสดงผลทีละ</span>
               <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
-                <SelectTrigger className="w-[70px] h-8 border-gray-200">
+                <SelectTrigger className="w-[70px] h-8 border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -334,7 +334,7 @@ export default function ApprovalList() {
                   <SelectItem value="50">50</SelectItem>
                 </SelectContent>
               </Select>
-              <span className="text-gray-400">
+              <span className="text-muted-foreground/70">
                 ({filteredApprovals.length} รายการ)
               </span>
             </div>
@@ -343,7 +343,7 @@ export default function ApprovalList() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-gray-400"
+                className="h-8 w-8 text-muted-foreground/70"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               >
@@ -355,8 +355,8 @@ export default function ApprovalList() {
                     key={page}
                     variant={currentPage === page ? "default" : "ghost"}
                     className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                        ? "bg-[#D97706] hover:bg-[#B45309] text-white"
-                        : "text-gray-600 hover:bg-orange-50"
+                        ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
+                        : "text-muted-foreground hover:bg-orange-50"
                       }`}
                     onClick={() => setCurrentPage(page)}
                   >
@@ -388,35 +388,35 @@ export default function ApprovalList() {
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-500">ผู้ยื่นขอ:</span>
-                  <span className="ml-2 font-medium text-gray-800">
+                  <span className="text-muted-foreground">ผู้ยื่นขอ:</span>
+                  <span className="ml-2 font-medium text-foreground">
                     {selectedApproval.requesterName}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">ประเภท:</span>
+                  <span className="text-muted-foreground">ประเภท:</span>
                   <span className="ml-2">{getTypeBadge(selectedApproval.type)}</span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-gray-500">หัวข้อ:</span>
-                  <span className="ml-2 font-medium text-gray-800">
+                  <span className="text-muted-foreground">หัวข้อ:</span>
+                  <span className="ml-2 font-medium text-foreground">
                     {selectedApproval.title}
                   </span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-gray-500">รายละเอียด:</span>
-                  <span className="ml-2 text-gray-600">
+                  <span className="text-muted-foreground">รายละเอียด:</span>
+                  <span className="ml-2 text-muted-foreground">
                     {selectedApproval.description}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">วันที่ยื่น:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">วันที่ยื่น:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedApproval.createdAt}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">สถานะ:</span>
+                  <span className="text-muted-foreground">สถานะ:</span>
                   <span className="ml-2">
                     {getStatusBadge(selectedApproval.status)}
                   </span>
@@ -424,14 +424,14 @@ export default function ApprovalList() {
                 {selectedApproval.approverName && (
                   <>
                     <div>
-                      <span className="text-gray-500">ผู้อนุมัติ:</span>
-                      <span className="ml-2 text-gray-800">
+                      <span className="text-muted-foreground">ผู้อนุมัติ:</span>
+                      <span className="ml-2 text-foreground">
                         {selectedApproval.approverName}
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-500">วันที่อนุมัติ:</span>
-                      <span className="ml-2 text-gray-800">
+                      <span className="text-muted-foreground">วันที่อนุมัติ:</span>
+                      <span className="ml-2 text-foreground">
                         {selectedApproval.approvedAt}
                       </span>
                     </div>

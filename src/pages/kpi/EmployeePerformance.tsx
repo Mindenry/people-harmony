@@ -198,11 +198,11 @@ export default function EmployeePerformancePage() {
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">
+                <h1 className="text-2xl font-semibold text-foreground">
                   {i18n.language === 'th' ? 'ประเมินประสิทธิภาพพนักงาน' : 'Employee Performance Evaluation'}
                 </h1>
               </div>
-              <p className="text-gray-600 mt-1.5 text-sm">
+              <p className="text-muted-foreground mt-1.5 text-sm">
                 {i18n.language === 'th' 
                   ? 'คำนวณอัตโนมัติจากข้อมูลจริง: การเข้างาน, การลา, ค่าใช้จ่าย, OT และอื่นๆ' 
                   : 'Automatically calculated from real data: Attendance, Leave, Expenses, OT, and more'}
@@ -213,7 +213,7 @@ export default function EmployeePerformancePage() {
           <div className="flex flex-wrap items-center gap-3">
           {/* Date range selection */}
           <Select value={dateRange} onValueChange={(value: any) => setDateRange(value)}>
-            <SelectTrigger className="w-[150px] bg-white border-gray-200 shadow-sm">
+            <SelectTrigger className="w-[150px] bg-white border-border shadow-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -231,21 +231,21 @@ export default function EmployeePerformancePage() {
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-[150px] bg-white border-gray-200"
+                className="w-[150px] bg-white border-border"
               />
-              <span className="text-gray-500">-</span>
+              <span className="text-muted-foreground">-</span>
               <Input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-[150px] bg-white border-gray-200"
+                className="w-[150px] bg-white border-border"
               />
             </div>
           )}
 
           {/* Department filter */}
           <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-            <SelectTrigger className="w-[180px] bg-white border-gray-200 shadow-sm">
+            <SelectTrigger className="w-[180px] bg-white border-border shadow-sm">
               <SelectValue placeholder={i18n.language === 'th' ? 'ทุกแผนก' : 'All Departments'} />
             </SelectTrigger>
             <SelectContent>
@@ -267,10 +267,10 @@ export default function EmployeePerformancePage() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">
+                  <p className="text-sm text-muted-foreground mb-1">
                     {i18n.language === 'th' ? 'พนักงานทั้งหมด' : 'Total Employees'}
                   </p>
-                  <p className="text-3xl font-bold text-purple-600">
+                  <p className="text-3xl font-bold text-foreground">
                     {performanceData.summary.totalEmployees}
                   </p>
                 </div>
@@ -283,7 +283,7 @@ export default function EmployeePerformancePage() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">
+                    <p className="text-sm text-muted-foreground mb-1">
                       {i18n.language === 'th' ? 'คะแนนเฉลี่ย' : 'Average Score'}
                     </p>
                     <p className="text-3xl font-bold text-orange-600">
@@ -299,7 +299,7 @@ export default function EmployeePerformancePage() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">
+                    <p className="text-sm text-muted-foreground mb-1">
                       {i18n.language === 'th' ? 'เกรด A ขึ้นไป' : 'Grade A+'}
                     </p>
                     <p className="text-3xl font-bold text-green-600">
@@ -315,7 +315,7 @@ export default function EmployeePerformancePage() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">
+                  <p className="text-sm text-muted-foreground mb-1">
                     {i18n.language === 'th' ? 'เกรด S' : 'Grade S'}
                   </p>
                   <p className="text-3xl font-bold text-blue-600">
@@ -334,7 +334,7 @@ export default function EmployeePerformancePage() {
           <Card className="border-2 border-gradient-to-r from-orange-200 via-purple-200 to-orange-200 bg-white shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-purple-600" />
+              <BarChart3 className="h-5 w-5 text-foreground" />
               {i18n.language === 'th' ? 'การกระจายเกรด' : 'Grade Distribution'}
             </CardTitle>
           </CardHeader>
@@ -359,7 +359,7 @@ export default function EmployeePerformancePage() {
         {/* Search */}
         <div className="flex items-center gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground/70 h-4 w-4" />
           <Input
             placeholder={i18n.language === 'th' ? 'ค้นหาพนักงาน...' : 'Search employees...'}
             value={searchTerm}
@@ -375,7 +375,7 @@ export default function EmployeePerformancePage() {
           <CardContent className="p-8 text-center">
             <div className="flex flex-col items-center gap-4">
               <Brain className="h-12 w-12 text-purple-500 animate-pulse" />
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 {i18n.language === 'th' ? 'AI กำลังคำนวณประสิทธิภาพ...' : 'AI is calculating performance...'}
               </p>
             </div>
@@ -416,10 +416,10 @@ export default function EmployeePerformancePage() {
                       <CardTitle className="text-lg mb-1">
                         {i18n.language === 'th' ? emp.employee.nameTh : emp.employee.name}
                       </CardTitle>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-muted-foreground">
                         {emp.employee.department} • {emp.employee.position}
                       </p>
-                      <p className="text-xs text-gray-500 mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         ID: {emp.employee.employeeId}
                       </p>
                     </div>
@@ -437,7 +437,7 @@ export default function EmployeePerformancePage() {
                     <p className="text-2xl font-bold mt-2" style={{ color: GRADE_COLORS[emp.performance.grade] }}>
                       {emp.performance.overallScore}
                     </p>
-                    <p className="text-xs text-gray-500">/ 100</p>
+                    <p className="text-xs text-muted-foreground">/ 100</p>
                   </div>
                 </div>
               </CardHeader>
@@ -463,26 +463,26 @@ export default function EmployeePerformancePage() {
                 {/* Metrics */}
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-gray-400" />
-                    <span className="text-gray-600">
+                    <Clock className="h-4 w-4 text-muted-foreground/70" />
+                    <span className="text-muted-foreground">
                       {i18n.language === 'th' ? 'เข้างาน' : 'Present'}: {emp.metrics.presentCount}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <AlertCircle className="h-4 w-4 text-orange-400" />
-                    <span className="text-gray-600">
+                    <span className="text-muted-foreground">
                       {i18n.language === 'th' ? 'มาสาย' : 'Late'}: {emp.metrics.lateCount}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4 text-blue-400" />
-                    <span className="text-gray-600">
+                    <span className="text-muted-foreground">
                       {i18n.language === 'th' ? 'ลา' : 'Leave'}: {emp.metrics.leaveDays} {i18n.language === 'th' ? 'วัน' : 'days'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Zap className="h-4 w-4 text-yellow-400" />
-                    <span className="text-gray-600">
+                    <span className="text-muted-foreground">
                       OT: {emp.metrics.otHours.toFixed(1)} {i18n.language === 'th' ? 'ชม.' : 'hrs'}
                     </span>
                   </div>
@@ -493,19 +493,19 @@ export default function EmployeePerformancePage() {
                   <div className="mt-4 pt-4 border-t">
                     <div className="flex items-center gap-2 mb-2">
                       <Brain className="h-4 w-4 text-purple-500" />
-                      <span className="text-xs font-semibold text-purple-600">
+                      <span className="text-xs font-semibold text-foreground">
                         {i18n.language === 'th' ? 'ข้อมูลเชิงลึกและคำแนะนำ' : 'Insights & Recommendations'}
                       </span>
                     </div>
                     <div className="space-y-2">
                       {emp.performance.insights.slice(0, 2).map((insight, idx) => (
-                        <div key={idx} className="text-xs text-gray-700 bg-gray-50 p-2 rounded">
+                        <div key={idx} className="text-xs text-foreground bg-muted/40 p-2 rounded">
                           {insight}
                         </div>
                       ))}
                     </div>
                     {emp.performance.insights.length > 2 && (
-                      <p className="text-xs text-gray-500 mt-2 italic">
+                      <p className="text-xs text-muted-foreground mt-2 italic">
                         {i18n.language === 'th' ? `+ ${emp.performance.insights.length - 2} รายการเพิ่มเติม` : `+ ${emp.performance.insights.length - 2} more items`}
                       </p>
                     )}
@@ -522,15 +522,15 @@ export default function EmployeePerformancePage() {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Brain className="h-5 w-5 text-purple-600" />
+              <Brain className="h-5 w-5 text-foreground" />
               {i18n.language === 'th' ? 'รายละเอียดประสิทธิภาพ' : 'Performance Details'}
             </DialogTitle>
           </DialogHeader>
           {employeeDetail && (
             <div className="space-y-6">
               {/* Employee Info */}
-              <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-purple-50 to-orange-50 rounded-lg">
-                <Avatar className="h-20 w-20 border-2 border-purple-300">
+              <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
+                <Avatar className="h-20 w-20 border border-border">
                   <AvatarImage src={employeeDetail.employee.profileImage} />
                   <AvatarFallback className="text-2xl">
                     {employeeDetail.employee.name.charAt(0)}
@@ -540,7 +540,7 @@ export default function EmployeePerformancePage() {
                   <h3 className="text-xl font-bold">
                     {i18n.language === 'th' ? employeeDetail.employee.nameTh : employeeDetail.employee.name}
                   </h3>
-                  <p className="text-gray-600">
+                  <p className="text-muted-foreground">
                     {employeeDetail.employee.department} • {employeeDetail.employee.position}
                   </p>
                 </div>
@@ -593,23 +593,23 @@ export default function EmployeePerformancePage() {
                         <p className="text-2xl font-bold" style={{ color: GRADE_COLORS[month.performance.grade] }}>
                           {month.performance.overallScore}
                         </p>
-                        <p className="text-xs text-gray-500">/ 100</p>
+                        <p className="text-xs text-muted-foreground">/ 100</p>
                       </div>
                       <div className="space-y-2 text-xs">
                         <div className="flex justify-between">
-                          <span className="text-gray-600">{i18n.language === 'th' ? 'เข้างาน' : 'Present'}:</span>
+                          <span className="text-muted-foreground">{i18n.language === 'th' ? 'เข้างาน' : 'Present'}:</span>
                           <span className="font-semibold">{month.metrics.presentCount}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">{i18n.language === 'th' ? 'มาสาย' : 'Late'}:</span>
+                          <span className="text-muted-foreground">{i18n.language === 'th' ? 'มาสาย' : 'Late'}:</span>
                           <span className="font-semibold text-orange-600">{month.metrics.lateCount}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">{i18n.language === 'th' ? 'ลา' : 'Leave'}:</span>
+                          <span className="text-muted-foreground">{i18n.language === 'th' ? 'ลา' : 'Leave'}:</span>
                           <span className="font-semibold">{month.metrics.leaveDays} {i18n.language === 'th' ? 'วัน' : 'days'}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-gray-600">OT:</span>
+                          <span className="text-muted-foreground">OT:</span>
                           <span className="font-semibold text-yellow-600">{month.metrics.otHours.toFixed(1)} {i18n.language === 'th' ? 'ชม.' : 'hrs'}</span>
                         </div>
                       </div>

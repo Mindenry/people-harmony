@@ -61,6 +61,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     initAuth();
   }, []);
 
+  // เมื่อ refresh token ใช้ไม่ได้ interceptor จะยิง event นี้ เพื่อให้ UI กลับไปหน้า login
+  useEffect(() => {
+    const handleForcedLogout = () => {
+      setUser(null);
+      setToken(null);
+    };
+    window.addEventListener("auth:logout", handleForcedLogout);
+    return () => window.removeEventListener("auth:logout", handleForcedLogout);
+  }, []);
+
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
       const response = await api.post('/auth/login', { email, password });
@@ -74,6 +84,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(newToken);
       setUser(newUser);
       localStorage.setItem("tako_token", newToken);
+      if (response.data.refreshToken) {
+        localStorage.setItem("tako_refresh_token", response.data.refreshToken);
+      }
       return true;
     } catch (error: any) {
       // Check if backend rejected due to role restriction
@@ -91,9 +104,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    const refreshToken = localStorage.getItem("tako_refresh_token");
+    if (refreshToken) {
+      // เพิกถอนฝั่ง server แบบ fire-and-forget
+      api.post('/auth/logout', { refreshToken }).catch(() => undefined);
+    }
     setUser(null);
     setToken(null);
     localStorage.removeItem("tako_token");
+    localStorage.removeItem("tako_refresh_token");
   };
 
   return (

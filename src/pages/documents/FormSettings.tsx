@@ -106,34 +106,34 @@ export default function FormSettings() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+        <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1400px] mx-auto space-y-6">
                 {/* Page Header */}
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                         <Settings className="h-6 w-6 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-800">
-                        ดาวน์โหลดเอกสาร <span className="text-gray-400 mx-2">/</span>{" "}
+                    <h1 className="text-2xl font-bold text-foreground">
+                        ดาวน์โหลดเอกสาร <span className="text-muted-foreground/70 mx-2">/</span>{" "}
                         ตั้งค่าฟอร์ม
                     </h1>
                 </div>
 
                 {/* Main Content Card */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
                     <div className="p-6">
                         {/* Header with Add Button */}
                         <div className="flex items-center justify-between mb-6">
                             <div>
-                                <h2 className="text-lg font-semibold text-gray-800">
+                                <h2 className="text-lg font-semibold text-foreground">
                                     จัดการแบบฟอร์มเอกสาร
                                 </h2>
-                                <p className="text-sm text-gray-500 mt-1">
+                                <p className="text-sm text-muted-foreground mt-1">
                                     เพิ่ม แก้ไข หรือลบแบบฟอร์มเอกสารที่ใช้ในระบบ
                                 </p>
                             </div>
                             <Button
-                                className="bg-[#D97706] hover:bg-[#B45309] text-white h-10 px-4 rounded-lg shadow-sm font-medium"
+                                className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-4 rounded-lg shadow-sm font-medium"
                                 onClick={() => setIsAddingNew(true)}
                             >
                                 <Plus className="h-4 w-4 mr-2" />
@@ -144,23 +144,23 @@ export default function FormSettings() {
                         {/* Add New Form Section */}
                         {isAddingNew && (
                             <div className="mb-6 p-4 border border-orange-200 rounded-lg bg-orange-50/30">
-                                <h3 className="font-medium text-gray-800 mb-3">
+                                <h3 className="font-medium text-foreground mb-3">
                                     เพิ่มแบบฟอร์มใหม่
                                 </h3>
                                 <div className="flex items-end gap-4">
                                     <div className="flex-1">
-                                        <Label className="text-sm text-gray-600">
+                                        <Label className="text-sm text-muted-foreground">
                                             ชื่อแบบฟอร์ม
                                         </Label>
                                         <Input
                                             placeholder="ใส่ชื่อแบบฟอร์ม"
                                             value={newFormName}
                                             onChange={(e) => setNewFormName(e.target.value)}
-                                            className="mt-1 border-gray-200"
+                                            className="mt-1 border-border"
                                         />
                                     </div>
                                     <Button
-                                        className="bg-[#D97706] hover:bg-[#B45309] text-white"
+                                        className="bg-[#C2410C] hover:bg-[#9A3412] text-white"
                                         onClick={handleAddForm}
                                     >
                                         บันทึก
@@ -179,7 +179,7 @@ export default function FormSettings() {
                         {/* Templates Table */}
                         <div className="w-full overflow-auto">
                             <table className="w-full text-left border-collapse">
-                                <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold text-sm">
+                                <thead className="bg-transparent text-foreground font-semibold text-sm">
                                     <tr className="h-12 border-b border-orange-100">
                                         <th className="px-6 py-3 min-w-[300px]">ชื่อแบบฟอร์ม</th>
                                         <th className="px-6 py-3 min-w-[150px]">ประเภท</th>
@@ -201,7 +201,7 @@ export default function FormSettings() {
                                             <td className="px-6 py-3">
                                                 <div className="flex items-center gap-3">
                                                     <FileText className="h-5 w-5 text-orange-500" />
-                                                    <span className="font-medium text-gray-800">
+                                                    <span className="font-medium text-foreground">
                                                         {template.name}
                                                     </span>
                                                 </div>
@@ -212,13 +212,13 @@ export default function FormSettings() {
                                                             ? "bg-blue-100 text-blue-700"
                                                             : template.type === "tax"
                                                                 ? "bg-green-100 text-green-700"
-                                                                : "bg-gray-100 text-gray-700"
+                                                                : "bg-muted text-foreground"
                                                         }`}
                                                 >
                                                     {template.typeName}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-3 text-gray-600">
+                                            <td className="px-6 py-3 text-muted-foreground">
                                                 {template.lastModified}
                                             </td>
                                             <td className="px-6 py-3 text-center">
@@ -232,7 +232,7 @@ export default function FormSettings() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-blue-600 hover:bg-blue-50 rounded-full"
                                                         title="ดูตัวอย่าง"
                                                     >
                                                         <Eye className="h-4 w-4" />
@@ -240,7 +240,7 @@ export default function FormSettings() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-full"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-orange-600 hover:bg-orange-50 rounded-full"
                                                         title="แก้ไข"
                                                     >
                                                         <Edit className="h-4 w-4" />
@@ -248,7 +248,7 @@ export default function FormSettings() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-full"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-green-600 hover:bg-green-50 rounded-full"
                                                         title="อัปโหลด"
                                                     >
                                                         <Upload className="h-4 w-4" />
@@ -256,7 +256,7 @@ export default function FormSettings() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-red-600 hover:bg-red-50 rounded-full"
                                                         title="ลบ"
                                                         onClick={() => handleDelete(template.id)}
                                                     >
@@ -270,7 +270,7 @@ export default function FormSettings() {
                                         <tr>
                                             <td
                                                 colSpan={5}
-                                                className="px-6 py-12 text-center text-gray-500"
+                                                className="px-6 py-12 text-center text-muted-foreground"
                                             >
                                                 <div className="flex flex-col items-center gap-2">
                                                     <FileText className="h-12 w-12 text-gray-300" />
@@ -308,43 +308,43 @@ export default function FormSettings() {
                 </div>
 
                 {/* Settings Card */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
                     <div className="p-6">
-                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                        <h2 className="text-lg font-semibold text-foreground mb-4">
                             การตั้งค่าทั่วไป
                         </h2>
 
                         <div className="space-y-4">
-                            <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div className="flex items-center justify-between p-4 border border-border rounded-lg">
                                 <div>
-                                    <h3 className="font-medium text-gray-800">
+                                    <h3 className="font-medium text-foreground">
                                         เปิดใช้งานลายเซ็นอิเล็กทรอนิกส์
                                     </h3>
-                                    <p className="text-sm text-gray-500 mt-1">
+                                    <p className="text-sm text-muted-foreground mt-1">
                                         แนบลายเซ็นดิจิทัลในเอกสารที่ออกจากระบบ
                                     </p>
                                 </div>
                                 <Switch />
                             </div>
 
-                            <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div className="flex items-center justify-between p-4 border border-border rounded-lg">
                                 <div>
-                                    <h3 className="font-medium text-gray-800">
+                                    <h3 className="font-medium text-foreground">
                                         เก็บประวัติการออกเอกสาร
                                     </h3>
-                                    <p className="text-sm text-gray-500 mt-1">
+                                    <p className="text-sm text-muted-foreground mt-1">
                                         บันทึกประวัติทุกครั้งที่มีการออกเอกสาร
                                     </p>
                                 </div>
                                 <Switch defaultChecked />
                             </div>
 
-                            <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div className="flex items-center justify-between p-4 border border-border rounded-lg">
                                 <div>
-                                    <h3 className="font-medium text-gray-800">
+                                    <h3 className="font-medium text-foreground">
                                         แจ้งเตือนเมื่อมีการขอเอกสาร
                                     </h3>
-                                    <p className="text-sm text-gray-500 mt-1">
+                                    <p className="text-sm text-muted-foreground mt-1">
                                         ส่งการแจ้งเตือนไปยังผู้ดูแลระบบเมื่อพนักงานขอเอกสาร
                                     </p>
                                 </div>

@@ -8,10 +8,17 @@ i18n
     .use(LanguageDetector)
     .use(initReactI18next)
     .init({
-        fallbackLng: 'en',
+        // ผลิตภัณฑ์ทำเพื่อบริษัทไทย — เริ่มต้นเป็นภาษาไทยเสมอ เว้นแต่ผู้ใช้เลือกเอง
+        fallbackLng: 'th',
+        supportedLngs: ['th', 'en'],
+        detection: {
+            order: ['localStorage'],
+            caches: ['localStorage'],
+            lookupLocalStorage: 'i18nextLng',
+        },
         debug: false,
         interpolation: {
-            escapeValue: false, // not needed for react as it escapes by default
+            escapeValue: false,
         },
         backend: {
             loadPath: '/locales/{{lng}}/translation.json',
@@ -19,3 +26,13 @@ i18n
     });
 
 export default i18n;
+
+// ให้ <html lang> ตรงกับภาษาที่ใช้จริง (a11y + การตัดคำ)
+const syncDocumentLanguage = (language: string) => {
+    if (typeof document !== 'undefined') {
+        document.documentElement.lang = language;
+    }
+};
+
+i18n.on('languageChanged', syncDocumentLanguage);
+syncDocumentLanguage(i18n.language || 'th');

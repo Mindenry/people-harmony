@@ -50,7 +50,7 @@ export default function OriginalPhotos() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
         
         {/* Page Header */}
@@ -60,24 +60,24 @@ export default function OriginalPhotos() {
                 <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
                     <Camera className="h-6 w-6 text-white" />
                 </div>
-                <h1 className="text-2xl font-bold text-gray-800">
-                    จัดการข้อมูลลงเวลา <span className="text-gray-400 mx-2">/</span> แก้ไขภาพต้นฉบับ
+                <h1 className="text-2xl font-bold text-foreground">
+                    จัดการข้อมูลลงเวลา <span className="text-muted-foreground/70 mx-2">/</span> แก้ไขภาพต้นฉบับ
                 </h1>
             </div>
         </div>
 
         {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[600px]">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden flex flex-col min-h-[600px]">
             
             {/* Search Section */}
             <div className="p-6">
                  <div className="relative w-full">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                     <Input
                         placeholder="ค้นหา ชื่อ-นามสกุล,รหัสพนักงาน,ตำแหน่ง"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10 h-11 border-gray-200 bg-gray-50/20 focus:bg-white rounded-lg w-full"
+                        className="pl-10 h-11 border-border bg-muted/40/20 focus:bg-white rounded-lg w-full"
                     />
                 </div>
             </div>
@@ -85,7 +85,7 @@ export default function OriginalPhotos() {
             {/* Table */}
             <div className="flex-1 w-full overflow-auto">
                 <table className="w-full text-left border-collapse">
-                    <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10 text-sm">
+                    <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10 text-sm">
                         <tr className="h-12 border-b border-orange-100">
                              <th className="px-6 py-3 w-[15%]">รหัสพนักงาน</th>
                              <th className="px-6 py-3 w-[20%]">ชื่อ-นามสกุล</th>
@@ -98,10 +98,10 @@ export default function OriginalPhotos() {
                     <tbody className="divide-y divide-gray-100 bg-white text-sm">
                         {filteredRecords.map((item) => (
                             <tr key={item.id} className="hover:bg-orange-50/30 transition-colors h-14 group">
-                                <td className="px-6 py-3 text-gray-600 font-mono">{item.employeeId}</td>
-                                <td className="px-6 py-3 font-medium text-gray-800">{item.name}</td>
-                                <td className="px-6 py-3 text-gray-600">{item.company}</td>
-                                <td className="px-6 py-3 text-gray-600">{item.position}</td>
+                                <td className="px-6 py-3 text-muted-foreground font-mono">{item.employeeId}</td>
+                                <td className="px-6 py-3 font-medium text-foreground">{item.name}</td>
+                                <td className="px-6 py-3 text-muted-foreground">{item.company}</td>
+                                <td className="px-6 py-3 text-muted-foreground">{item.position}</td>
                                 <td className="px-6 py-3 text-gray-900">{item.group}</td>
                                 <td className="px-6 py-3">
                                     <div className="flex items-center justify-center gap-4">
@@ -123,11 +123,11 @@ export default function OriginalPhotos() {
             </div>
 
             {/* Pagination */}
-            <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-                 <div className="flex items-center gap-2 text-sm text-gray-600 pl-2">
+            <div className="p-4 border-t border-border flex items-center justify-between bg-white">
+                 <div className="flex items-center gap-2 text-sm text-muted-foreground pl-2">
                     <span>แสดงผลทีละ (หน้า)</span>
                     <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
-                        <SelectTrigger className="w-[70px] h-8 border-gray-200 bg-white">
+                        <SelectTrigger className="w-[70px] h-8 border-border bg-white">
                             <SelectValue placeholder="10" />
                         </SelectTrigger>
                         <SelectContent>
@@ -139,13 +139,13 @@ export default function OriginalPhotos() {
                  </div>
 
                  <div className="flex items-center gap-1 pr-2">
-                     <Button variant="ghost" size="icon" className="h-8 w-8 text-gray-400 hover:text-orange-600 disabled:opacity-50" disabled>
+                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70 hover:text-orange-600 disabled:opacity-50" disabled>
                          <ChevronLeft className="h-4 w-4" />
                      </Button>
                      <div className="flex items-center gap-1">
-                         <Button variant="default" className="h-8 w-8 bg-[#D97706] hover:bg-[#B45309] text-white p-0 text-xs rounded-md shadow-sm">1</Button>
-                         <Button variant="ghost" className="h-8 w-8 text-gray-600 hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">2</Button>
-                         <Button variant="ghost" className="h-8 w-8 text-gray-600 hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">3</Button>
+                         <Button variant="default" className="h-8 w-8 bg-[#C2410C] hover:bg-[#9A3412] text-white p-0 text-xs rounded-md shadow-sm">1</Button>
+                         <Button variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">2</Button>
+                         <Button variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">3</Button>
                      </div>
                      <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600 hover:bg-orange-50">
                          <ChevronRight className="h-4 w-4" />

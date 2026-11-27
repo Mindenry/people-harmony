@@ -309,7 +309,7 @@ export default function ExpensePage() {
       case 'APPROVED': 
         return <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded">อนุมัติแล้ว</span>;
       case 'REJECTED': 
-        return <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded">ปฏิเสธ</span>;
+        return <span className="px-2 py-1 text-xs font-medium bg-muted text-foreground rounded">ปฏิเสธ</span>;
       case 'PAID': 
         return <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded">จ่ายเงินแล้ว</span>;
       default: 
@@ -367,7 +367,7 @@ export default function ExpensePage() {
   const pendingCount = pendingApprovals.length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-4 sm:p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-4 sm:p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
         
         {/* Page Header */}
@@ -377,7 +377,7 @@ export default function ExpensePage() {
               <ReceiptIcon className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground">
                 {t('expense.title', 'การจัดการค่าใช้จ่าย')}
               </h1>
               {isManager && pendingCount > 0 && (
@@ -400,41 +400,41 @@ export default function ExpensePage() {
         {/* Stats Cards */}
         {activeTab === "my-requests" && stats && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="bg-white rounded-xl shadow-sm border border-border p-4">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-orange-100 rounded-lg">
                   <Clock className="h-6 w-6 text-orange-600" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm text-gray-600 font-medium">รอดำเนินการ</p>
-                  <p className="text-xl sm:text-2xl font-bold text-gray-800">{stats?.pendingCount || 0}</p>
-                  <p className="text-xs text-gray-500">{(stats?.pendingAmount || 0).toLocaleString()} ฿</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">รอดำเนินการ</p>
+                  <p className="text-xl sm:text-2xl font-bold text-foreground">{stats?.pendingCount || 0}</p>
+                  <p className="text-xs text-muted-foreground">{(stats?.pendingAmount || 0).toLocaleString()} ฿</p>
                 </div>
               </div>
             </div>
             
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="bg-white rounded-xl shadow-sm border border-border p-4">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-orange-100 rounded-lg">
                   <CheckCircle className="h-6 w-6 text-orange-600" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm text-gray-600 font-medium">อนุมัติแล้ว</p>
-                  <p className="text-xl sm:text-2xl font-bold text-gray-800">{stats?.approvedCount || 0}</p>
-                  <p className="text-xs text-gray-500">{(stats?.approvedAmount || 0).toLocaleString()} ฿</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">อนุมัติแล้ว</p>
+                  <p className="text-xl sm:text-2xl font-bold text-foreground">{stats?.approvedCount || 0}</p>
+                  <p className="text-xs text-muted-foreground">{(stats?.approvedAmount || 0).toLocaleString()} ฿</p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+            <div className="bg-white rounded-xl shadow-sm border border-border p-4">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-orange-100 rounded-lg">
                   <CreditCard className="h-6 w-6 text-orange-600" />
                 </div>
                 <div>
-                  <p className="text-xs sm:text-sm text-gray-600 font-medium">จ่ายแล้ว (เดือนนี้)</p>
-                  <p className="text-xl sm:text-2xl font-bold text-gray-800">{stats?.paidCount || 0}</p>
-                  <p className="text-xs text-gray-500">{(stats?.paidAmount || 0).toLocaleString()} ฿</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium">จ่ายแล้ว (เดือนนี้)</p>
+                  <p className="text-xl sm:text-2xl font-bold text-foreground">{stats?.paidCount || 0}</p>
+                  <p className="text-xs text-muted-foreground">{(stats?.paidAmount || 0).toLocaleString()} ฿</p>
                 </div>
               </div>
             </div>
@@ -445,41 +445,41 @@ export default function ExpensePage() {
         {isManager && activeTab === "approvals" && adminStats && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+              <div className="bg-white rounded-xl shadow-sm border border-border p-4">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-orange-100 rounded-lg">
                     <Clock className="h-6 w-6 text-orange-600" />
                   </div>
                   <div>
-                    <p className="text-xs sm:text-sm text-gray-600 font-medium">รออนุมัติ</p>
-                    <p className="text-xl sm:text-2xl font-bold text-gray-800">{adminStats.pendingCount}</p>
-                    <p className="text-xs text-gray-500">{adminStats.pendingAmount.toLocaleString()} ฿</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">รออนุมัติ</p>
+                    <p className="text-xl sm:text-2xl font-bold text-foreground">{adminStats.pendingCount}</p>
+                    <p className="text-xs text-muted-foreground">{adminStats.pendingAmount.toLocaleString()} ฿</p>
                   </div>
                 </div>
               </div>
               
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+              <div className="bg-white rounded-xl shadow-sm border border-border p-4">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-orange-100 rounded-lg">
                     <CheckCircle className="h-6 w-6 text-orange-600" />
                   </div>
                   <div>
-                    <p className="text-xs sm:text-sm text-gray-600 font-medium">อนุมัติแล้ว (รอจ่าย)</p>
-                    <p className="text-xl sm:text-2xl font-bold text-gray-800">{adminStats.approvedCount}</p>
-                    <p className="text-xs text-gray-500">{adminStats.approvedAmount.toLocaleString()} ฿</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">อนุมัติแล้ว (รอจ่าย)</p>
+                    <p className="text-xl sm:text-2xl font-bold text-foreground">{adminStats.approvedCount}</p>
+                    <p className="text-xs text-muted-foreground">{adminStats.approvedAmount.toLocaleString()} ฿</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+              <div className="bg-white rounded-xl shadow-sm border border-border p-4">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-orange-100 rounded-lg">
                     <CreditCard className="h-6 w-6 text-orange-600" />
                   </div>
                   <div>
-                    <p className="text-xs sm:text-sm text-gray-600 font-medium">จ่ายแล้ว</p>
-                    <p className="text-xl sm:text-2xl font-bold text-gray-800">{adminStats.paidCount}</p>
-                    <p className="text-xs text-gray-500">{adminStats.paidAmount.toLocaleString()} ฿</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground font-medium">จ่ายแล้ว</p>
+                    <p className="text-xl sm:text-2xl font-bold text-foreground">{adminStats.paidCount}</p>
+                    <p className="text-xs text-muted-foreground">{adminStats.paidAmount.toLocaleString()} ฿</p>
                   </div>
                 </div>
               </div>
@@ -491,7 +491,7 @@ export default function ExpensePage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-gray-900">มี {approvedWaitingPayment.length} รายการที่อนุมัติแล้วรอจ่ายเงิน</p>
-                    <p className="text-sm text-gray-600 mt-1">
+                    <p className="text-sm text-muted-foreground mt-1">
                       ยอดรวม: <span className="font-bold text-orange-600">
                         {approvedWaitingPayment.reduce((sum, exp) => sum + exp.amount, 0).toLocaleString()} ฿
                       </span>
@@ -514,19 +514,19 @@ export default function ExpensePage() {
         )}
 
         {/* Main Content */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[600px] flex flex-col">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[600px] flex flex-col">
           
           {/* Tabs & Filters */}
-          <div className="p-4 sm:p-6 border-b border-gray-100 bg-white">
+          <div className="p-4 sm:p-6 border-b border-border bg-white">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
               {isManager && (
-                <div className="flex gap-2 bg-gray-100/80 p-1 rounded-lg">
+                <div className="flex gap-2 bg-muted/80 p-1 rounded-lg">
                   <button
                     onClick={() => handleTabChange("my-requests")}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
                       activeTab === "my-requests"
                         ? "bg-white text-orange-600 shadow-sm"
-                        : "text-gray-600 hover:text-gray-800"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     รายการของฉัน
@@ -536,7 +536,7 @@ export default function ExpensePage() {
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all relative ${
                       activeTab === "approvals"
                         ? "bg-white text-orange-600 shadow-sm"
-                        : "text-gray-600 hover:text-gray-800"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     อนุมัติ & จ่ายเงิน
@@ -551,7 +551,7 @@ export default function ExpensePage() {
 
               <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                 <div className="relative flex-1 min-w-[200px] sm:min-w-[300px]">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                   <Input 
                     placeholder={isManager && activeTab === "approvals" ? "ค้นหา ชื่อ-นามสกุล, รายละเอียด" : "ค้นหา รายละเอียด, หมวดหมู่"} 
                     value={searchTerm}
@@ -559,14 +559,14 @@ export default function ExpensePage() {
                       setSearchTerm(e.target.value);
                       setCurrentPage(1);
                     }}
-                    className="pl-10 h-10 sm:h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg"
+                    className="pl-10 h-10 sm:h-11 border-border bg-muted/40 focus:bg-white rounded-lg"
                   />
                 </div>
                 <Select value={statusFilter} onValueChange={(value) => {
                   setStatusFilter(value);
                   setCurrentPage(1);
                 }}>
-                  <SelectTrigger className="w-full sm:w-[180px] h-10 sm:h-11 border-gray-200">
+                  <SelectTrigger className="w-full sm:w-[180px] h-10 sm:h-11 border-border">
                     <SelectValue placeholder="ทุกสถานะ" />
                   </SelectTrigger>
                   <SelectContent>
@@ -577,7 +577,7 @@ export default function ExpensePage() {
                     <SelectItem value="REJECTED">ปฏิเสธ</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button variant="outline" className="h-10 sm:h-11 border-gray-200">
+                <Button variant="outline" className="h-10 sm:h-11 border-border">
                   <Download className="h-4 w-4 mr-2" />
                   <span className="hidden sm:inline">ดาวน์โหลด</span>
                 </Button>
@@ -588,13 +588,13 @@ export default function ExpensePage() {
           {/* Table */}
           <div className="flex-1 w-full overflow-auto">
             {(activeTab === "my-requests" && isLoadingMyExpenses) || (activeTab === "approvals" && isLoadingAll) ? (
-              <div className="py-16 text-center text-gray-500">
+              <div className="py-16 text-center text-muted-foreground">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
                 <p className="font-medium">กำลังโหลดข้อมูล...</p>
               </div>
             ) : (
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+                <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                   <tr className="h-12 border-b border-orange-100">
                     <th className="px-4 sm:px-6 py-3 w-[5%] text-sm">#</th>
                     {isManager && activeTab === "approvals" && (
@@ -611,12 +611,12 @@ export default function ExpensePage() {
                 <tbody className="divide-y divide-gray-100 bg-white">
                   {paginatedExpenses.length === 0 ? (
                     <tr>
-                      <td colSpan={isManager && activeTab === "approvals" ? 8 : 7} className="px-6 py-12 text-center text-gray-500">
+                      <td colSpan={isManager && activeTab === "approvals" ? 8 : 7} className="px-6 py-12 text-center text-muted-foreground">
                         <div className="flex flex-col items-center gap-2">
                           <ReceiptIcon className="h-12 w-12 text-gray-300" />
                           <p className="font-medium">ไม่มีข้อมูล</p>
                           {activeTab === "my-requests" && (
-                            <p className="text-sm text-gray-400">เริ่มต้นด้วยการสร้างคำขอเบิกค่าใช้จ่ายใหม่</p>
+                            <p className="text-sm text-muted-foreground/70">เริ่มต้นด้วยการสร้างคำขอเบิกค่าใช้จ่ายใหม่</p>
                           )}
                         </div>
                       </td>
@@ -624,7 +624,7 @@ export default function ExpensePage() {
                   ) : (
                     paginatedExpenses.map((expense, index) => (
                       <tr key={expense.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
-                        <td className="px-4 sm:px-6 py-3 text-gray-500">{(currentPage - 1) * perPage + index + 1}</td>
+                        <td className="px-4 sm:px-6 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
                         {isManager && activeTab === "approvals" && (
                           <td className="px-4 sm:px-6 py-3">
                             <div className="flex items-center gap-2">
@@ -635,21 +635,21 @@ export default function ExpensePage() {
                                 </AvatarFallback>
                               </Avatar>
                               <div className="min-w-0">
-                                <p className="font-medium text-gray-800 truncate">{expense.user?.firstName} {expense.user?.lastName}</p>
-                                <p className="text-[10px] text-gray-400 truncate">{expense.user?.employeeId}</p>
+                                <p className="font-medium text-foreground truncate">{expense.user?.firstName} {expense.user?.lastName}</p>
+                                <p className="text-[10px] text-muted-foreground/70 truncate">{expense.user?.employeeId}</p>
                               </div>
                             </div>
                           </td>
                         )}
-                        <td className="px-4 sm:px-6 py-3 text-gray-600">{new Date(expense.date).toLocaleDateString('th-TH')}</td>
-                        <td className="px-4 sm:px-6 py-3 text-gray-600 hidden md:table-cell">{getCategoryLabel(expense.category)}</td>
-                        <td className="px-4 sm:px-6 py-3 text-gray-700 max-w-[200px] truncate">{expense.description || "-"}</td>
+                        <td className="px-4 sm:px-6 py-3 text-muted-foreground">{new Date(expense.date).toLocaleDateString('th-TH')}</td>
+                        <td className="px-4 sm:px-6 py-3 text-muted-foreground hidden md:table-cell">{getCategoryLabel(expense.category)}</td>
+                        <td className="px-4 sm:px-6 py-3 text-foreground max-w-[200px] truncate">{expense.description || "-"}</td>
                         <td className="px-4 sm:px-6 py-3 text-right font-semibold text-gray-900">{expense.amount.toLocaleString()} ฿</td>
                         <td className="px-4 sm:px-6 py-3">
                           <div className="flex flex-col gap-1">
                             {getStatusBadge(expense.status)}
                             {expense.status === 'PAID' && expense.paymentMethod && (
-                              <span className="text-[10px] text-gray-500">
+                              <span className="text-[10px] text-muted-foreground">
                                 {expense.paymentMethod === 'TRANSFER' ? 'โอนเงิน' :
                                  expense.paymentMethod === 'CASH' ? 'เงินสด' :
                                  expense.paymentMethod === 'CHEQUE' ? 'เช็ค' : 'อื่นๆ'}
@@ -665,7 +665,7 @@ export default function ExpensePage() {
                                   <Button 
                                     variant="outline" 
                                     size="icon" 
-                                    className="h-8 w-8 rounded-full border-gray-200 text-gray-500 hover:bg-gray-50" 
+                                    className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40" 
                                     onClick={() => {
                                       setSelectedExpense(expense);
                                       setIsViewDetailOpen(true);
@@ -703,7 +703,7 @@ export default function ExpensePage() {
                                       <Button 
                                         variant="outline" 
                                         size="icon" 
-                                        className="h-8 w-8 rounded-full border-gray-200 text-gray-600 hover:bg-gray-50" 
+                                        className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40" 
                                         onClick={() => {
                                           setSelectedExpense(expense);
                                           setRejectDialogOpen(true);
@@ -743,10 +743,10 @@ export default function ExpensePage() {
                                       <Button 
                                         variant="outline" 
                                         size="icon" 
-                                        className={`h-8 w-8 rounded-full border-gray-200 hover:bg-gray-50 ${
+                                        className={`h-8 w-8 rounded-full border-border hover:bg-muted/40 ${
                                           selectedExpensesForBatch.includes(expense.id) 
                                             ? 'bg-orange-50 border-orange-300 text-orange-600' 
-                                            : 'text-gray-500'
+                                            : 'text-muted-foreground'
                                         }`}
                                         onClick={() => {
                                           if (selectedExpensesForBatch.includes(expense.id)) {
@@ -779,14 +779,14 @@ export default function ExpensePage() {
           </div>
 
           {/* Pagination */}
-          <div className="p-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>แสดงผลทีละ</span>
               <Select value={itemsPerPage} onValueChange={(value) => {
                 setItemsPerPage(value);
                 setCurrentPage(1);
               }}>
-                <SelectTrigger className="w-[70px] h-8 border-gray-200">
+                <SelectTrigger className="w-[70px] h-8 border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -795,13 +795,13 @@ export default function ExpensePage() {
                   <SelectItem value="50">50</SelectItem>
                 </SelectContent>
               </Select>
-              <span className="text-gray-400">({filteredExpenses.length} รายการ)</span>
+              <span className="text-muted-foreground/70">({filteredExpenses.length} รายการ)</span>
             </div>
             <div className="flex items-center gap-1">
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="h-8 w-8 text-gray-400" 
+                className="h-8 w-8 text-muted-foreground/70" 
                 disabled={currentPage === 1} 
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               >
@@ -825,7 +825,7 @@ export default function ExpensePage() {
                     className={`h-8 w-8 p-0 text-xs rounded-md ${
                       currentPage === page 
                         ? "bg-orange-600 hover:bg-orange-700 text-white" 
-                        : "text-gray-600 hover:bg-orange-50"
+                        : "text-muted-foreground hover:bg-orange-50"
                     }`} 
                     onClick={() => setCurrentPage(page)}
                   >
@@ -859,7 +859,7 @@ export default function ExpensePage() {
           <div className="space-y-4 sm:space-y-6 py-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-gray-700 font-semibold text-sm">จำนวนเงิน (บาท) *</Label>
+                <Label className="text-foreground font-semibold text-sm">จำนวนเงิน (บาท) *</Label>
                 <div className="relative">
                   <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-orange-500" />
                   <Input 
@@ -867,7 +867,7 @@ export default function ExpensePage() {
                     placeholder="0.00" 
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="pl-10 h-10 sm:h-12 border-gray-200 focus:border-orange-500 focus:ring-orange-500/20"
+                    className="pl-10 h-10 sm:h-12 border-border focus:border-orange-500 focus:ring-orange-500/20"
                   />
                   {ocrResult?.amount && (
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-green-600 font-medium">
@@ -877,9 +877,9 @@ export default function ExpensePage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-gray-700 font-semibold text-sm">หมวดหมู่ *</Label>
+                <Label className="text-foreground font-semibold text-sm">หมวดหมู่ *</Label>
                 <Select value={category} onValueChange={setCategory}>
-                  <SelectTrigger className="h-10 sm:h-12 border-gray-200">
+                  <SelectTrigger className="h-10 sm:h-12 border-border">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -894,14 +894,14 @@ export default function ExpensePage() {
             </div>
             
             <div className="space-y-2">
-              <Label className="text-gray-700 font-semibold text-sm">วันที่ในใบเสร็จ *</Label>
+              <Label className="text-foreground font-semibold text-sm">วันที่ในใบเสร็จ *</Label>
               <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                 <Input 
                   type="date" 
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="pl-10 h-10 sm:h-12 border-gray-200" 
+                  className="pl-10 h-10 sm:h-12 border-border" 
                 />
                 {ocrResult?.date && (
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-green-600 font-medium">
@@ -912,17 +912,17 @@ export default function ExpensePage() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-gray-700 font-semibold text-sm">รายละเอียด/เหตุผล *</Label>
+              <Label className="text-foreground font-semibold text-sm">รายละเอียด/เหตุผล *</Label>
               <Textarea 
                 placeholder="ระบุวัตถุประสงค์ให้ชัดเจน..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="resize-none border-gray-200 focus:border-orange-500 focus:ring-orange-500/20 h-24 sm:h-28"
+                className="resize-none border-border focus:border-orange-500 focus:ring-orange-500/20 h-24 sm:h-28"
               />
             </div>
 
             <div className="space-y-3">
-              <Label className="text-gray-700 font-semibold text-sm">หลักฐาน (ถ้ามี)</Label>
+              <Label className="text-foreground font-semibold text-sm">หลักฐาน (ถ้ามี)</Label>
               
               {/* ปุ่มถ่ายรูปและอัปโหลด */}
               <div className="flex gap-2">
@@ -939,7 +939,7 @@ export default function ExpensePage() {
                     className={`cursor-pointer flex items-center justify-center h-12 border-2 border-dashed rounded-lg transition-all ${
                       isScanning 
                         ? 'border-orange-300 bg-orange-50' 
-                        : 'border-gray-200 hover:border-orange-400 hover:bg-orange-50/30'
+                        : 'border-border hover:border-orange-400 hover:bg-orange-50/30'
                     }`}
                   >
                     {isScanning ? (
@@ -949,8 +949,8 @@ export default function ExpensePage() {
                       </>
                     ) : (
                       <>
-                        <Upload className="h-4 w-4 mr-2 text-gray-500" />
-                        <span className="text-sm font-medium text-gray-700">
+                        <Upload className="h-4 w-4 mr-2 text-muted-foreground" />
+                        <span className="text-sm font-medium text-foreground">
                           อัปโหลดรูปภาพ
                         </span>
                       </>
@@ -991,11 +991,11 @@ export default function ExpensePage() {
               
               {/* แสดง preview รูปภาพ */}
               {receiptPreview && (
-                <div className="relative border border-gray-200 rounded-lg overflow-hidden">
+                <div className="relative border border-border rounded-lg overflow-hidden">
                   <img 
                     src={receiptPreview} 
                     alt="Receipt preview" 
-                    className="w-full h-auto max-h-64 object-contain bg-gray-50"
+                    className="w-full h-auto max-h-64 object-contain bg-muted/40"
                   />
                   <Button 
                     variant="ghost" 
@@ -1058,24 +1058,24 @@ export default function ExpensePage() {
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-500">สถานะ:</span>
+                  <span className="text-muted-foreground">สถานะ:</span>
                   <div className="mt-1">{getStatusBadge(selectedExpense.status)}</div>
                 </div>
                 <div>
-                  <span className="text-gray-500">จำนวนเงิน:</span>
+                  <span className="text-muted-foreground">จำนวนเงิน:</span>
                   <p className="mt-1 font-bold text-lg text-gray-900">{selectedExpense.amount.toLocaleString()} ฿</p>
                 </div>
                 <div>
-                  <span className="text-gray-500">วันที่:</span>
+                  <span className="text-muted-foreground">วันที่:</span>
                   <p className="mt-1 font-medium">{new Date(selectedExpense.date).toLocaleDateString('th-TH')}</p>
                 </div>
                 <div>
-                  <span className="text-gray-500">หมวดหมู่:</span>
+                  <span className="text-muted-foreground">หมวดหมู่:</span>
                   <p className="mt-1 font-medium">{getCategoryLabel(selectedExpense.category)}</p>
                 </div>
                 {isManager && activeTab === "approvals" && (
                   <div className="col-span-2">
-                    <span className="text-gray-500">ผู้ทำรายการ:</span>
+                    <span className="text-muted-foreground">ผู้ทำรายการ:</span>
                     <div className="mt-1 flex items-center gap-2">
                       <Avatar className="h-8 w-8">
                         <AvatarImage src={selectedExpense.user?.profileImage} />
@@ -1085,18 +1085,18 @@ export default function ExpensePage() {
                       </Avatar>
                       <div>
                         <p className="font-medium">{selectedExpense.user?.firstName} {selectedExpense.user?.lastName}</p>
-                        <p className="text-xs text-gray-400">{selectedExpense.user?.employeeId}</p>
+                        <p className="text-xs text-muted-foreground/70">{selectedExpense.user?.employeeId}</p>
                       </div>
                     </div>
                   </div>
                 )}
                 <div className="col-span-2">
-                  <span className="text-gray-500">รายละเอียด:</span>
+                  <span className="text-muted-foreground">รายละเอียด:</span>
                   <p className="mt-1 font-medium">{selectedExpense.description || "-"}</p>
                 </div>
                 {selectedExpense.receiptUrl && (
                   <div className="col-span-2">
-                    <span className="text-gray-500">หลักฐาน:</span>
+                    <span className="text-muted-foreground">หลักฐาน:</span>
                     <div className="mt-1">
                       <a 
                         href={`${import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5001'}${selectedExpense.receiptUrl}`} 
@@ -1114,13 +1114,13 @@ export default function ExpensePage() {
                 {/* Payment Information - Show if status is PAID */}
                 {selectedExpense.status === 'PAID' && (
                   <div className="col-span-2 border-t pt-4 mt-2">
-                    <p className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <p className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                       <CreditCard className="h-4 w-4 text-orange-600" />
                       ข้อมูลการจ่ายเงิน
                     </p>
                     <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-gray-600">วิธีการจ่ายเงิน:</span>
+                        <span className="text-sm text-muted-foreground">วิธีการจ่ายเงิน:</span>
                         <span className="font-semibold text-gray-900">
                           {selectedExpense.paymentMethod === 'TRANSFER' ? 'โอนเงินผ่านธนาคาร' :
                            selectedExpense.paymentMethod === 'CASH' ? 'เงินสด' :
@@ -1131,7 +1131,7 @@ export default function ExpensePage() {
                       </div>
                       {selectedExpense.paidAt && (
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-600">วันที่จ่ายเงิน:</span>
+                          <span className="text-sm text-muted-foreground">วันที่จ่ายเงิน:</span>
                           <span className="font-medium text-gray-900">
                             {new Date(selectedExpense.paidAt).toLocaleDateString('th-TH', {
                               year: 'numeric',
@@ -1145,7 +1145,7 @@ export default function ExpensePage() {
                       )}
                       {selectedExpense.paymentNote && (
                         <div className="flex items-start justify-between pt-2 border-t border-green-200">
-                          <span className="text-sm text-gray-600">หมายเหตุ:</span>
+                          <span className="text-sm text-muted-foreground">หมายเหตุ:</span>
                           <span className="font-medium text-gray-900 text-sm text-right max-w-[60%]">
                             {selectedExpense.paymentNote}
                           </span>
@@ -1189,7 +1189,7 @@ export default function ExpensePage() {
       <AlertDialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-gray-700">ยืนยันการปฏิเสธ</AlertDialogTitle>
+            <AlertDialogTitle className="text-foreground">ยืนยันการปฏิเสธ</AlertDialogTitle>
             <AlertDialogDescription>
               คุณต้องการปฏิเสธค่าใช้จ่ายของ {selectedExpense?.user?.firstName} {selectedExpense?.user?.lastName} จำนวน {selectedExpense?.amount.toLocaleString()} ฿ หรือไม่?
             </AlertDialogDescription>
@@ -1220,15 +1220,15 @@ export default function ExpensePage() {
             <div className="space-y-4 py-4">
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm text-gray-600">ผู้รับเงิน:</span>
+                  <span className="text-sm text-muted-foreground">ผู้รับเงิน:</span>
                   <span className="font-semibold text-gray-900">{selectedExpense.user?.firstName} {selectedExpense.user?.lastName}</span>
                 </div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm text-gray-600">จำนวนเงิน:</span>
+                  <span className="text-sm text-muted-foreground">จำนวนเงิน:</span>
                   <span className="font-bold text-lg text-orange-600">{selectedExpense.amount.toLocaleString()} ฿</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">รายละเอียด:</span>
+                  <span className="text-sm text-muted-foreground">รายละเอียด:</span>
                   <span className="font-medium text-gray-900 text-sm">{selectedExpense.description || "-"}</span>
                 </div>
               </div>
@@ -1259,9 +1259,9 @@ export default function ExpensePage() {
                   />
                 </div>
 
-                <div className="bg-gray-50 rounded-lg p-3">
+                <div className="bg-muted/40 rounded-lg p-3">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">วันที่จ่ายเงิน:</span>
+                    <span className="text-muted-foreground">วันที่จ่ายเงิน:</span>
                     <span className="font-medium">{new Date().toLocaleDateString('th-TH', { 
                       year: 'numeric', 
                       month: 'long', 
@@ -1311,11 +1311,11 @@ export default function ExpensePage() {
           <div className="space-y-4 py-4">
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-600">จำนวนรายการ:</span>
+                <span className="text-sm text-muted-foreground">จำนวนรายการ:</span>
                 <span className="font-semibold">{selectedExpensesForBatch.length} รายการ</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600">ยอดรวม:</span>
+                <span className="text-sm text-muted-foreground">ยอดรวม:</span>
                 <span className="font-bold text-lg text-orange-600">
                   {approvedWaitingPayment
                     .filter(exp => selectedExpensesForBatch.includes(exp.id))
@@ -1332,7 +1332,7 @@ export default function ExpensePage() {
                   <div key={expense.id} className="p-3 border-b last:border-b-0 flex items-center justify-between">
                     <div>
                       <p className="font-medium text-sm">{expense.user?.firstName} {expense.user?.lastName}</p>
-                      <p className="text-xs text-gray-500">{expense.description}</p>
+                      <p className="text-xs text-muted-foreground">{expense.description}</p>
                     </div>
                     <p className="font-semibold">{expense.amount.toLocaleString()} ฿</p>
                   </div>

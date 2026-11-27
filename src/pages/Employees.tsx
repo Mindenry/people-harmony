@@ -127,6 +127,14 @@ export default function Employees() {
     salary: 0,
     status: "Active" as Employee["status"],
     joinDate: new Date().toISOString().split("T")[0],
+    // ข้อมูลภาษี
+    citizenId: "",
+    taxSpouse: false,
+    taxChildren: 0,
+    taxParents: 0,
+    lifeInsurance: 0,
+    healthInsurance: 0,
+    mortgageInterest: 0,
   });
 
 
@@ -163,6 +171,13 @@ export default function Employees() {
       salary: employee.salary || 0,
       status: employee.status || "Active",
       joinDate: employee.joinDate || new Date().toISOString().split("T")[0],
+      citizenId: employee.citizenId || "",
+      taxSpouse: employee.taxSpouse ?? false,
+      taxChildren: employee.taxChildren ?? 0,
+      taxParents: employee.taxParents ?? 0,
+      lifeInsurance: employee.lifeInsurance ?? 0,
+      healthInsurance: employee.healthInsurance ?? 0,
+      mortgageInterest: employee.mortgageInterest ?? 0,
     });
     setDialogMode("edit");
   };
@@ -203,7 +218,15 @@ export default function Employees() {
       baseSalary: formData.salary,
       role: "EMPLOYEE",   // Default
       startDate: formData.joinDate,
-      status: formData.status
+      status: formData.status,
+      // ข้อมูลภาษี (ภ.ง.ด.1)
+      citizenId: formData.citizenId || undefined,
+      taxSpouse: formData.taxSpouse,
+      taxChildren: formData.taxChildren,
+      taxParents: formData.taxParents,
+      lifeInsurance: formData.lifeInsurance,
+      healthInsurance: formData.healthInsurance,
+      mortgageInterest: formData.mortgageInterest,
     };
 
     if (dialogMode === "add") {
@@ -237,7 +260,7 @@ export default function Employees() {
       case "Probation":
         return <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-700 rounded">{t('employees.status.probation')}</span>;
       case "Resigned":
-        return <span className="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded">{t('employees.status.resigned')}</span>;
+        return <span className="px-2 py-1 text-xs font-medium bg-muted text-foreground rounded">{t('employees.status.resigned')}</span>;
       case "On Leave":
         return <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded">{t('employees.status.onLeave')}</span>;
       default:
@@ -246,31 +269,31 @@ export default function Employees() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50/30 via-white to-orange-50/20 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
             <Users className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">
-            {t('employees.title')} <span className="text-gray-400 mx-2">/</span>{" "}
+          <h1 className="text-2xl font-bold text-foreground">
+            {t('employees.title')} <span className="text-muted-foreground/70 mx-2">/</span>{" "}
             {t('employees.subtitle')}
           </h1>
         </div>
 
         {/* Main Content Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden min-h-[700px] flex flex-col">
+        <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[700px] flex flex-col">
           {/* Top Action Section */}
           <div className="p-6 space-y-6">
             {/* Search Bar */}
             <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
               <Input
                 placeholder={t('employees.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-11 border-gray-200 bg-gray-50/30 focus:bg-white rounded-lg w-full"
+                className="pl-10 h-11 border-border bg-muted/40 focus:bg-white rounded-lg w-full"
               />
             </div>
 
@@ -279,7 +302,7 @@ export default function Employees() {
               <div className="flex-1" />
 
               <div className="flex gap-2">
-                <Button className="bg-[#A0522D] hover:bg-[#8B4513] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
+                <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
                   <Download className="h-4 w-4 mr-2" />
                   {t('employees.download')}
                 </Button>
@@ -290,7 +313,7 @@ export default function Employees() {
           {/* Table */}
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#EBCFB2]/50 text-gray-800 font-semibold sticky top-0 z-10">
+              <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                 <tr className="h-12 border-b border-orange-100">
                   <th className="px-4 py-3 text-center w-16">{t('employees.table.order')}</th>
                   <th className="px-4 py-3 w-28">{t('employees.table.code')}</th>
@@ -308,20 +331,20 @@ export default function Employees() {
                     key={employee.id}
                     className="hover:bg-orange-50/30 transition-colors h-14 group"
                   >
-                    <td className="px-4 py-3 text-center text-gray-600">
+                    <td className="px-4 py-3 text-center text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
                     </td>
-                    <td className="px-4 py-3 text-gray-600 font-mono text-sm">
+                    <td className="px-4 py-3 text-muted-foreground font-mono text-sm">
                       {employee.employeeCode}
                     </td>
-                    <td className="px-4 py-3 font-medium text-gray-800">
+                    <td className="px-4 py-3 font-medium text-foreground">
                       {employee.nameTh}
                     </td>
-                    <td className="px-4 py-3 text-gray-600">{employee.name}</td>
-                    <td className="px-4 py-3 text-gray-600">
+                    <td className="px-4 py-3 text-muted-foreground">{employee.name}</td>
+                    <td className="px-4 py-3 text-muted-foreground">
                       {employee.department}
                     </td>
-                    <td className="px-4 py-3 text-gray-600">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {employee.position}
                     </td>
                     <td className="px-4 py-3 text-center">
@@ -394,11 +417,11 @@ export default function Employees() {
           </div>
 
           {/* Pagination */}
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-white">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="p-4 border-t border-border flex items-center justify-between bg-white">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>{t('employees.rowsPerPage')}</span>
               <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
-                <SelectTrigger className="w-[70px] h-8 border-gray-200">
+                <SelectTrigger className="w-[70px] h-8 border-border">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -408,7 +431,7 @@ export default function Employees() {
                   <SelectItem value="50">50</SelectItem>
                 </SelectContent>
               </Select>
-              <span className="text-gray-400">
+              <span className="text-muted-foreground/70">
                 {t('employees.totalItems', { count: filteredEmployees.length })}
               </span>
             </div>
@@ -417,7 +440,7 @@ export default function Employees() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-gray-400 hover:text-orange-600"
+                className="h-8 w-8 text-muted-foreground/70 hover:text-orange-600"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               >
@@ -429,8 +452,8 @@ export default function Employees() {
                     key={page}
                     variant={currentPage === page ? "default" : "ghost"}
                     className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                      ? "bg-[#D97706] hover:bg-[#B45309] text-white"
-                      : "text-gray-600 hover:bg-orange-50"
+                      ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
+                      : "text-muted-foreground hover:bg-orange-50"
                       }`}
                     onClick={() => setCurrentPage(page)}
                   >
@@ -472,7 +495,7 @@ export default function Employees() {
             <TabsContent value="personal" className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm text-gray-600">{t('employees.form.code')}</Label>
+                  <Label className="text-sm text-muted-foreground">{t('employees.form.code')}</Label>
                   <Input
                     value={formData.employeeCode}
                     onChange={(e) => setFormData({ ...formData, employeeCode: e.target.value })}
@@ -480,7 +503,7 @@ export default function Employees() {
                   />
                 </div>
                 <div>
-                  <Label className="text-sm text-gray-600">{t('employees.form.phone')}</Label>
+                  <Label className="text-sm text-muted-foreground">{t('employees.form.phone')}</Label>
                   <Input
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -490,7 +513,7 @@ export default function Employees() {
                 </div>
               </div>
               <div>
-                <Label className="text-sm text-gray-600">{t('employees.form.nameEn')}</Label>
+                <Label className="text-sm text-muted-foreground">{t('employees.form.nameEn')}</Label>
                 <Input
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -499,7 +522,7 @@ export default function Employees() {
                 />
               </div>
               <div>
-                <Label className="text-sm text-gray-600">{t('employees.form.nameTh')}</Label>
+                <Label className="text-sm text-muted-foreground">{t('employees.form.nameTh')}</Label>
                 <Input
                   value={formData.nameTh}
                   onChange={(e) => setFormData({ ...formData, nameTh: e.target.value })}
@@ -508,7 +531,7 @@ export default function Employees() {
                 />
               </div>
               <div>
-                <Label className="text-sm text-gray-600">{t('employees.form.email')}</Label>
+                <Label className="text-sm text-muted-foreground">{t('employees.form.email')}</Label>
                 <Input
                   type="email"
                   value={formData.email}
@@ -522,7 +545,7 @@ export default function Employees() {
             <TabsContent value="employment" className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm text-gray-600">{t('employees.form.joinDate')}</Label>
+                  <Label className="text-sm text-muted-foreground">{t('employees.form.joinDate')}</Label>
                   <Input
                     type="date"
                     value={formData.joinDate}
@@ -531,7 +554,7 @@ export default function Employees() {
                   />
                 </div>
                 <div>
-                  <Label className="text-sm text-gray-600">{t('employees.table.status')}</Label>
+                  <Label className="text-sm text-muted-foreground">{t('employees.table.status')}</Label>
                   <Select
                     value={formData.status}
                     onValueChange={(v) => setFormData({ ...formData, status: v as Employee["status"] })}
@@ -550,7 +573,7 @@ export default function Employees() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm text-gray-600">{t('employees.form.department')}</Label>
+                  <Label className="text-sm text-muted-foreground">{t('employees.form.department')}</Label>
                   <Select
                     value={formData.departmentId ? String(formData.departmentId) : undefined}
                     onValueChange={(v) => setFormData({ ...formData, departmentId: parseInt(v) })}
@@ -566,7 +589,7 @@ export default function Employees() {
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-sm text-gray-600">{t('employees.form.position')}</Label>
+                  <Label className="text-sm text-muted-foreground">{t('employees.form.position')}</Label>
                   <Select
                     value={formData.positionId ? String(formData.positionId) : undefined}
                     onValueChange={(v) => setFormData({ ...formData, positionId: parseInt(v) })}
@@ -586,13 +609,89 @@ export default function Employees() {
               </div>
 
               <div>
-                <Label className="text-sm text-gray-600">{t('employees.form.salary')}</Label>
+                <Label className="text-sm text-muted-foreground">{t('employees.form.salary')}</Label>
                 <Input
                   type="number"
                   value={formData.salary}
                   onChange={(e) => setFormData({ ...formData, salary: parseFloat(e.target.value) })}
                   className="mt-1"
                 />
+              </div>
+
+              <div className="mt-4 rounded-lg border border-border p-4">
+                <p className="mb-3 text-sm font-semibold text-foreground">ข้อมูลภาษี (ภ.ง.ด.1)</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">เลขประจำตัวประชาชน</Label>
+                    <Input
+                      value={formData.citizenId}
+                      onChange={(e) => setFormData({ ...formData, citizenId: e.target.value.replace(/\D/g, "").slice(0, 13) })}
+                      placeholder="1234567890123"
+                      className="mt-1"
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <label className="flex items-center gap-2 text-sm text-foreground">
+                      <input
+                        type="checkbox"
+                        checked={formData.taxSpouse}
+                        onChange={(e) => setFormData({ ...formData, taxSpouse: e.target.checked })}
+                      />
+                      คู่สมรสไม่มีรายได้ (ลดหย่อน 60,000)
+                    </label>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">จำนวนบุตร (คน)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={formData.taxChildren}
+                      onChange={(e) => setFormData({ ...formData, taxChildren: Number(e.target.value) })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">จำนวนบิดามารดา (ไม่เกิน 4)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={4}
+                      value={formData.taxParents}
+                      onChange={(e) => setFormData({ ...formData, taxParents: Number(e.target.value) })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">เบี้ยประกันชีวิต/ปี</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={formData.lifeInsurance}
+                      onChange={(e) => setFormData({ ...formData, lifeInsurance: Number(e.target.value) })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">เบี้ยประกันสุขภาพ/ปี</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={formData.healthInsurance}
+                      onChange={(e) => setFormData({ ...formData, healthInsurance: Number(e.target.value) })}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">ดอกเบี้ยกู้บ้าน/ปี</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={formData.mortgageInterest}
+                      onChange={(e) => setFormData({ ...formData, mortgageInterest: Number(e.target.value) })}
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
               </div>
             </TabsContent>
           </Tabs>
@@ -601,7 +700,7 @@ export default function Employees() {
               {t('employees.dialog.actions.cancel')}
             </Button>
             <Button
-              className="bg-[#D97706] hover:bg-[#B45309]"
+              className="bg-[#C2410C] hover:bg-[#9A3412]"
               onClick={handleSave}
             >
               {dialogMode === "add" ? t('employees.addEmployee') : t('employees.dialog.saveEdit')}
@@ -623,52 +722,52 @@ export default function Employees() {
                   <Users className="h-8 w-8 text-orange-600" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800">
+                  <h3 className="text-lg font-semibold text-foreground">
                     {selectedEmployee.nameTh}
                   </h3>
-                  <p className="text-sm text-gray-500">{selectedEmployee.name}</p>
+                  <p className="text-sm text-muted-foreground">{selectedEmployee.name}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-500">{t('employees.form.code')}:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">{t('employees.form.code')}:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedEmployee.employeeCode}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('employees.table.status')}:</span>
+                  <span className="text-muted-foreground">{t('employees.table.status')}:</span>
                   <span className="ml-2">{getStatusBadge(selectedEmployee.status)}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('employees.form.department')}:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">{t('employees.form.department')}:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedEmployee.department}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('employees.form.position')}:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">{t('employees.form.position')}:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedEmployee.position}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('employees.form.email')}:</span>
-                  <span className="ml-2 text-gray-800">{selectedEmployee.email}</span>
+                  <span className="text-muted-foreground">{t('employees.form.email')}:</span>
+                  <span className="ml-2 text-foreground">{selectedEmployee.email}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('employees.form.phone')}:</span>
-                  <span className="ml-2 text-gray-800">{selectedEmployee.phone}</span>
+                  <span className="text-muted-foreground">{t('employees.form.phone')}:</span>
+                  <span className="ml-2 text-foreground">{selectedEmployee.phone}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('employees.form.joinDate')}:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">{t('employees.form.joinDate')}:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedEmployee.joinDate}
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('employees.form.salary')}:</span>
-                  <span className="ml-2 text-gray-800">
+                  <span className="text-muted-foreground">{t('employees.form.salary')}:</span>
+                  <span className="ml-2 text-foreground">
                     {selectedEmployee.salary.toLocaleString()} บาท
                   </span>
                 </div>
@@ -680,7 +779,7 @@ export default function Employees() {
               {t('employees.dialog.actions.close')}
             </Button>
             <Button
-              className="bg-[#D97706] hover:bg-[#B45309]"
+              className="bg-[#C2410C] hover:bg-[#9A3412]"
               onClick={() => selectedEmployee && openEditDialog(selectedEmployee)}
             >
               <Edit className="h-4 w-4 mr-2" />
