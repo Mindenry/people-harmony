@@ -1,73 +1,150 @@
-# Welcome to your Lovable project
+# People Harmony (เว็บ)
 
-## Project info
+หน้าเว็บสำหรับฝ่ายบุคคล ผู้บริหาร และผู้จัดการ ใช้จัดการพนักงาน การลงเวลา การลา OT เงินเดือน เอกสาร และค่าใช้จ่าย
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+พนักงานทั่วไปไม่ได้ใช้เว็บนี้ ระบบอนุญาตเฉพาะ `HR_ADMIN`, `CEO` และ `MANAGER` ตามที่ backend กำหนด ส่วนพนักงานใช้แอป `hrmobile`
 
-## How can I edit this code?
+## สิ่งที่ต้องมี
 
-There are several ways of editing your application.
+- Node.js 20.19 ขึ้นไป
+- npm
+- backend ที่รันอยู่ (ค่าเริ่มต้น `http://localhost:5001`)
 
-**Use Lovable**
+## เริ่มพัฒนา
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
+cp .env.example .env
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+เปิด `http://localhost:5173`
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+ไฟล์ `.env` มีค่าเดียว
 
-**Use GitHub Codespaces**
+```
+VITE_API_BASE_URL=http://localhost:5001/api
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+ต้องมี `/api` ต่อท้าย ถ้าลืม เว็บจะเรียก `http://localhost:5001/auth/login` แล้วได้ 404
 
-## What technologies are used for this project?
+## Build
 
-This project is built with:
+```bash
+npm run build
+npm run preview -- --port 8080
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+ผลลัพธ์อยู่ใน `dist/` เป็นไฟล์ static เอาไปวางหลัง nginx ได้เลย
 
-## How can I deploy this project?
+ตอน build ให้ส่งค่า API เป็น path สัมพัทธ์ถ้าเว็บกับ API อยู่โดเมนเดียวกัน
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+```bash
+VITE_API_BASE_URL=/api npm run build
+```
 
-## Can I connect a custom domain to my Lovable project?
+ใน Docker ตัวแปรนี้ถูกส่งเป็น build arg และ nginx ใน container จะ proxy `/api/` ไปที่ service `api` ให้ ดู `nginx.conf`
 
-Yes, you can!
+## สิทธิ์การเข้าใช้
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+| Role | เข้าเว็บ | เห็นอะไร |
+|---|---|---|
+| `HR_ADMIN` | ได้ | ทุกเมนู |
+| `CEO` | ได้ | ทุกเมนู |
+| `MANAGER` | ได้ | งานของทีม การอนุมัติ และข้อมูลที่เกี่ยวข้อง |
+| `EMPLOYEE` | ไม่ได้ | ใช้แอปมือถือ |
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+การบล็อกอยู่ที่ทั้ง `AuthContext` และ backend ถ้า role ไม่ผ่าน ระบบจะตอบ `ACCESS_DENIED`
+
+## หน้าจอที่มี
+
+- **Dashboard** สรุปจำนวนพนักงาน การลงเวลาวันนี้ คำขอรออนุมัติ และกราฟแนวโน้ม
+- **พนักงาน** ทะเบียนพนักงาน เพิ่มพนักงานใหม่ด้วย OCR ทดลองงาน และการลาออก
+- **ลงเวลา** รายวัน รายเดือน บันทึกเวลา ภาพถ่ายต้นฉบับ ตั้งค่าเวลา กะ ตารางงาน และกลุ่มเวลา
+- **ลา** คำขอของฉัน ประวัติ คำขอทั้งบริษัท และตั้งค่าประเภทลา
+- **OT** คำขอและประวัติ
+- **อนุมัติ** inbox รวมทุกประเภท พร้อมหน้าตั้งสายอนุมัติและมอบอำนาจ
+- **เงินเดือน** คำนวณรายงวด ตรวจ แก้ อนุมัติ ออกสลิปและไฟล์ยื่นแบบ
+- **ค่าใช้จ่าย** คำขอของฉันและคิวอนุมัติ
+- **เอกสาร** ศูนย์รวมเอกสาร แบบฟอร์มราชการ ใบรับรอง และตั้งค่าแบบฟอร์ม
+- **สัญญา** หน้าลงนามสัญญาจ้าง
+- **ทรัพย์สิน** ทะเบียนทรัพย์สินที่มอบให้พนักงาน
+- **KPI** รอบประเมินและผลงานรายคน
+- **องค์กร** แผนก ตำแหน่ง และข่าวประกาศ
+- **ตั้งค่า** ข้อมูลบริษัท ผู้ใช้ คำเชิญ วันหยุด ความเป็นส่วนตัว และหน้าติดตั้งระบบครั้งแรก
+
+## เทคโนโลยี
+
+Vite 7, React 18, TypeScript, Tailwind CSS 3, shadcn/ui บน Radix, TanStack Query สำหรับข้อมูลจาก API, React Router 6, Recharts และ i18next
+
+ฟอร์มใช้ React Hook Form กับ Zod ส่วนแจ้งเตือนใช้ Sonner
+
+## ดีไซน์และธีม
+
+โทนของเว็บคือกระดาษอุ่น ตัวอักษรหมึกเข้ม เส้นบางหนึ่งพิกเซล และสีอิฐเป็น accent เดียว ตัวเลขทุกตารางใช้ความกว้างเท่ากันเพื่อให้คอลัมน์เงินตรงกัน
+
+ค่าทั้งหมดอยู่ใน `src/index.css` เป็น CSS variable แล้วผูกกับ Tailwind ใน `tailwind.config.ts` ถ้าจะเปลี่ยนแบรนด์ให้แก้ที่ `--primary` และ ramp ของพื้นหลัง ไม่ต้องไล่แก้ทีละหน้า
+
+- ฟอนต์ `IBM Plex Sans Thai` น้ำหนัก 400 ถึง 600
+- การ์ดใช้ `rounded-xl` และเส้นขอบ ไม่ใช้เงา
+- Sidebar กว้าง 256px ตอนขยาย และ 72px ตอนย่อ
+- ปุ่มและอินพุตสูง 36px เท่ากันทั้งระบบ
+
+คอมโพเนนต์ที่ใช้ซ้ำมี `PageShell`, `PageHeader`, `Panel` และ `TableShell` ใน `src/components/layout/` หน้าใหม่ควรเริ่มจากสี่ตัวนี้ก่อนสร้าง layout เอง
+
+## ภาษา
+
+ข้อความอยู่ใน `public/locales/th/translation.json` และ `public/locales/en/translation.json` เว็บเริ่มต้นเป็นภาษาไทยและจำภาษาที่ผู้ใช้เลือกไว้ใน `localStorage` ภายใต้คีย์ `i18nextLng`
+
+งานแปลยังไม่ครบทุกหน้า ถ้าเจอคีย์ที่ขึ้นเป็นภาษาอังกฤษกลางหน้าไทย ให้เพิ่มในไฟล์ `th` แล้วตรวจว่าคีย์มีอยู่ใน `en` ด้วย
+
+## โครงสร้าง
+
+```
+src/
+├── pages/           หน้าจอ แยกตามหมวดงาน
+├── components/
+│   ├── layout/      shell, sidebar, topbar, panel, table
+│   └── ui/          shadcn components
+├── contexts/        auth และ theme
+├── services/        axios client และ API wrapper
+├── hooks/           hook ที่ใช้ซ้ำ
+├── lib/             utility
+└── index.css        design tokens
+```
+
+`src/App.tsx` รวม route ทั้งหมดและเป็นที่แรกที่ควรอ่านก่อนเพิ่มหน้า
+
+## คำสั่ง
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `npm run dev` | dev server ที่พอร์ต 5173 |
+| `npm run build` | build สำหรับ production |
+| `npm run preview` | เปิดไฟล์ที่ build แล้ว |
+| `npm run lint` | ตรวจ ESLint |
+| `npm run test` | รัน Vitest |
+| `npm run test:watch` | Vitest แบบเฝ้าไฟล์ |
+
+## เทสต์
+
+มีเทสต์ตัวอย่างอยู่หนึ่งไฟล์ (`src/test/example.test.ts`) ใช้ยืนยันว่า Vitest ทำงาน ยังไม่ได้ครอบคลุมหน้าจอจริง
+
+ถ้าจะเพิ่มเทสต์ ให้วางไฟล์ข้างหน้าที่ต้องการทดสอบแล้วใช้ Testing Library ที่ติดตั้งไว้แล้ว
+
+## สิ่งที่ควรรู้
+
+- bundle ยังไม่ถูก code-split ขนาดประมาณ 1.6 MB ตอน build จะมี warning เรื่อง chunk ใหญ่ ไม่กระทบการใช้งาน
+- หน้าเว็บออกแบบสำหรับจอคอมพิวเตอร์เป็นหลัก
+- ถ้า API อยู่คนละโดเมน ต้องตั้ง `CORS_ORIGIN` ฝั่ง backend ให้ตรงกับโดเมนของเว็บ
+
+## แก้ปัญหา
+
+| อาการ | สาเหตุและวิธีแก้ |
+|---|---|
+| login แล้วเด้งกลับหน้าเดิม | token ไม่ถูกเก็บ หรือ API ตอบ 401 ดู Console และ `VITE_API_BASE_URL` |
+| เปิดเว็บครั้งแรกแล้วเจอหน้า login | ฐานข้อมูลยังว่าง ให้เข้า `/setup` เพื่อสร้างผู้ดูแลคนแรก |
+| เรียก API ได้ 404 | ลืม `/api` ต่อท้าย URL |
+| เรียก API ไม่ได้แต่ backend ทำงาน | `CORS_ORIGIN` ไม่ตรงกับ origin ของเว็บ |
+| หน้าเว็บขาวหลัง build | ตั้ง `VITE_API_BASE_URL` ผิด หรือวางไฟล์ไม่ครบใน `dist/` |
+| ฟอนต์ไทยไม่โหลด | เครือข่ายบล็อก Google Fonts หรือ CSP ไม่อนุญาต |
