@@ -40,7 +40,7 @@ function SidebarItem({ item, isCollapsed, isOpen, onOpenChange, itemKey, depth =
           onClick={() => onOpenChange(isOpen ? null : itemKey)}
           aria-expanded={isOpen}
           className={cn(
-            "group flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[13.5px] transition-colors",
+            "group flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[13.5px] transition-[background-color,color,transform] duration-150 active:scale-[0.995]",
             isCollapsed && "justify-center px-0",
             isChildActive ? "text-white" : "text-sidebar-muted hover:bg-white/[0.06] hover:text-white",
           )}
@@ -98,7 +98,7 @@ function SidebarItem({ item, isCollapsed, isOpen, onOpenChange, itemKey, depth =
       title={isCollapsed ? title : undefined}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group relative flex h-10 items-center gap-3 rounded-lg px-3 text-[13.5px] transition-colors",
+        "group relative flex h-10 items-center gap-3 rounded-lg px-3 text-[13.5px] transition-[background-color,color,transform] duration-150 active:scale-[0.995]",
         isCollapsed && "justify-center px-0",
         isActive
           ? "bg-white/[0.08] font-medium text-white"
@@ -106,7 +106,7 @@ function SidebarItem({ item, isCollapsed, isOpen, onOpenChange, itemKey, depth =
       )}
     >
       {isActive && (
-        <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary" />
+        <span className="nav-active-bar absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary" />
       )}
       <Icon
         className={cn(

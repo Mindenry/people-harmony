@@ -205,7 +205,9 @@ function MainLayout() {
           onToggleSidebar={() => setIsCollapsed(!isCollapsed)}
         />
         <main className="min-h-[calc(100vh-4rem)] overflow-x-hidden px-5 py-6 xl:px-8">
-          <Outlet />
+          <div key={location.pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

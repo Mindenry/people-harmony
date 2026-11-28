@@ -30,6 +30,7 @@ import { PageShell, Panel, StatCard, EmptyState } from "@/components/layout/Page
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { userApi, leaveApi, attendanceApi, newsApi, departmentApi, probationApi, resignationApi } from "@/services/apiService";
 import { holidayApi } from "@/services/holiday.api";
 
@@ -219,7 +220,7 @@ export default function Dashboard() {
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-[40px] font-semibold leading-none tracking-[-0.04em] tabular">
-                {employees.length}
+                <AnimatedNumber value={employees.length} />
               </p>
               <p className="mt-1 text-[13px] text-muted-foreground">พนักงานทั้งหมด</p>
             </div>
@@ -235,7 +236,7 @@ export default function Dashboard() {
 
           <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-primary"
+              className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
               style={{ width: `${employees.length ? (activeEmployees / employees.length) * 100 : 0}%` }}
             />
           </div>
@@ -306,9 +307,9 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="รออนุมัติ" value={pendingLeaves} hint="คำขอลา" icon={FileCheck} tone="primary" />
-        <StatCard label="ทดลองงาน" value={pendingProbations} hint="รอประเมิน" icon={UserCheck} tone="warning" />
-        <StatCard label="รอลาออก" value={pendingResignations} hint="รอดำเนินการ" icon={UserX} tone="danger" />
+        <StatCard label="รออนุมัติ" value={<AnimatedNumber value={pendingLeaves} />} hint="คำขอลา" icon={FileCheck} tone="primary" />
+        <StatCard label="ทดลองงาน" value={<AnimatedNumber value={pendingProbations} />} hint="รอประเมิน" icon={UserCheck} tone="warning" />
+        <StatCard label="รอลาออก" value={<AnimatedNumber value={pendingResignations} />} hint="รอดำเนินการ" icon={UserX} tone="danger" />
       </div>
 
       {/* Queue and calendar */}
@@ -402,7 +403,7 @@ export default function Dashboard() {
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                       <div
-                        className="h-full rounded-full bg-primary/80"
+                        className="h-full rounded-full bg-primary/80 transition-[width] duration-500 ease-out"
                         style={{ width: `${(count / maxDepartment) * 100}%` }}
                       />
                     </div>
