@@ -14,7 +14,27 @@ import {
   X,
   ArrowRightLeft,
 } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import {
+  Mail,
+  Phone,
+  Building2,
+  Briefcase,
+  CalendarDays,
+  Wallet,
+  UserRound,
+  History,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -111,6 +131,7 @@ export default function Employees() {
   const [currentPage, setCurrentPage] = useState(1);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [profileEmployee, setProfileEmployee] = useState<Employee | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(null);
 
@@ -326,7 +347,8 @@ export default function Employees() {
                 {paginatedEmployees.map((employee, index) => (
                   <tr
                     key={employee.id}
-                    className="hover:bg-primary/5 transition-colors h-14 group"
+                    onClick={() => setProfileEmployee(employee)}
+                    className="cursor-pointer hover:bg-muted/50 transition-colors h-14 group"
                   >
                     <td className="px-4 py-3 text-center text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
@@ -359,7 +381,7 @@ export default function Employees() {
                                 className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  openViewDialog(employee);
+                                  setProfileEmployee(employee);
                                 }}
                               >
                                 <Eye className="h-4 w-4" />
@@ -819,6 +841,177 @@ export default function Employees() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Employee 360 side panel */}
+      <Sheet open={!!profileEmployee} onOpenChange={(open) => !open && setProfileEmployee(null)}>
+        <SheetContent className="w-full overflow-y-auto p-0 sm:max-w-[440px]">
+          {profileEmployee && (
+            <>
+              <SheetHeader className="border-b border-border p-5">
+                <div className="flex items-start gap-3">
+                  <Avatar className="h-12 w-12">
+                    <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
+                      {(profileEmployee.nameTh || profileEmployee.name)
+                        .split(" ")
+                        .map((part) => part[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <SheetTitle className="truncate text-lg">
+                      {profileEmployee.nameTh || profileEmployee.name}
+                    </SheetTitle>
+                    <SheetDescription className="mt-0.5 truncate">
+                      {profileEmployee.employeeCode}
+                      {profileEmployee.position ? ` · ${profileEmployee.position}` : ""}
+                    </SheetDescription>
+                  </div>
+                  <Badge variant={profileEmployee.status === "Active" ? "success" : "warning"}>
+                    {profileEmployee.status === "Active"
+                      ? "ใช้งาน"
+                      : profileEmployee.status === "Probation"
+                        ? "ทดลองงาน"
+                        : profileEmployee.status}
+                  </Badge>
+                </div>
+              </SheetHeader>
+
+              <Tabs defaultValue="overview" className="p-5">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
+                  <TabsTrigger value="employment">การจ้างงาน</TabsTrigger>
+                  <TabsTrigger value="contact">ติดต่อ</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="overview" className="mt-5 space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      { icon: Building2, label: "แผนก", value: profileEmployee.department || "-" },
+                      { icon: Briefcase, label: "ตำแหน่ง", value: profileEmployee.position || "-" },
+                      {
+                        icon: CalendarDays,
+                        label: "วันเริ่มงาน",
+                        value: profileEmployee.joinDate
+                          ? new Date(profileEmployee.joinDate).toLocaleDateString("th-TH", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "-",
+                      },
+                      { icon: UserRound, label: "สถานะ", value: profileEmployee.status === "Active" ? "ใช้งาน" : profileEmployee.status === "Probation" ? "ทดลองงาน" : profileEmployee.status },
+                    ].map((item) => (
+                      <div key={item.label} className="rounded-lg border border-border bg-muted/30 p-3">
+                        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                          <item.icon className="h-3.5 w-3.5" />
+                          {item.label}
+                        </div>
+                        <p className="mt-1 truncate text-[13px] font-medium text-foreground">{item.value}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rounded-lg border border-border p-4">
+                    <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground">
+                      <History className="h-3.5 w-3.5" />
+                      เส้นทางการทำงาน
+                    </div>
+                    <div className="mt-3 space-y-3">
+                      <div className="flex gap-3">
+                        <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                        <div>
+                          <p className="text-[13px] font-medium">เริ่มงาน</p>
+                          <p className="text-[12px] text-muted-foreground">
+                            {profileEmployee.joinDate
+                              ? new Date(profileEmployee.joinDate).toLocaleDateString("th-TH")
+                              : "ยังไม่มีข้อมูล"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex gap-3">
+                        <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-border" />
+                        <div>
+                          <p className="text-[13px] font-medium">สถานะปัจจุบัน</p>
+                          <p className="text-[12px] text-muted-foreground">{profileEmployee.status}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="employment" className="mt-5 space-y-3">
+                  {[
+                    { icon: Wallet, label: "เงินเดือน", value: `${(profileEmployee.salary || 0).toLocaleString()} บาท` },
+                    {
+                      icon: CalendarDays,
+                      label: "วันเริ่มงาน",
+                      value: profileEmployee.joinDate
+                        ? new Date(profileEmployee.joinDate).toLocaleDateString("th-TH", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })
+                        : "-",
+                    },
+                    { icon: Briefcase, label: "ตำแหน่ง", value: profileEmployee.position || "-" },
+                    { icon: Building2, label: "แผนก", value: profileEmployee.department || "-" },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-center gap-3 rounded-lg border border-border p-3.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                        <item.icon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[11.5px] text-muted-foreground">{item.label}</p>
+                        <p className="truncate text-[13px] font-medium text-foreground">{item.value}</p>
+                      </div>
+                    </div>
+                  ))}
+                </TabsContent>
+
+                <TabsContent value="contact" className="mt-5 space-y-3">
+                  <div className="flex items-center gap-3 rounded-lg border border-border p-3.5">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    <div className="min-w-0">
+                      <p className="text-[11.5px] text-muted-foreground">อีเมล</p>
+                      <p className="truncate text-[13px] font-medium">{profileEmployee.email || "-"}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 rounded-lg border border-border p-3.5">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    <div className="min-w-0">
+                      <p className="text-[11.5px] text-muted-foreground">โทรศัพท์</p>
+                      <p className="truncate text-[13px] font-medium">{profileEmployee.phone || "-"}</p>
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
+
+              <div className="flex gap-2 border-t border-border p-5">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    const target = profileEmployee;
+                    setProfileEmployee(null);
+                    openEditDialog(target);
+                  }}
+                >
+                  <Edit className="mr-2 h-4 w-4" />
+                  แก้ไขข้อมูล
+                </Button>
+                <Button asChild className="flex-1">
+                  <Link to="/attendance/daily">
+                    <CalendarDays className="mr-2 h-4 w-4" />
+                    ดูการลงเวลา
+                  </Link>
+                </Button>
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
 
     </div>
   );

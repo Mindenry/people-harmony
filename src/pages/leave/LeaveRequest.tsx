@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Search, Download, ChevronLeft, ChevronRight, ClipboardList, Check, X, Eye, Plus } from "lucide-react";
+import { Search, Download, ChevronLeft, ChevronRight, ClipboardList, Check, X, Eye, Plus, CalendarDays, Clock, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,6 +23,7 @@ export default function LeaveRequest() {
     const [approveDialogOpen, setApproveDialogOpen] = useState(false);
     const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
     const [selectedRequest, setSelectedRequest] = useState<LeaveRequestType | null>(null);
+    const [panelRequest, setPanelRequest] = useState<LeaveRequestType | null>(null);
 
 
     const filteredRequests = leaveRequests
@@ -119,7 +121,7 @@ export default function LeaveRequest() {
                             </thead>
                             <tbody className="divide-y divide-gray-100 bg-white">
                                 {paginatedRequests.map((item, index) => (
-                                    <tr key={item.id} className="hover:bg-primary/5 transition-colors h-14 group text-sm">
+                                    <tr key={item.id} onClick={() => setPanelRequest(item)} className="cursor-pointer hover:bg-muted/50 transition-colors h-14 group text-sm">
                                         <td className="px-4 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
                                         <td className="px-4 py-3 font-medium text-foreground">{item.employeeName}</td>
                                         <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{leaveTypeLabel(item.type)}</td>
@@ -129,11 +131,11 @@ export default function LeaveRequest() {
                                         <td className="px-4 py-3">{getStatusBadge(item.status)}</td>
                                         <td className="px-4 py-3">
                                             <div className="flex items-center justify-center gap-1">
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={t('leaveRequest.actions.view')} className="h-10 w-10 rounded-full border-border text-muted-foreground hover:bg-muted/40" onClick={() => { setSelectedRequest(item); setViewDialogOpen(true); }}><Eye className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent></Tooltip></TooltipProvider>
+                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={t('leaveRequest.actions.view')} className="h-10 w-10 rounded-full border-border text-muted-foreground hover:bg-muted/40" onClick={(e) => { e.stopPropagation(); setPanelRequest(item); }}><Eye className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent></Tooltip></TooltipProvider>
                                                 {item.status === "Pending" && (
                                                     <>
-                                                        <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="sm" className="h-9 gap-1 border-green-200 text-green-700 hover:bg-green-50" onClick={() => { setSelectedRequest(item); setApproveDialogOpen(true); }}><Check className="h-4 w-4" />{t('leaveRequest.actions.approve')}</Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.approve')}</TooltipContent></Tooltip></TooltipProvider>
-                                                        <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="sm" className="h-9 gap-1 border-red-200 text-red-700 hover:bg-red-50" onClick={() => { setSelectedRequest(item); setRejectDialogOpen(true); }}><X className="h-4 w-4" />{t('leaveRequest.actions.reject')}</Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.reject')}</TooltipContent></Tooltip></TooltipProvider>
+                                                        <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="sm" className="h-9 gap-1 border-green-200 text-green-700 hover:bg-green-50" onClick={(e) => { e.stopPropagation(); setSelectedRequest(item); setApproveDialogOpen(true); }}><Check className="h-4 w-4" />{t('leaveRequest.actions.approve')}</Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.approve')}</TooltipContent></Tooltip></TooltipProvider>
+                                                        <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="sm" className="h-9 gap-1 border-red-200 text-red-700 hover:bg-red-50" onClick={(e) => { e.stopPropagation(); setSelectedRequest(item); setRejectDialogOpen(true); }}><X className="h-4 w-4" />{t('leaveRequest.actions.reject')}</Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.reject')}</TooltipContent></Tooltip></TooltipProvider>
                                                     </>
                                                 )}
                                             </div>
@@ -190,6 +192,107 @@ export default function LeaveRequest() {
             <AlertDialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
                 <AlertDialogContent><AlertDialogHeader><AlertDialogTitle className="text-red-600">{t('leaveRequest.dialog.rejectTitle')}</AlertDialogTitle><AlertDialogDescription>{t('leaveRequest.dialog.rejectDesc', { name: selectedRequest?.employeeName })}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t('employees.dialog.actions.cancel')}</AlertDialogCancel><AlertDialogAction className="bg-red-600 hover:bg-red-700" onClick={handleReject}>{t('leaveRequest.actions.reject')}</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
             </AlertDialog>
+
+            {/* Request detail panel */}
+            <Sheet open={!!panelRequest} onOpenChange={(open) => !open && setPanelRequest(null)}>
+                <SheetContent className="w-full overflow-y-auto p-0 sm:max-w-[440px]">
+                    {panelRequest && (
+                        <>
+                            <SheetHeader className="border-b border-border p-5">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                        <SheetTitle className="text-lg">{panelRequest.employeeName}</SheetTitle>
+                                        <SheetDescription className="mt-0.5">
+                                            {leaveTypeLabel(panelRequest.type)} · #{panelRequest.id}
+                                        </SheetDescription>
+                                    </div>
+                                    {getStatusBadge(panelRequest.status)}
+                                </div>
+                            </SheetHeader>
+
+                            <div className="space-y-5 p-5">
+                                <div className="grid grid-cols-3 gap-2">
+                                    <div className="rounded-lg border border-border bg-muted/30 p-3">
+                                        <p className="flex items-center gap-1 text-[10.5px] text-muted-foreground"><CalendarDays className="h-3 w-3" /> เริ่ม</p>
+                                        <p className="mt-1 text-[12.5px] font-medium">{formatDate(panelRequest.startDate)}</p>
+                                    </div>
+                                    <div className="rounded-lg border border-border bg-muted/30 p-3">
+                                        <p className="flex items-center gap-1 text-[10.5px] text-muted-foreground"><CalendarDays className="h-3 w-3" /> สิ้นสุด</p>
+                                        <p className="mt-1 text-[12.5px] font-medium">{formatDate(panelRequest.endDate)}</p>
+                                    </div>
+                                    <div className="rounded-lg border border-border bg-muted/30 p-3">
+                                        <p className="flex items-center gap-1 text-[10.5px] text-muted-foreground"><Clock className="h-3 w-3" /> รวม</p>
+                                        <p className="mt-1 text-[12.5px] font-medium">{panelRequest.days} วัน</p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <p className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
+                                        <MessageSquare className="h-3.5 w-3.5" /> เหตุผล
+                                    </p>
+                                    <div className="rounded-lg border border-border p-3.5 text-[13px] leading-relaxed">
+                                        {panelRequest.reason || "ไม่ได้ระบุเหตุผล"}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <p className="mb-3 text-[12px] font-medium text-muted-foreground">ความคืบหน้า</p>
+                                    <div className="space-y-3">
+                                        <div className="flex gap-3">
+                                            <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                                            <div>
+                                                <p className="text-[13px] font-medium">ส่งคำขอ</p>
+                                                <p className="text-[11.5px] text-muted-foreground">รอผู้เกี่ยวข้องตรวจสอบ</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-3">
+                                            <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${panelRequest.status === "Pending" ? "bg-warning" : panelRequest.status === "Approved" ? "bg-success" : "bg-destructive"}`} />
+                                            <div>
+                                                <p className="text-[13px] font-medium">
+                                                    {panelRequest.status === "Pending" ? "รออนุมัติ" : panelRequest.status === "Approved" ? "อนุมัติแล้ว" : "ไม่อนุมัติ"}
+                                                </p>
+                                                <p className="text-[11.5px] text-muted-foreground">สถานะปัจจุบัน</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="border-t border-border p-5">
+                                {panelRequest.status === "Pending" ? (
+                                    <div className="flex gap-2">
+                                        <Button
+                                            variant="outline"
+                                            className="flex-1 border-red-200 text-red-700 hover:bg-red-50"
+                                            onClick={() => {
+                                                setSelectedRequest(panelRequest);
+                                                setPanelRequest(null);
+                                                setRejectDialogOpen(true);
+                                            }}
+                                        >
+                                            <X className="mr-2 h-4 w-4" /> ไม่อนุมัติ
+                                        </Button>
+                                        <Button
+                                            className="flex-1 bg-success text-white hover:bg-success/90"
+                                            onClick={() => {
+                                                setSelectedRequest(panelRequest);
+                                                setPanelRequest(null);
+                                                setApproveDialogOpen(true);
+                                            }}
+                                        >
+                                            <Check className="mr-2 h-4 w-4" /> อนุมัติ
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <Button variant="outline" className="w-full" onClick={() => setPanelRequest(null)}>
+                                        ปิด
+                                    </Button>
+                                )}
+                            </div>
+                        </>
+                    )}
+                </SheetContent>
+            </Sheet>
         </div>
     );
 }
