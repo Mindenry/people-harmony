@@ -623,7 +623,14 @@ export default function ExpensePage() {
                     </tr>
                   ) : (
                     paginatedExpenses.map((expense, index) => (
-                      <tr key={expense.id} className="hover:bg-primary/5 transition-colors h-14 group text-sm">
+                      <tr
+                        key={expense.id}
+                        onClick={() => {
+                          setSelectedExpense(expense);
+                          setIsViewDetailOpen(true);
+                        }}
+                        className="cursor-pointer hover:bg-muted/50 transition-colors h-14 group text-sm"
+                      >
                         <td className="px-4 sm:px-6 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
                         {isManager && activeTab === "approvals" && (
                           <td className="px-4 sm:px-6 py-3">
@@ -666,7 +673,8 @@ export default function ExpensePage() {
                                     variant="outline" 
                                     size="icon" 
                                     className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40" 
-                                    onClick={() => {
+                                    onClick={(e) => {
+                                      e.stopPropagation();
                                       setSelectedExpense(expense);
                                       setIsViewDetailOpen(true);
                                     }}
@@ -686,7 +694,8 @@ export default function ExpensePage() {
                                         variant="outline" 
                                         size="icon" 
                                         className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5" 
-                                        onClick={() => {
+                                        onClick={(e) => {
+                                          e.stopPropagation();
                                           setSelectedExpense(expense);
                                           setApproveDialogOpen(true);
                                         }}
@@ -704,7 +713,8 @@ export default function ExpensePage() {
                                         variant="outline" 
                                         size="icon" 
                                         className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40" 
-                                        onClick={() => {
+                                        onClick={(e) => {
+                                          e.stopPropagation();
                                           setSelectedExpense(expense);
                                           setRejectDialogOpen(true);
                                         }}

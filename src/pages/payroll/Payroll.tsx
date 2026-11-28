@@ -9,12 +9,14 @@ import {
   RefreshCw,
   Settings2,
   Wallet,
+  ChevronRight,
 } from "lucide-react";
 import api from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import {
   Dialog,
   DialogContent,
@@ -118,6 +120,7 @@ export default function Payroll() {
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState<number | "generate" | "export" | "pnd1" | "sso" | "tawi" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [selectedRow, setSelectedRow] = useState<PayrollRow | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<Record<string, number> | null>(null);
@@ -190,6 +193,8 @@ export default function Payroll() {
     setBusy(row.id);
     try {
       await api.patch(`/payroll/${row.id}/approve`);
+      setMessage(`อนุมัติเงินเดือนของ ${row.user.firstName} ${row.user.lastName} แล้ว`);
+      setSelectedRow((prev) => (prev && prev.id === row.id ? { ...prev, status: "APPROVED" } : prev));
       await load();
     } catch (error: any) {
       setMessage(error?.response?.data?.message || "อนุมัติไม่สำเร็จ");
@@ -202,6 +207,8 @@ export default function Payroll() {
     setBusy(row.id);
     try {
       await api.patch(`/payroll/${row.id}/pay`);
+      setMessage(`บันทึกการจ่ายเงินของ ${row.user.firstName} ${row.user.lastName} แล้ว`);
+      setSelectedRow((prev) => (prev && prev.id === row.id ? { ...prev, status: "PAID" } : prev));
       await load();
     } catch (error: any) {
       setMessage(error?.response?.data?.message || "อัปเดตสถานะไม่สำเร็จ");
@@ -304,7 +311,17 @@ export default function Payroll() {
 
   const years = [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1];
   const totals = data?.totals;
+  const recordCount = data?.records.length ?? 0;
   const draftCount = data?.records.filter((row) => row.status === "DRAFT").length ?? 0;
+  const approvedCount = data?.records.filter((row) => row.status === "APPROVED").length ?? 0;
+  const paidCount = data?.records.filter((row) => row.status === "PAID").length ?? 0;
+  const currentStep = recordCount === 0 ? 1 : draftCount > 0 ? 2 : paidCount === recordCount ? 4 : 3;
+  const payrollSteps = [
+    { label: "คำนวณงวด", hint: recordCount ? `${recordCount} คน` : "ยังไม่เริ่ม" },
+    { label: "ตรวจสอบ", hint: draftCount ? `${draftCount} ฉบับร่าง` : "เรียบร้อย" },
+    { label: "อนุมัติ", hint: approvedCount ? `${approvedCount} อนุมัติแล้ว` : "รออนุมัติ" },
+    { label: "จ่ายเงิน", hint: paidCount ? `${paidCount} จ่ายแล้ว` : "ยังไม่จ่าย" },
+  ];
 
   return (
     <PageShell>
@@ -373,10 +390,47 @@ export default function Payroll() {
       />
 
       {message && (
-        <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
+        <div className="page-enter rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
           {message}
         </div>
       )}
+
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
+        <div className="relative">
+          <div className="absolute left-[12%] right-[12%] top-4 h-px bg-border" />
+          <div
+            className="absolute left-[12%] top-4 h-px bg-primary transition-[width] duration-500 ease-out"
+            style={{ width: `${((currentStep - 1) / 3) * 76}%` }}
+          />
+          <div className="relative grid grid-cols-4 gap-2">
+            {payrollSteps.map((step, index) => {
+              const number = index + 1;
+              const done = number < currentStep;
+              const active = number === currentStep;
+              return (
+                <div key={step.label} className="flex flex-col items-center text-center sm:items-start sm:text-left">
+                  <span
+                    aria-current={active ? "step" : undefined}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full border text-[12px] font-semibold transition-colors duration-200 ${
+                      done
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : active
+                          ? "border-primary bg-card text-primary ring-4 ring-primary/10"
+                          : "border-border bg-card text-muted-foreground"
+                    }`}
+                  >
+                    {done ? <CheckCircle2 className="h-4 w-4" /> : number}
+                  </span>
+                  <p className={`mt-2 text-[12.5px] font-medium ${active || done ? "text-foreground" : "text-muted-foreground"}`}>
+                    {step.label}
+                  </p>
+                  <p className="mt-0.5 hidden text-[11px] text-muted-foreground sm:block">{step.hint}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         {[
@@ -466,7 +520,11 @@ export default function Payroll() {
           </thead>
           <tbody>
             {data?.records.map((row) => (
-              <tr key={row.id} className={tableRowClass}>
+              <tr
+                key={row.id}
+                onClick={() => setSelectedRow(row)}
+                className={`${tableRowClass} cursor-pointer`}
+              >
                 <td className={`${cell} sticky left-0 z-10 border-r border-border bg-card font-mono text-xs text-muted-foreground`}>{row.user.employeeId}</td>
                 <td className={`${cell} font-medium text-foreground`}>
                   {row.user.firstName} {row.user.lastName}
@@ -492,7 +550,7 @@ export default function Payroll() {
                         size="sm"
                         variant="ghost"
                         className="h-8 rounded-lg text-primary hover:bg-primary/5"
-                        onClick={() => approve(row)}
+                        onClick={(e) => { e.stopPropagation(); approve(row); }}
                         disabled={busy === row.id}
                       >
                         อนุมัติ
@@ -503,7 +561,7 @@ export default function Payroll() {
                         size="sm"
                         variant="ghost"
                         className="h-8 rounded-lg text-primary hover:bg-primary/5"
-                        onClick={() => markPaid(row)}
+                        onClick={(e) => { e.stopPropagation(); markPaid(row); }}
                         disabled={busy === row.id}
                       >
                         จ่ายแล้ว
@@ -514,7 +572,7 @@ export default function Payroll() {
                         size="icon"
                         variant="ghost"
                         className="h-8 w-8 rounded-full border border-primary/20 text-primary hover:bg-primary/5"
-                        onClick={() => downloadPayslip(row)}
+                        onClick={(e) => { e.stopPropagation(); downloadPayslip(row); }}
                       >
                         <Download className="h-4 w-4" />
                       </Button>
@@ -678,6 +736,102 @@ export default function Payroll() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Sheet open={!!selectedRow} onOpenChange={(open) => !open && setSelectedRow(null)}>
+        <SheetContent className="w-full overflow-y-auto p-0 sm:max-w-[440px]">
+          {selectedRow && (
+            <>
+              <SheetHeader className="border-b border-border p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <SheetTitle className="text-lg">
+                      {selectedRow.user.firstName} {selectedRow.user.lastName}
+                    </SheetTitle>
+                    <SheetDescription className="mt-0.5 font-mono text-[11.5px]">
+                      {selectedRow.user.employeeId} · {selectedRow.user.department || "-"}
+                    </SheetDescription>
+                  </div>
+                  <Badge className={statusStyle[selectedRow.status] ?? "bg-muted text-muted-foreground"}>
+                    {statusLabel[selectedRow.status] ?? selectedRow.status}
+                  </Badge>
+                </div>
+              </SheetHeader>
+
+              <div className="space-y-5 p-5">
+                <div className="rounded-xl border border-border bg-muted/30 p-4">
+                  <p className="text-[11.5px] text-muted-foreground">ยอดจ่ายสุทธิ</p>
+                  <p className="mt-1 text-[28px] font-semibold leading-none tabular">
+                    {formatMoney(selectedRow.netSalary)}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-[12px] font-medium text-muted-foreground">รายได้</p>
+                  <div className="divide-y divide-border rounded-lg border border-border">
+                    <div className="flex justify-between px-3.5 py-2.5 text-[13px]">
+                      <span className="text-muted-foreground">เงินเดือนฐาน</span>
+                      <span className="tabular">{formatMoney(selectedRow.baseSalary)}</span>
+                    </div>
+                    <div className="flex justify-between px-3.5 py-2.5 text-[13px]">
+                      <span className="text-muted-foreground">ค่าล่วงเวลา</span>
+                      <span className="tabular">{formatMoney(selectedRow.overtime)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-[12px] font-medium text-muted-foreground">รายการหัก</p>
+                  <div className="divide-y divide-border rounded-lg border border-border">
+                    {[
+                      { label: "ประกันสังคม", value: selectedRow.socialSecurity },
+                      { label: "กองทุนสำรองเลี้ยงชีพ", value: selectedRow.providentFund },
+                      { label: "ภาษีหัก ณ ที่จ่าย", value: selectedRow.personalIncomeTax },
+                    ].map((item) => (
+                      <div key={item.label} className="flex justify-between px-3.5 py-2.5 text-[13px]">
+                        <span className="text-muted-foreground">{item.label}</span>
+                        <span className="tabular">{formatMoney(item.value)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-border p-5">
+                {selectedRow.status === "DRAFT" && (
+                  <Button
+                    className="w-full"
+                    onClick={() => approve(selectedRow)}
+                    disabled={busy === selectedRow.id}
+                  >
+                    {busy === selectedRow.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                    อนุมัติเงินเดือน
+                  </Button>
+                )}
+                {selectedRow.status === "APPROVED" && (
+                  <Button
+                    className="w-full"
+                    onClick={() => markPaid(selectedRow)}
+                    disabled={busy === selectedRow.id}
+                  >
+                    {busy === selectedRow.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    บันทึกว่าจ่ายแล้ว
+                  </Button>
+                )}
+                {selectedRow.status !== "DRAFT" && (
+                  <Button
+                    variant="outline"
+                    className="mt-2 w-full"
+                    onClick={() => downloadPayslip(selectedRow)}
+                  >
+                    <Download className="mr-2 h-4 w-4" />
+                    ดาวน์โหลดสลิป PDF
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </PageShell>
   );
 }

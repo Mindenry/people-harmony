@@ -15,6 +15,7 @@ import {
     X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
     Select,
@@ -115,6 +116,9 @@ export default function DailyAttendance() {
     const presentCount = attendanceData.filter(r => r.status === 'PRESENT').length;
     const lateCount = attendanceData.filter(r => r.status === 'LATE').length;
     const completedCount = attendanceData.filter(r => r.clockIn && r.clockOut).length;
+    const exceptionRecords = attendanceData.filter(
+        (r) => r.status === 'LATE' || (r.clockIn && !r.clockOut)
+    );
 
     // Format time helper
     const formatTime = (timeStr: string | null) => {
@@ -330,7 +334,7 @@ export default function DailyAttendance() {
                 </div>
 
                 {/* Stats Cards */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div key={selectedDate} className="page-enter grid grid-cols-2 md:grid-cols-4 gap-4">
                     <Card className="border-border shadow-sm hover:shadow-md transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
                             <div className="p-3 bg-muted rounded-xl">
@@ -343,42 +347,83 @@ export default function DailyAttendance() {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-green-200 shadow-sm bg-gradient-to-br from-white to-green-50/50 hover:shadow-md transition-shadow">
+                    <Card className="border-border bg-card hover:shadow-sm transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
-                            <div className="p-3 bg-green-100 rounded-xl">
-                                <CheckCircle2 className="h-5 w-5 text-green-600" />
+                            <div className="p-3 bg-success/10 rounded-xl">
+                                <CheckCircle2 className="h-5 w-5 text-success" />
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">มาตรงเวลา</p>
-                                <p className="text-[24px] font-semibold text-green-600">{presentCount}</p>
+                                <p className="text-[24px] font-semibold text-success">{presentCount}</p>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-yellow-200 shadow-sm bg-gradient-to-br from-white to-yellow-50/50 hover:shadow-md transition-shadow">
+                    <Card className="border-border bg-card hover:shadow-sm transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
-                            <div className="p-3 bg-yellow-100 rounded-xl">
-                                <AlertCircle className="h-5 w-5 text-yellow-600" />
+                            <div className="p-3 bg-warning/10 rounded-xl">
+                                <AlertCircle className="h-5 w-5 text-warning" />
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">มาสาย</p>
-                                <p className="text-[24px] font-semibold text-yellow-600">{lateCount}</p>
+                                <p className="text-[24px] font-semibold text-warning">{lateCount}</p>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-blue-200 shadow-sm bg-gradient-to-br from-white to-blue-50/50 hover:shadow-md transition-shadow">
+                    <Card className="border-border bg-card hover:shadow-sm transition-shadow">
                         <CardContent className="p-4 flex items-center gap-4">
-                            <div className="p-3 bg-blue-100 rounded-xl">
-                                <Clock className="h-5 w-5 text-blue-600" />
+                            <div className="p-3 bg-info/10 rounded-xl">
+                                <Clock className="h-5 w-5 text-info" />
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">ลงเวลาครบ</p>
-                                <p className="text-[24px] font-semibold text-blue-600">{completedCount}</p>
+                                <p className="text-[24px] font-semibold text-info">{completedCount}</p>
                             </div>
                         </CardContent>
                     </Card>
                 </div>
+
+                {/* Exception queue */}
+                {exceptionRecords.length > 0 && (
+                    <div className="rounded-xl border border-warning/30 bg-warning/5 p-4">
+                        <div className="mb-3 flex items-center justify-between gap-3">
+                            <div>
+                                <p className="text-[13px] font-semibold text-foreground">ต้องตรวจสอบ</p>
+                                <p className="text-[12px] text-muted-foreground">
+                                    {exceptionRecords.length} รายการที่ต้องดูวันนี้
+                                </p>
+                            </div>
+                            <Badge variant="warning">{exceptionRecords.length}</Badge>
+                        </div>
+                        <div className="grid gap-2 md:grid-cols-2">
+                            {exceptionRecords.slice(0, 4).map((record) => {
+                                const missingOut = record.clockIn && !record.clockOut;
+                                return (
+                                    <button
+                                        key={record.id}
+                                        type="button"
+                                        onClick={() => handleViewDetail(record)}
+                                        className="flex items-center gap-3 rounded-lg border border-border bg-card px-3.5 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-muted/50 active:scale-[0.995]"
+                                    >
+                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning">
+                                            <AlertCircle className="h-4 w-4" />
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-[12.5px] font-medium text-foreground">
+                                                {getEmployeeName(record.user)}
+                                            </span>
+                                            <span className="block truncate text-[11.5px] text-muted-foreground">
+                                                {missingOut ? 'ยังไม่ลงเวลาออก' : 'มาสาย'} · {formatTime(record.clockIn)}
+                                            </span>
+                                        </span>
+                                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
 
                 {/* Main Table */}
                 <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
@@ -464,12 +509,12 @@ export default function DailyAttendance() {
                                                     {record.user.department || '-'}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-center">
-                                                    <span className="font-mono font-semibold text-green-600 text-sm">
+                                                    <span className="font-mono font-semibold text-success text-sm">
                                                         {formatTime(record.clockIn)}
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-3.5 text-center">
-                                                    <span className="font-mono font-semibold text-blue-600 text-sm">
+                                                    <span className="font-mono font-semibold text-info text-sm">
                                                         {formatTime(record.clockOut)}
                                                     </span>
                                                 </td>
@@ -553,7 +598,7 @@ export default function DailyAttendance() {
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
                     <div className="flex items-start gap-3">
                         <div className="p-2 bg-blue-100 rounded-lg shrink-0">
-                            <MapPin className="h-5 w-5 text-blue-600" />
+                            <MapPin className="h-5 w-5 text-info" />
                         </div>
                         <div>
                             <h3 className="font-semibold text-blue-800">การลงเวลาผ่าน Mobile App</h3>
@@ -600,13 +645,13 @@ export default function DailyAttendance() {
                             {/* Time Info */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-                                    <p className="text-sm text-green-600 mb-1">เวลาเข้า</p>
+                                    <p className="text-sm text-success mb-1">เวลาเข้า</p>
                                     <p className="text-[24px] font-semibold text-green-700 font-mono">
                                         {formatTime(selectedRecord.clockIn)}
                                     </p>
                                 </div>
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
-                                    <p className="text-sm text-blue-600 mb-1">เวลาออก</p>
+                                    <p className="text-sm text-info mb-1">เวลาออก</p>
                                     <p className="text-[24px] font-semibold text-blue-700 font-mono">
                                         {formatTime(selectedRecord.clockOut)}
                                     </p>
