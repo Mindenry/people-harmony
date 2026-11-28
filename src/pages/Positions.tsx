@@ -229,7 +229,7 @@ export default function Positions() {
 
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Briefcase className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-[24px] font-semibold text-foreground">
@@ -239,7 +239,7 @@ export default function Positions() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
-          <Card className="border-primary/20/50 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
+          <Card className="border-primary/20 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
             <CardContent className="p-4 flex items-center gap-4">
               <div className="p-3 bg-primary/10 rounded-lg">
                 <Briefcase className="h-6 w-6 text-primary" />
@@ -251,7 +251,7 @@ export default function Positions() {
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20/50 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
+          <Card className="border-primary/20 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
             <CardContent className="p-4 flex items-center gap-4">
               <div className="p-3 bg-blue-100 rounded-lg">
                 <Users className="h-6 w-6 text-blue-600" />
@@ -265,7 +265,7 @@ export default function Positions() {
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20/50 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
+          <Card className="border-primary/20 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
             <CardContent className="p-4 flex items-center gap-4">
               <div className="p-3 bg-yellow-100 rounded-lg">
                 <Crown className="h-6 w-6 text-yellow-600" />

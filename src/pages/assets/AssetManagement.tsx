@@ -228,7 +228,7 @@ export default function AssetManagement() {
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Package className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-[24px] font-semibold text-foreground">
@@ -420,7 +420,7 @@ export default function AssetManagement() {
                     <td className="px-6 py-3">
                       {asset.currentAssignment ? (
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary flex items-center justify-center text-white text-xs font-bold">
+                          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold">
                             {asset.currentAssignment.user.firstName?.charAt(0)}
                           </div>
                           <span className="text-foreground">
@@ -727,7 +727,7 @@ export default function AssetManagement() {
                     className="w-full justify-start h-12"
                     onClick={() => handleAssign(selectedAsset.id, emp.id)}
                   >
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary flex items-center justify-center text-white text-xs font-bold mr-3">
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold mr-3">
                       {emp.firstName?.charAt(0)}{emp.lastName?.charAt(0)}
                     </div>
                     {emp.firstName} {emp.lastName} ({emp.employeeId})

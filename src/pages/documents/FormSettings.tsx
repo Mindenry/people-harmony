@@ -110,7 +110,7 @@ export default function FormSettings() {
             <div className="max-w-[1400px] mx-auto space-y-6">
                 {/* Page Header */}
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                         <Settings className="h-6 w-6 text-white" />
                     </div>
                     <h1 className="text-[24px] font-semibold text-foreground">

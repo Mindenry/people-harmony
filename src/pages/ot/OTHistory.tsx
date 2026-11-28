@@ -40,7 +40,7 @@ export default function OTHistory() {
         <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1600px] mx-auto space-y-6">
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md"><History className="h-6 w-6 text-white" /></div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"><History className="h-6 w-6 text-white" /></div>
                     <h1 className="text-[24px] font-semibold text-foreground">{t("menu.otManagement")} <span className="text-muted-foreground/70 mx-2">/</span> {t("menu.otHistory")}</h1>
                 </div>
 

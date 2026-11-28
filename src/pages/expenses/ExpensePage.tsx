@@ -373,7 +373,7 @@ export default function ExpensePage() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <ReceiptIcon className="h-6 w-6 text-white" />
             </div>
             <div>

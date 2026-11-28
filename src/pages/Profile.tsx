@@ -142,7 +142,7 @@ export default function Profile() {
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <User className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-[24px] font-semibold text-foreground">
@@ -151,7 +151,7 @@ export default function Profile() {
         </div>
 
         {/* Profile Card */}
-        <Card className="border-primary/20/50 shadow-sm bg-gradient-to-br from-white to-primary/5">
+        <Card className="border-primary/20 shadow-sm bg-gradient-to-br from-white to-primary/5">
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xl text-foreground">

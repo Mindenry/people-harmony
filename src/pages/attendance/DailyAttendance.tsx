@@ -261,7 +261,7 @@ export default function DailyAttendance() {
                 {/* Page Header */}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-gradient-to-br from-primary to-primary rounded-xl shadow-md">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                             <Clock className="h-6 w-6 text-white" />
                         </div>
                         <div>
@@ -292,7 +292,7 @@ export default function DailyAttendance() {
                                 <ChevronLeft className="h-4 w-4" />
                             </Button>
 
-                            <div className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary/5 to-primary/10/50 rounded-lg border border-primary/20">
+                            <div className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg border border-primary/20">
                                 <Calendar className="h-5 w-5 text-primary" />
                                 <span className="font-semibold text-foreground min-w-[200px] text-center">
                                     {displayDate()}

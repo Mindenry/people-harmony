@@ -193,7 +193,7 @@ export default function EmployeePerformancePage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-primary/10 via-white to-blue-500/10 p-6 rounded-2xl border border-border/50 shadow-sm">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-gradient-to-br from-primary to-primary rounded-xl shadow-lg">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Brain className="h-8 w-8 text-white" />
             </div>
             <div>

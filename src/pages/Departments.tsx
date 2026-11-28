@@ -130,7 +130,7 @@ export default function Departments() {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Building2 className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-[24px] font-semibold text-foreground">
@@ -140,7 +140,7 @@ export default function Departments() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
-          <Card className="border-primary/20/50 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
+          <Card className="border-primary/20 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
             <CardContent className="p-4 flex items-center gap-4">
               <div className="p-3 bg-primary/10 rounded-lg">
                 <Layers className="h-6 w-6 text-primary" />
@@ -152,7 +152,7 @@ export default function Departments() {
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20/50 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
+          <Card className="border-primary/20 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
             <CardContent className="p-4 flex items-center gap-4">
               <div className="p-3 bg-blue-100 rounded-lg">
                 <Users className="h-6 w-6 text-blue-600" />
@@ -166,7 +166,7 @@ export default function Departments() {
             </CardContent>
           </Card>
 
-          <Card className="border-primary/20/50 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
+          <Card className="border-primary/20 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-white to-primary/5">
             <CardContent className="p-4 flex items-center gap-4">
               <div className="p-3 bg-green-100 rounded-lg">
                 <Database className="h-6 w-6 text-green-600" />

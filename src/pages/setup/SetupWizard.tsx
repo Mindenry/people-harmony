@@ -258,7 +258,7 @@ export default function SetupWizard() {
         <Card className="w-full max-w-md rounded-xl border-border shadow-sm">
           <CardHeader>
             <div className="mb-2 flex items-center gap-3">
-              <div className="rounded-lg bg-gradient-to-br from-primary to-primary p-2 shadow-md">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <Building2 className="h-6 w-6 text-white" />
               </div>
               <CardTitle>สร้างผู้ดูแลระบบคนแรก</CardTitle>
@@ -302,7 +302,7 @@ export default function SetupWizard() {
     <div className="min-h-screen py-10">
       <div className="mx-auto w-full max-w-4xl px-6">
         <div className="mb-6 flex items-start gap-3">
-          <div className="rounded-lg bg-gradient-to-br from-primary to-primary p-2 shadow-md">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Building2 className="h-6 w-6 text-white" />
           </div>
           <div>
