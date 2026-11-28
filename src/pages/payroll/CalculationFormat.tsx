@@ -180,10 +180,10 @@ export default function CalculationFormat() {
             <div className="max-w-[1200px] mx-auto space-y-6">
                 {/* Page Header */}
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+                    <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
                         <Calculator className="h-6 w-6 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-foreground">
+                    <h1 className="text-[24px] font-semibold text-foreground">
                         คำนวณเงินเดือน <span className="text-muted-foreground/70 mx-2">/</span>{" "}
                         รูปแบบการคำนวณ
                     </h1>
@@ -194,7 +194,7 @@ export default function CalculationFormat() {
                     <div className="p-6">
                         {/* Tab Header */}
                         <div className="border-b border-border mb-6">
-                            <span className="inline-block pb-3 border-b-2 border-orange-500 text-orange-600 font-medium">
+                            <span className="inline-block pb-3 border-b-2 border-primary text-primary font-medium">
                                 รูปแบบการคำนวณ
                             </span>
                         </div>
@@ -202,7 +202,7 @@ export default function CalculationFormat() {
                         {/* Add Button */}
                         <div className="flex justify-end mb-6">
                             <Button
-                                className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-4 rounded-lg shadow-sm font-medium"
+                                className="bg-primary hover:bg-primary/90 text-white h-10 px-4 rounded-lg shadow-sm font-medium"
                                 onClick={openAddDialog}
                             >
                                 <Plus className="h-4 w-4 mr-2" />
@@ -214,7 +214,7 @@ export default function CalculationFormat() {
                         <div className="w-full overflow-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead className="bg-transparent text-foreground font-semibold text-sm">
-                                    <tr className="h-12 border-b border-orange-100">
+                                    <tr className="h-12 border-b border-border">
                                         <th className="px-6 py-3 w-[5%]">#</th>
                                         <th className="px-6 py-3 min-w-[200px]">ชื่อกลุ่ม</th>
                                         <th className="px-6 py-3 min-w-[150px]">ประเภทเงินเดือน</th>
@@ -229,7 +229,7 @@ export default function CalculationFormat() {
                                     {paginatedItems.map((group, index) => (
                                         <tr
                                             key={group.id}
-                                            className="hover:bg-orange-50/30 transition-colors h-14 group"
+                                            className="hover:bg-primary/5 transition-colors h-14 group"
                                         >
                                             <td className="px-6 py-3 text-muted-foreground">
                                                 {(currentPage - 1) * itemsPerPage + index + 1}
@@ -270,7 +270,7 @@ export default function CalculationFormat() {
                                                                 <Button
                                                                     variant="outline"
                                                                     size="icon"
-                                                                    className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50"
+                                                                    className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                                                                     onClick={() => openEditDialog(group)}
                                                                 >
                                                                     <Edit className="h-4 w-4" />
@@ -344,8 +344,8 @@ export default function CalculationFormat() {
                                     key={page}
                                     variant={currentPage === page ? "default" : "ghost"}
                                     className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                                            ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
-                                            : "text-muted-foreground hover:bg-orange-50"
+                                            ? "bg-primary hover:bg-primary/90 text-white"
+                                            : "text-muted-foreground hover:bg-primary/5"
                                         }`}
                                     onClick={() => setCurrentPage(page)}
                                 >
@@ -355,7 +355,7 @@ export default function CalculationFormat() {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-8 w-8 text-orange-600"
+                                className="h-8 w-8 text-primary"
                                 disabled={currentPage === totalPages || totalPages === 0}
                                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                             >
@@ -443,7 +443,7 @@ export default function CalculationFormat() {
                             ยกเลิก
                         </Button>
                         <Button
-                            className="bg-[#C2410C] hover:bg-[#9A3412]"
+                            className="bg-primary hover:bg-primary/90"
                             onClick={handleSave}
                         >
                             {dialogMode === "add" ? "เพิ่ม" : "บันทึก"}
@@ -493,7 +493,7 @@ export default function CalculationFormat() {
                             ปิด
                         </Button>
                         <Button
-                            className="bg-[#C2410C] hover:bg-[#9A3412]"
+                            className="bg-primary hover:bg-primary/90"
                             onClick={() => selectedGroup && openEditDialog(selectedGroup)}
                         >
                             <Edit className="h-4 w-4 mr-2" />

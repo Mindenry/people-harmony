@@ -79,10 +79,10 @@ export default function InviteMembers() {
       <div className="max-w-[800px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
             <Settings className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-[24px] font-semibold text-foreground">
             ตั้งค่า <span className="text-muted-foreground/70 mx-2">/</span>{" "}
             ส่งคำเชิญเข้าร่วม
           </h1>
@@ -135,7 +135,7 @@ export default function InviteMembers() {
             <Button
               variant="outline"
               onClick={addEmail}
-              className="w-full border-dashed border-gray-300 text-muted-foreground hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50 mb-6"
+              className="w-full border-dashed border-gray-300 text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/5 mb-6"
             >
               <Plus className="mr-2 h-4 w-4" />
               เพิ่มอีเมล

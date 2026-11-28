@@ -123,16 +123,16 @@ export default function UserManagement() {
         <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1600px] mx-auto space-y-6">
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md"><Users className="h-6 w-6 text-white" /></div>
-                    <h1 className="text-2xl font-bold text-foreground">{t("menu.systemAdministration")} <span className="text-muted-foreground/70 mx-2">/</span> {t("menu.userManagement")}</h1>
+                    <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md"><Users className="h-6 w-6 text-white" /></div>
+                    <h1 className="text-[24px] font-semibold text-foreground">{t("menu.systemAdministration")} <span className="text-muted-foreground/70 mx-2">/</span> {t("menu.userManagement")}</h1>
                 </div>
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-4 gap-4">
-                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">ผู้ใช้งานทั้งหมด</p><p className="text-2xl font-bold text-foreground">{employees.length}</p></div>
-                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">HR Admin</p><p className="text-2xl font-bold text-foreground">1</p></div>
-                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">Manager</p><p className="text-2xl font-bold text-blue-600">3</p></div>
-                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">Employee</p><p className="text-2xl font-bold text-muted-foreground">{Math.max(0, employees.length - 4)}</p></div>
+                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">ผู้ใช้งานทั้งหมด</p><p className="text-[24px] font-semibold text-foreground">{employees.length}</p></div>
+                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">HR Admin</p><p className="text-[24px] font-semibold text-foreground">1</p></div>
+                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">Manager</p><p className="text-[24px] font-semibold text-blue-600">3</p></div>
+                    <div className="bg-white rounded-lg border p-4 shadow-sm"><p className="text-muted-foreground text-sm">Employee</p><p className="text-[24px] font-semibold text-muted-foreground">{Math.max(0, employees.length - 4)}</p></div>
                 </div>
 
                 <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[500px] flex flex-col">
@@ -142,13 +142,13 @@ export default function UserManagement() {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
                                 <Input placeholder="ค้นหาชื่อหรืออีเมล..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-11 border-border bg-muted/40 focus:bg-white rounded-lg w-full" />
                             </div>
-                            <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4 mr-2" />เชิญผู้ใช้งาน</Button>
+                            <Button className="bg-primary hover:bg-primary/90 text-white h-11 px-6 rounded-lg shadow-sm font-medium" onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4 mr-2" />เชิญผู้ใช้งาน</Button>
                         </div>
                     </div>
                     <div className="flex-1 w-full overflow-auto">
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
-                                <tr className="h-12 border-b border-orange-100">
+                                <tr className="h-12 border-b border-border">
                                     <th className="px-6 py-3 w-[5%] text-sm">#</th>
                                     <th className="px-6 py-3 w-[20%] text-sm">ชื่อ-นามสกุล</th>
                                     <th className="px-6 py-3 w-[20%] text-sm">อีเมล</th>
@@ -161,7 +161,7 @@ export default function UserManagement() {
                                 {paginatedUsers.map((user, index) => {
                                     const rowNumber = (currentPage - 1) * perPage + index + 1;
                                     return (
-                                        <tr key={user.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
+                                        <tr key={user.id} className="hover:bg-primary/5 transition-colors h-14 group text-sm">
                                             <td className="px-6 py-3 text-muted-foreground">{rowNumber}</td>
                                             <td className="px-6 py-3 font-medium text-foreground">{user.name}</td>
                                             <td className="px-6 py-3 text-muted-foreground">{user.email}</td>
@@ -188,8 +188,8 @@ export default function UserManagement() {
                         </div>
                         <div className="flex items-center gap-1">
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>
-                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-[#C2410C] hover:bg-[#9A3412] text-white" : "text-muted-foreground hover:bg-orange-50"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
+                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-primary hover:bg-primary/90 text-white" : "text-muted-foreground hover:bg-primary/5"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
                         </div>
                     </div>
                 </div>
@@ -211,7 +211,7 @@ export default function UserManagement() {
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsInviteOpen(false)}>ยกเลิก</Button>
                         <Button
-                            className="bg-[#C2410C] hover:bg-[#9A3412]"
+                            className="bg-primary hover:bg-primary/90"
                             onClick={handleInvite}
                             disabled={!inviteEmail || inviteLoading}
                         >
@@ -245,7 +245,7 @@ export default function UserManagement() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsEditOpen(false)}>ยกเลิก</Button>
-                        <Button className="bg-[#C2410C] hover:bg-[#9A3412]" onClick={handleUpdateUser}><UserPlus className="mr-2 h-4 w-4" />บันทึก</Button>
+                        <Button className="bg-primary hover:bg-primary/90" onClick={handleUpdateUser}><UserPlus className="mr-2 h-4 w-4" />บันทึก</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

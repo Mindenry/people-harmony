@@ -31,7 +31,7 @@ export default function TimeGroupForm() {
         
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+            <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
                 <Clock className="h-6 w-6 text-white" />
             </div>
             <div className="flex items-center gap-2">
@@ -39,7 +39,7 @@ export default function TimeGroupForm() {
                     ตั้งค่าการลงเวลา
                  </Link>
                  <span className="text-gray-300">/</span>
-                <h1 className="text-2xl font-bold text-foreground">
+                <h1 className="text-[24px] font-semibold text-foreground">
                     สร้างกลุ่ม
                 </h1>
             </div>
@@ -54,7 +54,7 @@ export default function TimeGroupForm() {
                     <Label className="text-right font-medium text-foreground text-base">ชื่อกลุ่ม</Label>
                     <Input 
                         placeholder="ระบุชื่อกลุ่มเพื่อค้นหา" 
-                        className="bg-white h-11 border-border focus:border-orange-500 focus:ring-orange-500/20" 
+                        className="bg-white h-11 border-border focus:border-primary focus:ring-primary/20" 
                     />
                 </div>
 
@@ -83,9 +83,9 @@ export default function TimeGroupForm() {
                     <Label className="text-right font-medium text-foreground pt-2 text-base">กำหนดการลงชื่อเข้ากลุ่ม</Label>
                     <RadioGroup defaultValue="anywhere" className="flex flex-wrap gap-6 pt-2">
                         <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="anywhere" id="r1" className="text-orange-600 border-orange-600" />
+                            <RadioGroupItem value="anywhere" id="r1" className="text-primary border-primary" />
                             <div className="grid gap-0.5">
-                                <Label htmlFor="r1" className="text-orange-600 font-medium text-base">กำหนดเวลาการลงชื่อเข้าออก</Label>
+                                <Label htmlFor="r1" className="text-primary font-medium text-base">กำหนดเวลาการลงชื่อเข้าออก</Label>
                                 <span className="text-xs text-muted-foreground">ทุกคนในกลุ่มจะต้องลงชื่อเข้าระบบตามเวลาที่กำหนด</span>
                             </div>
                         </div>
@@ -108,10 +108,10 @@ export default function TimeGroupForm() {
                  <div className="grid grid-cols-[220px_1fr] items-start gap-6">
                     <Label className="text-right font-medium text-foreground pt-2 text-base">การตั้งค่ากะ</Label>
                     <div className="space-y-4 w-full">
-                         <div className="flex items-center gap-2 bg-orange-50/50 p-2 rounded-lg border border-orange-100 w-fit">
+                         <div className="flex items-center gap-2 bg-primary/5 p-2 rounded-lg border border-border w-fit">
                             <span className="font-bold text-sm text-foreground pl-2">ตั้งค่าด่วน:</span>
                             <span className="text-sm text-muted-foreground">1 Default Shift 09:00-18:00</span>
-                            <span className="text-sm text-orange-600 cursor-pointer hover:underline font-medium px-2">แก้ไข</span>
+                            <span className="text-sm text-primary cursor-pointer hover:underline font-medium px-2">แก้ไข</span>
                          </div>
 
                          {/* Table */}
@@ -119,8 +119,8 @@ export default function TimeGroupForm() {
                              <table className="w-full text-sm">
                                  <thead className="bg-[#EBCFB2]/40 bg-opacity-50">
                                      <tr>
-                                         <th className="w-16 py-3 text-center border-r border-orange-100 bg-[#EBCFB2]">
-                                             <Checkbox className="border-gray-600 data-[state=checked]:bg-orange-600 data-[state=checked]:border-orange-600" />
+                                         <th className="w-16 py-3 text-center border-r border-border bg-[#EBCFB2]">
+                                             <Checkbox className="border-gray-600 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
                                          </th>
                                          <th className="px-6 py-3 text-left font-semibold text-foreground border-r border-[#D9BBA0] bg-[#EBCFB2]">วันธรรมดา</th>
                                          <th className="px-6 py-3 text-left font-semibold text-foreground border-r border-[#D9BBA0] bg-[#EBCFB2]">กะการทำงาน</th>
@@ -129,7 +129,7 @@ export default function TimeGroupForm() {
                                  </thead>
                                  <tbody className="divide-y divide-gray-100">
                                      {days.map((day) => (
-                                         <tr key={day.id} className="bg-white hover:bg-orange-50/20 transition-colors">
+                                         <tr key={day.id} className="bg-white hover:bg-primary/5 transition-colors">
                                              <td className="py-3 text-center border-r border-border">
                                                  <Checkbox defaultChecked={day.default} className="border-gray-400 data-[state=checked]:bg-green-600 data-[state=checked]:border-green-600" />
                                              </td>
@@ -138,7 +138,7 @@ export default function TimeGroupForm() {
                                                 {day.default ? "Default Shift 09:00-18:00" : "-"}
                                              </td>
                                              <td className="px-6 py-3 text-center">
-                                                 <span className="text-orange-600 cursor-pointer hover:underline font-medium hover:text-orange-800">แก้ไข</span>
+                                                 <span className="text-primary cursor-pointer hover:underline font-medium hover:text-primary">แก้ไข</span>
                                              </td>
                                          </tr>
                                      ))}
@@ -170,7 +170,7 @@ export default function TimeGroupForm() {
                 <div className="grid grid-cols-[220px_1fr] items-center gap-6 pt-4">
                     <Label className="text-right font-medium text-foreground text-base">ตั้งค่าวันหยุดตามประเพณี</Label>
                     <div className="flex items-center gap-4 p-4 bg-muted/40 rounded-lg border border-border w-fit">
-                        <Checkbox id="holidays" className="data-[state=checked]:bg-orange-600" />
+                        <Checkbox id="holidays" className="data-[state=checked]:bg-primary" />
                         <Label htmlFor="holidays" className="font-bold text-foreground">อ้างอิง</Label>
                         <Input placeholder="วันหยุดประจำปี" className="w-[200px] h-9 bg-white" disabled />
                         <span className="font-medium text-muted-foreground ml-2">เป็นวันหยุดอัตโนมัติ</span>
@@ -182,7 +182,7 @@ export default function TimeGroupForm() {
                     <Label className="text-right font-medium text-foreground pt-1 text-base">ระยะของการเข้างาน</Label>
                     <div className="space-y-6">
                         <div className="flex items-center gap-3">
-                             <Checkbox id="late" className="border-gray-400 data-[state=checked]:bg-orange-600" />
+                             <Checkbox id="late" className="border-gray-400 data-[state=checked]:bg-primary" />
                              <Label htmlFor="late" className="font-bold text-foreground">เปิดใช้งานระบบสแกนหน้าเข้างาน</Label>
                         </div>
 

@@ -81,16 +81,21 @@ Vite 7, React 18, TypeScript, Tailwind CSS 3, shadcn/ui บน Radix, TanStack Q
 
 ## ดีไซน์และธีม
 
-โทนของเว็บคือกระดาษอุ่น ตัวอักษรหมึกเข้ม เส้นบางหนึ่งพิกเซล และสีอิฐเป็น accent เดียว ตัวเลขทุกตารางใช้ความกว้างเท่ากันเพื่อให้คอลัมน์เงินตรงกัน
+ทิศทางคือ Obsidian / Electric Indigo: พื้นที่ทำงานสีขาวเทาเย็น เมนูด้านซ้ายสี graphite เข้ม และใช้สี indigo เป็น accent เดียว ตัวเลขทุกตารางใช้ความกว้างเท่ากันเพื่อให้คอลัมน์เงินตรงกัน
 
 ค่าทั้งหมดอยู่ใน `src/index.css` เป็น CSS variable แล้วผูกกับ Tailwind ใน `tailwind.config.ts` ถ้าจะเปลี่ยนแบรนด์ให้แก้ที่ `--primary` และ ramp ของพื้นหลัง ไม่ต้องไล่แก้ทีละหน้า
 
-- ฟอนต์ `IBM Plex Sans Thai` น้ำหนัก 400 ถึง 600
-- การ์ดใช้ `rounded-xl` และเส้นขอบ ไม่ใช้เงา
-- Sidebar กว้าง 272px ตอนขยาย และ 76px ตอนย่อ
-- ปุ่มและอินพุตสูง 40px เท่ากันทั้งระบบ
+- ฟอนต์ `IBM Plex Sans Thai` 400 ถึง 700 ประกบ `IBM Plex Sans` สำหรับอักษรละติน
+- พื้นหลัง `#F5F6FA` การ์ดขาวขอบ `#E6E8F0`
+- Primary `#635BFF` ใช้กับปุ่ม ทางลัด และสถานะที่ต้องเน้น
+- Sidebar กว้าง 248px ตอนขยาย และ 76px ตอนย่อ
+- ปุ่มและอินพุตสูง 40px
+- Radius 10 ถึง 12px ไม่ไล่เงาในการ์ด ใช้เส้นขอบและเงาบางระดับเดียว
+- มี token สำหรับ dark theme ใน `:root` แล้ว รอเปิดใช้ภายหลัง
 
-คอมโพเนนต์ที่ใช้ซ้ำมี `PageShell`, `PageHeader`, `Panel` และ `TableShell` ใน `src/components/layout/` หน้าใหม่ควรเริ่มจากสี่ตัวนี้ก่อนสร้าง layout เอง
+คอมโพเนนต์ที่ใช้ซ้ำมี `PageShell`, `PageHeader`, `Panel`, `StatCard`, `EmptyState` และ `TableShell` ใน `src/components/layout/` หน้าใหม่ควรเริ่มจากชุดนี้ก่อนสร้าง layout เอง
+
+เมนูทั้งหมดรวมอยู่ใน `src/config/navigation.ts` ใช้ร่วมกับ Sidebar และ Command Menu (`⌘K`) เพื่อไม่ให้รายการเมนูสองที่แตกต่างกัน
 
 ## ภาษา
 

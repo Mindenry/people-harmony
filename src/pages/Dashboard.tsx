@@ -1,99 +1,53 @@
-import { useState, useEffect, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { th as thLocale } from "date-fns/locale";
-import { userApi, leaveApi, attendanceApi, newsApi, departmentApi, probationApi, resignationApi, notificationApi } from "@/services/apiService";
-import { holidayApi } from "@/services/holiday.api";
-import { Badge } from "@/components/ui/badge";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
-import {
-  ChevronRight,
-  ChevronLeft,
-  Users,
-  Clock,
-  UserCheck,
-  UserX,
-  Calendar as CalendarIcon,
-  TrendingUp,
-  Bell,
-  Briefcase,
-  FileCheck,
-  Timer,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowUpRight,
-  AlertCircle,
-  TrendingDown,
-  Package,
-  DollarSign,
-  Wallet,
-  FileText,
-} from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { X } from "lucide-react";
+import { th as thLocale } from "date-fns/locale";
+import {
+  ArrowUpRight,
+  Bell,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  FileCheck,
+  Plus,
+  Sparkles,
+  UserCheck,
+  Users,
+  UserX,
+  Wallet,
+} from "lucide-react";
+import {
+  Pie,
+  PieChart,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
+import { useAuth } from "@/contexts/AuthContext";
+import { PageShell, Panel, StatCard, EmptyState } from "@/components/layout/PageShell";
+import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { userApi, leaveApi, attendanceApi, newsApi, departmentApi, probationApi, resignationApi } from "@/services/apiService";
+import { holidayApi } from "@/services/holiday.api";
 
-// Thai holidays data (similar to mobile)
-const yearlyHolidays = [
-  { date: '2026-01-01', key: "newYear", name: "วันขึ้นปีใหม่", nameEn: "New Year's Day" },
-  { date: '2026-02-17', key: 'makhaBucha', name: "วันมาฆบูชา", nameEn: "Makha Bucha Day" },
-  { date: '2026-04-06', key: 'chakri', name: "วันจักรี", nameEn: "Chakri Memorial Day" },
-  { date: '2026-04-13', key: 'songkran', name: "วันสงกรานต์", nameEn: "Songkran Festival" },
-  { date: '2026-04-14', key: 'songkran', name: "วันสงกรานต์", nameEn: "Songkran Festival" },
-  { date: '2026-04-15', key: 'songkran', name: "วันสงกรานต์", nameEn: "Songkran Festival" },
-  { date: '2026-05-01', key: 'laborDay', name: "วันแรงงาน", nameEn: "Labor Day" },
-  { date: '2026-05-04', key: 'coronationDay', name: "วันฉัตรมงคล", nameEn: "Coronation Day" },
-  { date: '2026-05-11', key: 'visakhaBucha', name: "วันวิสาขบูชา", nameEn: "Visakha Bucha Day" },
-  { date: '2026-06-03', key: "queensBirthday", name: "วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าสุทิดา", nameEn: "Queen's Birthday" },
-  { date: '2026-07-09', key: 'asanhaBucha', name: "วันอาสาฬหบูชา", nameEn: "Asanha Bucha Day" },
-  { date: '2026-07-10', key: 'buddhistLent', name: "วันเข้าพรรษา", nameEn: "Buddhist Lent Day" },
-  { date: '2026-07-28', key: "kingsBirthday", name: "วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระวชิรเกล้าเจ้าอยู่หัว", nameEn: "King's Birthday" },
-  { date: '2026-08-12', key: "mothersDay", name: "วันแม่", nameEn: "Mother's Day" },
-  { date: '2026-10-13', key: 'kingBhumibol', name: "วันคล้ายวันสวรรคตพระบาทสมเด็จพระบรมชนกาธิเบศร", nameEn: "King Bhumibol Memorial Day" },
-  { date: '2026-10-23', key: 'chulalongkorn', name: "วันปิยมหาราช", nameEn: "Chulalongkorn Day" },
-  { date: '2026-12-05', key: "fathersDay", name: "วันพ่อ", nameEn: "Father's Day" },
-  { date: '2026-12-10', key: 'constitution', name: "วันรัฐธรรมนูญ", nameEn: "Constitution Day" },
-  { date: '2026-12-31', key: "newYearsEve", name: "วันสิ้นปี", nameEn: "New Year's Eve" },
+const fallbackHolidays = [
+  { date: '2026-01-01', name: "วันขึ้นปีใหม่", nameEn: "New Year's Day" },
+  { date: '2026-04-06', name: "วันจักรี", nameEn: "Chakri Memorial Day" },
+  { date: '2026-04-13', name: "วันสงกรานต์", nameEn: "Songkran Festival" },
+  { date: '2026-05-01', name: "วันแรงงาน", nameEn: "Labor Day" },
+  { date: '2026-12-05', name: "วันพ่อ", nameEn: "Father's Day" },
+  { date: '2026-12-31', name: "วันสิ้นปี", nameEn: "New Year's Eve" },
 ];
-
-// Get current year holidays dynamically
-const getCurrentYearHolidays = () => {
-  const currentYear = new Date().getFullYear();
-  return yearlyHolidays.map(holiday => {
-    const date = new Date(holiday.date);
-    date.setFullYear(currentYear);
-    return {
-      ...holiday,
-      date: date.toISOString().split('T')[0],
-      dateObj: date
-    };
-  });
-};
 
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [calendarMonth, setCalendarMonth] = useState<Date>(new Date());
-  const [notificationOpen, setNotificationOpen] = useState(false);
 
-  // Fetch data using React Query
   const { data: employees = [] } = useQuery({ queryKey: ['employees'], queryFn: userApi.getAll });
   const { data: leaveRequests = [] } = useQuery({ queryKey: ['leaves'], queryFn: leaveApi.getAll });
   const { data: attendances = [] } = useQuery({ queryKey: ['attendance'], queryFn: () => attendanceApi.getAll() });
@@ -102,710 +56,403 @@ export default function Dashboard() {
   const { data: probations = [] } = useQuery({ queryKey: ['probations'], queryFn: probationApi.getAll });
   const { data: resignations = [] } = useQuery({ queryKey: ['resignations'], queryFn: resignationApi.getAll });
 
-  // Fetch notifications with real-time polling
-  const { data: notifications = [] } = useQuery({
-    queryKey: ['notifications'],
-    queryFn: notificationApi.getAll,
-    refetchInterval: 30000, // Poll every 30 seconds for real-time updates
-  });
-
-  // Get unread notifications count
-  const unreadCount = useMemo(() => {
-    return notifications.filter(n => !n.read).length;
-  }, [notifications]);
-
-  // Get current year holidays (จากฐานข้อมูล — ตั้งค่าได้ในหน้าวันหยุด)
   const { data: holidayRows = [] } = useQuery({
     queryKey: ['holidays', new Date().getFullYear()],
     queryFn: () => holidayApi.getAll(new Date().getFullYear()),
   });
 
-  const currentYearHolidays = useMemo(() => {
-    if (!holidayRows.length) {
-      // ยังไม่ได้ตั้งวันหยุดในระบบ ใช้ปฏิทินไทยมาตรฐานเป็นตัวสำรอง
-      return getCurrentYearHolidays();
-    }
+  const holidays = useMemo(() => {
+    const source = holidayRows.length
+      ? holidayRows.map((h: any) => ({
+          date: String(h.date).slice(0, 10),
+          name: h.nameTh || h.name,
+          nameEn: h.name,
+        }))
+      : fallbackHolidays.map((h) => ({
+          ...h,
+          date: `${new Date().getFullYear()}${h.date.slice(4)}`,
+        }));
 
-    return holidayRows.map((holiday) => {
-      const dateObj = new Date(holiday.date);
-      return {
-        key: String(holiday.id),
-        date: holiday.date.slice(0, 10),
-        name: holiday.nameTh || holiday.name,
-        nameEn: holiday.name,
-        dateObj,
-      };
-    });
+    return source;
   }, [holidayRows]);
 
-  // Get holidays for current month
-  const monthHolidays = useMemo(() => {
-    return currentYearHolidays.filter(h => {
-      const holidayMonth = h.dateObj.getMonth();
-      const holidayYear = h.dateObj.getFullYear();
-      return holidayMonth === calendarMonth.getMonth() && holidayYear === calendarMonth.getFullYear();
-    });
-  }, [calendarMonth, currentYearHolidays]);
-
-  // Get upcoming holidays (next 5)
-  const upcomingHolidays = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return currentYearHolidays
-      .filter(h => h.dateObj >= today)
-      .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime())
-      .slice(0, 5);
-  }, [currentYearHolidays]);
-
-  // Check if a date is a holiday
-  const isHoliday = (date: Date): boolean => {
-    const dateStr = date.toISOString().split('T')[0];
-    return currentYearHolidays.some(h => h.date === dateStr);
-  };
-
-  // Get holiday info for a date
-  const getHolidayInfo = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
-    return currentYearHolidays.find(h => h.date === dateStr);
-  };
-
-  // Calculate real stats from data
-  const activeEmployees = employees.filter((e) => e.status === "Active").length;
-  const probationEmployees = employees.filter((e) => e.status === "Probation").length;
-  const pendingLeaves = leaveRequests.filter((l) => l.status === "Pending").length;
-  const pendingApprovals = pendingLeaves; // Approvals derived from leaves
-  const pendingProbations = probations.filter((p) => p.status === "In Progress" || p.status === "Extended").length;
-  const pendingResignations = resignations.filter((r) => r.status === "Pending" || r.status === "Approved").length;
-
-  // Attendance stats for today
-  const todayStr = new Date().toISOString().split("T")[0];
-  const todayAttendance = attendances.filter((a) => a.date === todayStr);
-  const presentCount = todayAttendance.filter((a) => a.status === "Present").length;
-  const lateCount = todayAttendance.filter((a) => a.status === "Late").length;
   const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const isWeekend = today.getDay() === 0 || today.getDay() === 6;
-  const isHolidayToday = currentYearHolidays.some((h) => h.date === todayStr);
+  const isHolidayToday = holidays.some((h: any) => h.date === todayStr);
   const isWorkingDay = !isWeekend && !isHolidayToday;
+
+  const activeEmployees = employees.filter((e: any) => e.status === "Active").length;
+  const probationEmployees = employees.filter((e: any) => e.status === "Probation").length;
+  const pendingLeaves = leaveRequests.filter((l: any) => l.status === "Pending").length;
+  const pendingProbations = probations.filter((p: any) => p.status === "In Progress" || p.status === "Extended").length;
+  const pendingResignations = resignations.filter((r: any) => r.status === "Pending" || r.status === "Approved").length;
+  const pendingTotal = pendingLeaves + pendingProbations + pendingResignations;
+
+  const todayAttendance = attendances.filter((a: any) => a.date === todayStr);
+  const presentCount = todayAttendance.filter((a: any) => a.status === "Present").length;
+  const lateCount = todayAttendance.filter((a: any) => a.status === "Late").length;
   const absentCount = isWorkingDay ? Math.max(0, activeEmployees - presentCount - lateCount) : 0;
 
-  const attendancePieData = [
-    { name: t('dashboard.onTime'), value: presentCount, color: "hsl(21 90% 45%)" },
-    { name: t('dashboard.late'), value: lateCount, color: "#FDBA74" },
-    { name: t('dashboard.absent'), value: absentCount, color: "hsl(32 20% 82%)" },
+  const attendanceData = [
+    { name: t('dashboard.onTime'), value: presentCount, color: 'hsl(168 81% 37%)' },
+    { name: t('dashboard.late'), value: lateCount, color: 'hsl(36 79% 57%)' },
+    { name: t('dashboard.absent'), value: absentCount, color: 'hsl(225 15% 88%)' },
   ];
 
-  // Department distribution
-  const departmentData = departments.slice(0, 5).map((d) => ({
-    name: d.nameTh || d.name,
-    value: d.employeeCount,
-  }));
+  const recentApprovals = leaveRequests
+    .filter((l: any) => l.status === "Pending")
+    .slice(0, 4);
 
-  // Get pinned news
-  const pinnedNews = news.filter((n) => n.pinned).slice(0, 3);
+  const latestNews = news.slice(0, 2);
+  const upcomingHolidays = holidays
+    .filter((h: any) => new Date(h.date) >= new Date(todayStr))
+    .sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0, 4);
 
-  // Get recent pending items (derived from leaves)
-  const recentApprovals = leaveRequests.filter((l) => l.status === "Pending").slice(0, 4).map((l) => ({
-    id: l.id,
-    type: "Leave" as const,
-    requesterId: l.employeeId,
-    requesterName: l.employeeName,
-    title: `Request ${l.type}`,
-    description: l.reason || "-",
-    status: l.status,
-    createdAt: l.createdAt,
-    relatedId: l.id
-  }));
+  const departmentData = departments.slice(0, 5);
+  const maxDepartment = Math.max(1, ...departmentData.map((d: any) => d.employeeCount || 0));
 
-  const currentMonth = calendarMonth.toLocaleDateString(i18n.language === 'th' ? "th-TH" : "en-US", { month: "long", year: "numeric" });
+  const role = user?.role ?? "EMPLOYEE";
+  const isHR = role === "HR_ADMIN";
+  const canSeePayroll = role === "HR_ADMIN" || role === "CEO";
 
-  // Calendar navigation handlers
-  const handlePreviousMonth = () => {
-    setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1));
+  const firstName =
+    i18n.language === 'th'
+      ? user?.firstNameTh || user?.firstName || ''
+      : user?.firstName || user?.firstNameTh || '';
+
+  const hour = today.getHours();
+  const greeting =
+    hour < 12 ? 'สวัสดีตอนเช้า' : hour < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+
+  const dateLabel = today.toLocaleDateString('th-TH', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const formatShortDate = (value: string) => {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
   };
 
-  const handleNextMonth = () => {
-    setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1));
+  const leaveTypeLabel = (type?: string) => {
+    const labels: Record<string, string> = {
+      'Annual Leave': 'ลาพักร้อน',
+      'Vacation Leave': 'ลาพักร้อน',
+      'Sick Leave': 'ลาป่วย',
+      'Personal Leave': 'ลากิจ',
+      'Business Leave': 'ลากิจ',
+      'Maternity Leave': 'ลาคลอด',
+      'Holiday Leave': 'ลาพักร้อน',
+    };
+    return labels[type || ''] || type || 'คำขอลา';
   };
 
-  // Handle date selection
-  const handleDateSelect = (selectedDate: Date | undefined) => {
-    setDate(selectedDate);
-    if (selectedDate) {
-      setCalendarMonth(selectedDate);
-    }
-  };
-
+  const totalAttendance = presentCount + lateCount + absentCount;
 
   return (
-    <div className="animate-fade-in font-sans">
-      <div className="max-w-[1440px] mx-auto space-y-6">
-        {/* Welcome Header */}
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <h1 className="text-[22px] font-semibold text-foreground">
-              {t('dashboard.title')}
-            </h1>
-            <p className="text-muted-foreground mt-1">{t('dashboard.subtitle')}</p>
+    <PageShell>
+      {/* Greeting */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground">
+            <span className="inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+            {dateLabel}
+            {!isWorkingDay && <Badge variant="secondary" className="ml-1">วันหยุด</Badge>}
           </div>
-          <div className="hidden md:flex items-center gap-3">
-            <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="border-border text-orange-600 hover:bg-orange-50 relative"
-                >
-                  <Bell className="h-4 w-4 mr-2" />
-                  {t('dashboard.notifications')}
-                  {unreadCount > 0 && (
-                    <Badge className="ml-2 bg-orange-500 text-white text-xs rounded-full min-w-[20px] h-5 flex items-center justify-center px-1.5">
-                      {unreadCount}
-                    </Badge>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-96 p-0" align="end">
-                <div className="flex items-center justify-between p-4 border-b">
-                  <h3 className="font-semibold text-foreground">{t('dashboard.notifications')}</h3>
-                  {unreadCount > 0 && (
-                    <Badge variant="secondary" className="bg-muted text-foreground">
-                      {unreadCount} {i18n.language === 'th' ? 'รายการใหม่' : 'new'}
-                    </Badge>
-                  )}
-                </div>
-                <ScrollArea className="h-[400px]">
-                  <div className="p-2">
-                    {notifications.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-12 text-muted-foreground/70">
-                        <Bell className="h-12 w-12 mb-3 opacity-30" />
-                        <p className="text-sm">{i18n.language === 'th' ? 'ไม่มีแจ้งเตือน' : 'No notifications'}</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-1">
-                        {notifications.map((notification) => (
-                          <div
-                            key={notification.id}
-                            className={`p-3 rounded-lg hover:bg-muted/40 cursor-pointer transition-all ${!notification.read ? 'bg-muted' : 'bg-card'
-                              }`}
-                            onClick={async () => {
-                              // Mark as read
-                              if (!notification.read) {
-                                await notificationApi.markRead(notification.id);
-                                queryClient.invalidateQueries({ queryKey: ['notifications'] });
-                              }
-
-                              // Navigate based on notification type
-                              if (notification.type === 'approval' || notification.type === 'leave') {
-                                navigate('/approvals');
-                              } else if (notification.type === 'attendance') {
-                                navigate('/attendance/daily');
-                              } else if (notification.type === 'news') {
-                                navigate('/news');
-                              }
-
-                              setNotificationOpen(false);
-                            }}
-                          >
-                            <div className="flex items-start gap-3">
-                              <div className={`mt-1.5 w-2 h-2 rounded-full flex-shrink-0 ${!notification.read ? 'bg-orange-500' : 'bg-transparent'
-                                }`} />
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-start justify-between gap-2 mb-1">
-                                  <p className={`text-sm font-medium text-gray-900 ${!notification.read ? 'font-semibold' : 'font-normal'
-                                    }`}>
-                                    {notification.title}
-                                  </p>
-                                  <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 whitespace-nowrap ${notification.type === 'approval' || notification.type === 'leave'
-                                    ? 'bg-muted text-foreground'
-                                    : notification.type === 'attendance'
-                                      ? 'bg-blue-100 text-blue-700'
-                                      : notification.type === 'news'
-                                        ? 'bg-green-100 text-green-700'
-                                        : 'bg-muted text-foreground'
-                                    }`}>
-                                    {notification.type}
-                                  </span>
-                                </div>
-                                <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
-                                  {notification.message}
-                                </p>
-                                <p className="text-xs text-muted-foreground/70">
-                                  {new Date(notification.createdAt).toLocaleString(
-                                    i18n.language === 'th' ? 'th-TH' : 'en-US',
-                                    {
-                                      month: 'short',
-                                      day: 'numeric',
-                                      hour: '2-digit',
-                                      minute: '2-digit'
-                                    }
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </ScrollArea>
-                {notifications.length > 0 && (
-                  <div className="p-3 border-t bg-muted/40">
-                    <Link to="/approvals">
-                      <Button
-                        variant="ghost"
-                        className="w-full text-orange-600 hover:bg-orange-50"
-                        onClick={() => setNotificationOpen(false)}
-                      >
-                        {i18n.language === 'th' ? 'ดูทั้งหมด' : 'View All'}
-                        <ChevronRight className="h-4 w-4 ml-2" />
-                      </Button>
-                    </Link>
-                  </div>
-                )}
-              </PopoverContent>
-            </Popover>
-          </div>
+          <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-foreground">
+            {greeting}{firstName ? `, ${firstName}` : ''}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            ภาพรวมทีมและงานที่รอคุณอยู่ในหน้าเดียว
+          </p>
         </div>
 
-        {/* Quick Stats Row - Orange Theme */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Link to="/employees" className="group">
-            <Card className="border-border shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-border">
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-muted-foreground text-sm font-medium">{t('dashboard.allEmployees')}</p>
-                    <p className="text-3xl font-bold text-foreground mt-1">{employees.length}</p>
-                    <p className="text-muted-foreground/70 text-xs mt-1">
-                      {t('dashboard.active')} {activeEmployees} • {t('dashboard.probation')} {probationEmployees}
-                    </p>
-                  </div>
-                  <div className="p-3 bg-muted rounded-lg">
-                    <Users className="h-6 w-6 text-orange-500" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link to="/approvals" className="group">
-            <Card className="border-border shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-border">
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-muted-foreground text-sm font-medium">{t('dashboard.pendingApproval')}</p>
-                    <p className="text-3xl font-bold text-orange-600 mt-1">{pendingApprovals}</p>
-                    <p className="text-muted-foreground/70 text-xs mt-1">
-                      {t('dashboard.leaveCount', { count: pendingLeaves })}
-                    </p>
-                  </div>
-                  <div className="p-3 bg-muted rounded-lg">
-                    <Clock className="h-6 w-6 text-orange-500" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link to="/employees/probation" className="group">
-            <Card className="border-border shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-border">
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-muted-foreground text-sm font-medium">{t('dashboard.pendingProbation')}</p>
-                    <p className="text-3xl font-bold text-foreground mt-1">{pendingProbations}</p>
-                    <p className="text-muted-foreground/70 text-xs mt-1">{t('dashboard.pendingProbationDesc')}</p>
-                  </div>
-                  <div className="p-3 bg-muted rounded-lg">
-                    <UserCheck className="h-6 w-6 text-orange-500" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link to="/employees/resignation" className="group">
-            <Card className="border-border shadow-sm bg-white hover:shadow-md transition-all duration-300 hover:border-border">
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-muted-foreground text-sm font-medium">{t('dashboard.pendingResignation')}</p>
-                    <p className="text-3xl font-bold text-foreground mt-1">{pendingResignations}</p>
-                    <p className="text-muted-foreground/70 text-xs mt-1">{t('dashboard.pendingResignationDesc')}</p>
-                  </div>
-                  <div className="p-3 bg-muted rounded-lg">
-                    <UserX className="h-6 w-6 text-orange-500" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-
-
-        {/* Quick links */}
         <div className="flex flex-wrap items-center gap-2">
-          {[
-            { to: "/payroll", label: t("menu.payroll"), icon: Wallet },
-            { to: "/assets", label: t("menu.assetManagement"), icon: Briefcase },
-            { to: "/approvals", label: t("menu.approvalRecords"), icon: CheckCircle2 },
-            { to: "/documents", label: t("menu.documentDownloads"), icon: FileText },
-          ].map((action) => (
-            <Link key={action.to} to={action.to}>
-              <Button variant="outline" className="gap-2">
-                <action.icon className="h-4 w-4 text-muted-foreground" />
-                {action.label}
-              </Button>
+          <Button variant="outline" asChild>
+            <Link to="/approvals">
+              <Bell className="h-4 w-4" />
+              รออนุมัติ
+              {pendingTotal > 0 && (
+                <span className="ml-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
+                  {pendingTotal}
+                </span>
+              )}
             </Link>
-          ))}
+          </Button>
+          {canSeePayroll && (
+            <Button variant="outline" asChild>
+              <Link to="/payroll">
+                <Wallet className="h-4 w-4" />
+                เงินเดือน
+              </Link>
+            </Button>
+          )}
+          {isHR && (
+            <Button asChild>
+              <Link to="/employees/new">
+                <Plus className="h-4 w-4" />
+                เพิ่มพนักงาน
+              </Link>
+            </Button>
+          )}
         </div>
+      </div>
 
-
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-12 gap-6">
-          {/* Left Column - Calendar & Pending Items */}
-          <div className="lg:col-span-4 space-y-6">
-            {/* Calendar Card */}
-            <Card className="border-border shadow-sm overflow-hidden">
-              <CardHeader className="pb-2 border-b border-border/50">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                    <CalendarIcon className="h-5 w-5 text-orange-500" />
-                    {t('dashboard.calendar')}
-                  </CardTitle>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-orange-600 hover:bg-orange-50"
-                      onClick={handlePreviousMonth}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <span className="text-sm font-medium text-muted-foreground min-w-[120px] text-center">
-                      {currentMonth}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-orange-600 hover:bg-orange-50"
-                      onClick={handleNextMonth}
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="p-4">
-                <Calendar
-                  mode="single"
-                  locale={i18n.language === 'th' ? thLocale : undefined}
-                  selected={date}
-                  onSelect={handleDateSelect}
-                  month={calendarMonth}
-                  onMonthChange={setCalendarMonth}
-                  className="rounded-lg w-full"
-                  components={{ Caption: () => <></> }}
-                  modifiers={{
-                    holiday: (date) => {
-                      const dateStr = date.toISOString().split('T')[0];
-                      return currentYearHolidays.some(h => h.date === dateStr);
-                    }
-                  }}
-                  modifiersClassNames={{
-                    holiday: "bg-blue-100 text-blue-700 font-semibold hover:bg-blue-200"
-                  }}
-                  classNames={{
-                    head_cell: "text-muted-foreground font-medium text-sm w-10",
-                    cell: "text-center text-sm p-0 relative [&:has([aria-selected])]:bg-transparent",
-                    day: "h-9 w-9 p-0 font-normal hover:bg-orange-50 rounded-full transition-colors cursor-pointer",
-                    day_selected: "bg-[#C2410C] text-white hover:bg-[#9A3412] focus:bg-[#C2410C]",
-                    day_today: "bg-muted text-foreground font-semibold",
-                    nav: "hidden",
-                    caption: "flex justify-center pt-1 relative items-center mb-4",
-                  }}
-                />
-
-                {/* Holiday Info for Selected Date */}
-                {date && (() => {
-                  const holiday = getHolidayInfo(date);
-                  if (holiday) {
-                    return (
-                      <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                        <div className="flex items-center gap-2 mb-1">
-                          <CalendarIcon className="h-4 w-4 text-blue-600" />
-                          <span className="text-sm font-semibold text-blue-800">
-                            {i18n.language === 'th' ? holiday.name : holiday.nameEn}
-                          </span>
-                        </div>
-                        <p className="text-xs text-blue-600">
-                          {i18n.language === 'th' ? 'วันหยุดนักขัตฤกษ์' : 'Public Holiday'}
-                        </p>
-                      </div>
-                    );
-                  }
-                  return null;
-                })()}
-
-                {/* Upcoming Holidays List */}
-                {upcomingHolidays.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-border">
-                    <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
-                      {i18n.language === 'th' ? 'วันหยุดที่จะมาถึง' : 'Upcoming Holidays'}
-                    </h4>
-                    <div className="space-y-2 max-h-32 overflow-y-auto">
-                      {upcomingHolidays.map((holiday, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-2 text-xs cursor-pointer hover:bg-muted/40 p-1 rounded"
-                          onClick={() => {
-                            setDate(holiday.dateObj);
-                            setCalendarMonth(holiday.dateObj);
-                          }}
-                        >
-                          <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                          <span className="text-muted-foreground flex-shrink-0">
-                            {holiday.dateObj.toLocaleDateString(i18n.language === 'th' ? 'th-TH' : 'en-US', {
-                              day: 'numeric',
-                              month: 'short'
-                            })}
-                          </span>
-                          <span className="text-foreground truncate">
-                            {i18n.language === 'th' ? holiday.name : holiday.nameEn}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Pending Approvals Card */}
-            <Card className="border-border shadow-sm">
-              <CardHeader className="pb-3 border-b border-border/50">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                    <FileCheck className="h-5 w-5 text-orange-500" />
-                    {t('dashboard.pendingApproval')}
-                  </CardTitle>
-                  <Link to="/approvals">
-                    <Button variant="ghost" size="sm" className="text-orange-600 hover:bg-orange-50 h-8 px-2 text-xs">
-                      {t('dashboard.viewAll')} <ChevronRight className="h-3 w-3 ml-1" />
-                    </Button>
-                  </Link>
-                </div>
-              </CardHeader>
-              <CardContent className="p-4">
-                {recentApprovals.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground/70">
-                    <CheckCircle2 className="h-10 w-10 mx-auto mb-2 text-gray-200" />
-                    <p className="text-sm">{t('dashboard.noPending')}</p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {recentApprovals.map((item) => (
-                      <Link
-                        key={item.id}
-                        to={`/approvals?type=${item.type.toLowerCase()}&id=${item.id}`}
-                        className="flex items-center justify-between p-3 rounded-lg bg-muted/40/50 hover:bg-orange-50/50 transition-colors border border-transparent hover:border-border cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center">
-                            <Timer className="h-4 w-4 text-orange-600" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-foreground">{item.title}</p>
-                            <p className="text-xs text-muted-foreground">{item.requesterName}</p>
-                          </div>
-                        </div>
-                        <span className="px-2 py-1 text-xs font-medium rounded-full bg-muted text-foreground">
-                          {item.type}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+      {/* Top grid */}
+      <div className="grid items-start gap-4 xl:grid-cols-12">
+        <Panel
+          className="xl:col-span-4"
+          title="ภาพรวมทีม"
+          description="จำนวนคนและสถานะการจ้างงาน"
+          icon={Users}
+          actions={
+            <Link to="/employees" className="text-[12px] font-medium text-primary hover:underline">
+              ดูทั้งหมด
+            </Link>
+          }
+        >
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[40px] font-semibold leading-none tracking-[-0.04em] tabular">
+                {employees.length}
+              </p>
+              <p className="mt-1 text-[13px] text-muted-foreground">พนักงานทั้งหมด</p>
+            </div>
+            <div className="space-y-1.5 text-right">
+              <p className="text-[13px] text-muted-foreground">
+                ใช้งาน <span className="font-semibold text-foreground tabular">{activeEmployees}</span>
+              </p>
+              <p className="text-[13px] text-muted-foreground">
+                ทดลองงาน <span className="font-semibold text-foreground tabular">{probationEmployees}</span>
+              </p>
+            </div>
           </div>
 
-          {/* Right Column - Charts & Analytics */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Attendance Overview */}
-            <Card className="border-border shadow-sm">
-              <CardHeader className="pb-2 border-b border-border/50">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-orange-500" />
-                    {t('dashboard.attendanceOverview')}
-                  </CardTitle>
-                  <Link to="/attendance/daily">
-                    <Button variant="ghost" size="sm" className="text-orange-600 hover:bg-orange-50 h-8 px-2 text-xs">
-                      {t('dashboard.viewDetails')} <ArrowUpRight className="h-3 w-3 ml-1" />
-                    </Button>
+          <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${employees.length ? (activeEmployees / employees.length) * 100 : 0}%` }}
+            />
+          </div>
+          <div className="mt-2 flex justify-between text-[11px] text-muted-foreground">
+            <span>สัดส่วนพนักงานที่ใช้งาน</span>
+            <span className="tabular">
+              {employees.length ? Math.round((activeEmployees / employees.length) * 100) : 0}%
+            </span>
+          </div>
+        </Panel>
+
+        <Panel
+          className="xl:col-span-8"
+          title="การเข้างานวันนี้"
+          description={isWorkingDay ? 'อัปเดตล่าสุดจากระบบลงเวลา' : 'วันนี้เป็นวันหยุด ไม่นับการขาดงาน'}
+          icon={Clock}
+          actions={
+            <Link to="/attendance/daily" className="text-[12px] font-medium text-primary hover:underline">
+              ดูรายละเอียด
+            </Link>
+          }
+        >
+          <div className="flex items-center gap-6">
+            <div className="relative h-[148px] w-[148px] shrink-0">
+              <div className="absolute inset-[13px] rounded-full border-[14px] border-muted" />
+              {totalAttendance > 0 && (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={attendanceData}
+                      dataKey="value"
+                      innerRadius={52}
+                      outerRadius={68}
+                      paddingAngle={2}
+                      stroke="none"
+                    >
+                      {attendanceData.map((entry, index) => (
+                        <Cell key={index} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <p className="text-[26px] font-semibold leading-none tabular">{presentCount + lateCount}</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">ลงเวลาแล้ว</p>
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-3">
+              {[
+                { label: 'มาตรงเวลา', value: presentCount, dot: 'bg-success' },
+                { label: 'มาสาย', value: lateCount, dot: 'bg-warning' },
+                { label: 'ยังไม่ลงเวลา', value: absentCount, dot: 'bg-border' },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                    <span className={`h-2 w-2 rounded-full ${item.dot}`} />
+                    {item.label}
+                  </span>
+                  <span className="text-[14px] font-semibold tabular">{item.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Panel>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard label="รออนุมัติ" value={pendingLeaves} hint="คำขอลา" icon={FileCheck} tone="primary" />
+        <StatCard label="ทดลองงาน" value={pendingProbations} hint="รอประเมิน" icon={UserCheck} tone="warning" />
+        <StatCard label="รอลาออก" value={pendingResignations} hint="รอดำเนินการ" icon={UserX} tone="danger" />
+      </div>
+
+      {/* Queue and calendar */}
+      <div className="grid items-start gap-4 xl:grid-cols-12">
+        <Panel
+          className="xl:col-span-7"
+          title="รออนุมัติ"
+          description="คำขอที่ต้องตัดสินใจ"
+          icon={CheckCircle2}
+          actions={
+            <Link to="/approvals" className="flex items-center gap-1 text-[12px] font-medium text-primary hover:underline">
+              ดูทั้งหมด <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+          bodyClassName="p-0"
+        >
+          {recentApprovals.length === 0 ? (
+            <EmptyState
+              icon={CheckCircle2}
+              title="ไม่มีคำขอรออนุมัติ"
+              description="เมื่อมีคำขอใหม่ รายการจะแสดงที่นี่"
+            />
+          ) : (
+            <div className="divide-y divide-border/70">
+              {recentApprovals.map((item: any) => {
+                const name = item.employeeName || item.employee?.firstName || 'พนักงาน';
+                const initial = String(name).charAt(0).toUpperCase();
+                return (
+                  <Link
+                    key={item.id}
+                    to="/leave/request"
+                    className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/40"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">
+                      {initial}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13.5px] font-medium text-foreground">{name}</p>
+                      <p className="truncate text-[12px] text-muted-foreground">
+                        {leaveTypeLabel(item.type)} · {formatShortDate(item.startDate)} ถึง {formatShortDate(item.endDate)}
+                      </p>
+                    </div>
+                    <Badge variant="warning">รออนุมัติ</Badge>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
                   </Link>
-                </div>
-              </CardHeader>
-              <CardContent className="p-6">
-                {!isWorkingDay && (
-                  <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-                    วันนี้เป็นวันหยุด ไม่นับการขาดงาน
-                  </p>
-                )}
-                <div className="grid md:grid-cols-2 gap-8">
-                  {/* Attendance Pie */}
-                  <div className="flex items-center justify-center">
-                    <div className="relative w-[200px] h-[200px]">
-                      <div className="absolute inset-[15px] rounded-full border-[16px] border-muted" />
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={attendancePieData}
-                            cx="50%"
-                            cy="50%"
-                            innerRadius={55}
-                            outerRadius={85}
-                            paddingAngle={3}
-                            dataKey="value"
-                            stroke="none"
-                          >
-                            {attendancePieData.map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} />
-                            ))}
-                          </Pie>
-                          <Tooltip />
-                        </PieChart>
-                      </ResponsiveContainer>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-center">
-                          <p className="text-3xl font-bold text-foreground">{activeEmployees}</p>
-                          <p className="text-xs text-muted-foreground">{t('dashboard.employees')}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Panel>
 
-                  {/* Attendance Stats */}
-                  <div className="flex flex-col justify-center gap-4">
-                    <div className="flex items-center gap-4 p-4 rounded-xl bg-muted/40 border border-border">
-                      <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center">
-                        <CheckCircle2 className="h-6 w-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-bold text-foreground">{presentCount}</p>
-                        <p className="text-sm text-muted-foreground">{t('dashboard.onTime')}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 p-4 rounded-xl bg-orange-50 border border-border">
-                      <div className="w-12 h-12 rounded-xl bg-orange-400 flex items-center justify-center">
-                        <Clock className="h-6 w-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-bold text-foreground">{lateCount}</p>
-                        <p className="text-sm text-muted-foreground">{t('dashboard.late')}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 p-4 rounded-xl bg-orange-50/50 border border-border/50">
-                      <div className="w-12 h-12 rounded-xl bg-orange-300 flex items-center justify-center">
-                        <AlertTriangle className="h-6 w-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-bold text-foreground">{absentCount}</p>
-                        <p className="text-sm text-muted-foreground">{t('dashboard.absent')}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        <Panel className="xl:col-span-5" title="ปฏิทินและวันหยุด" icon={CalendarDays}>
+          <Calendar
+            mode="single"
+            locale={thLocale}
+            selected={date}
+            onSelect={setDate}
+            month={calendarMonth}
+            onMonthChange={setCalendarMonth}
+            components={{ Caption: () => <></> }}
+            className="w-full p-0"
+          />
+          <div className="mt-4 space-y-2 border-t border-border pt-4">
+            {upcomingHolidays.slice(0, 3).map((holiday: any) => (
+              <div key={holiday.date} className="flex items-center justify-between gap-3 text-[12.5px]">
+                <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                  <span className="truncate">{i18n.language === 'th' ? holiday.name : holiday.nameEn}</span>
+                </span>
+                <span className="shrink-0 text-muted-foreground tabular">{formatShortDate(holiday.date)}</span>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      </div>
 
-
-            {/* News Section */}
-            {pinnedNews.length > 0 && (
-              <Card className="border-border shadow-sm">
-                <CardHeader className="pb-2 border-b border-border/50">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                      <Bell className="h-5 w-5 text-orange-500" />
-                      {t('dashboard.latestNews')}
-                    </CardTitle>
-                    <Link to="/news">
-                      <Button variant="ghost" size="sm" className="text-orange-600 hover:bg-orange-50 h-8 px-2 text-xs">
-                        {t('dashboard.viewAll')} <ChevronRight className="h-3 w-3 ml-1" />
-                      </Button>
-                    </Link>
+      {/* Departments and news */}
+      <div className="grid items-start gap-4 xl:grid-cols-12">
+        <Panel className="xl:col-span-4" title="สัดส่วนแผนก" icon={Users}>
+          <div className="space-y-3.5">
+            {departmentData.length === 0 ? (
+              <p className="text-[13px] text-muted-foreground">ยังไม่มีข้อมูลแผนก</p>
+            ) : (
+              departmentData.map((dept: any) => {
+                const count = dept.employeeCount || 0;
+                return (
+                  <div key={dept.id}>
+                    <div className="mb-1.5 flex items-center justify-between text-[12.5px]">
+                      <span className="truncate text-muted-foreground">{dept.nameTh || dept.name}</span>
+                      <span className="font-medium text-foreground tabular">{count}</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary/80"
+                        style={{ width: `${(count / maxDepartment) * 100}%` }}
+                      />
+                    </div>
                   </div>
-                </CardHeader>
-                <CardContent className="p-4">
-                  <div className="grid md:grid-cols-3 gap-4">
-                    {pinnedNews.map((item) => (
-                      <Link
-                        key={item.id}
-                        to={`/news?id=${item.id}`}
-                        className="group p-4 rounded-xl bg-muted/40/50 hover:bg-orange-50/50 border border-border hover:border-border transition-all cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2 mb-3">
-                          <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${item.type === "Urgent"
-                            ? "bg-orange-200 text-orange-800"
-                            : item.type === "Important"
-                              ? "bg-muted text-foreground"
-                              : "bg-muted text-muted-foreground"
-                            }`}>
-                            {item.type === "Urgent" ? t('newsType.urgent') : item.type === "Important" ? t('newsType.important') : t('newsType.general')}
-                          </span>
-                          <span className="text-xs text-muted-foreground/70">{item.date}</span>
-                        </div>
-                        <h4 className="font-semibold text-foreground mb-2 group-hover:text-orange-700 transition-colors">
-                          {item.titleTh}
-                        </h4>
-                        <p className="text-sm text-muted-foreground line-clamp-2">{item.content}</p>
-                      </Link>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                );
+              })
             )}
           </div>
-        </div>
+        </Panel>
 
-        {/* Department Distribution */}
-        {departmentData.length > 0 && (
-          <Card className="border-border shadow-sm">
-            <CardHeader className="pb-2 border-b border-border/50">
-              <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                <Briefcase className="h-5 w-5 text-orange-500" />
-                {t('dashboard.departmentStats')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="h-[180px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={departmentData} layout="vertical" barSize={20}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#E5E7EB" />
-                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: "#6B7280", fontSize: 12 }} />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: "#374151", fontSize: 12 }}
-                      width={100}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        borderRadius: "12px",
-                        border: "1px solid hsl(32 12% 86%)",
-                        boxShadow: "0 4px 12px -2px rgb(0 0 0 / 0.1)",
-                      }}
-                    />
-                    <Bar dataKey="value" fill="#D97706" radius={[0, 6, 6, 0]} name={t('dashboard.employeeCount')} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        <Panel
+          className="xl:col-span-8"
+          title="ประกาศล่าสุด"
+          icon={Bell}
+          actions={
+            <Link to="/news" className="flex items-center gap-1 text-[12px] font-medium text-primary hover:underline">
+              ดูทั้งหมด <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+          bodyClassName="p-0"
+        >
+          {latestNews.length === 0 ? (
+            <EmptyState icon={Bell} title="ยังไม่มีประกาศ" description="ข่าวสารใหม่จะแสดงที่นี่" />
+          ) : (
+            <div className="divide-y divide-border/70">
+              {latestNews.map((item: any) => (
+                <Link
+                  key={item.id}
+                  to="/news"
+                  className="flex items-start gap-3 px-5 py-4 transition-colors hover:bg-muted/40"
+                >
+                  <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                    <Sparkles className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13.5px] font-medium text-foreground">
+                      {i18n.language === 'th' && item.titleTh ? item.titleTh : item.title}
+                    </p>
+                    <p className="mt-0.5 line-clamp-1 text-[12px] text-muted-foreground">{item.content}</p>
+                  </div>
+                  <span className="shrink-0 text-[11px] text-muted-foreground tabular">
+                    {formatShortDate(item.date)}
+                  </span>
+                  <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/50" />
+                </Link>
+              ))}
+            </div>
+          )}
+        </Panel>
       </div>
-    </div>
+    </PageShell>
   );
 }

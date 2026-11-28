@@ -273,8 +273,10 @@ export default function Employees() {
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div>
-          <h1 className="text-[22px] font-semibold text-foreground">{t('employees.title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t('employees.subtitle')}</p>
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
+            {t('menu.employeeInfo')}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">ค้นหา แก้ไข และจัดการข้อมูลพนักงาน</p>
         </div>
 
         {/* Main Content Card */}
@@ -297,7 +299,7 @@ export default function Employees() {
               <div className="flex-1" />
 
               <div className="flex gap-2">
-                <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
+                <Button className="bg-primary hover:bg-primary/90 text-white h-10 px-6 rounded-lg shadow-sm font-medium">
                   <Download className="h-4 w-4 mr-2" />
                   {t('employees.download')}
                 </Button>
@@ -309,7 +311,7 @@ export default function Employees() {
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
               <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
-                <tr className="h-12 border-b border-orange-100">
+                <tr className="h-12 border-b border-border">
                   <th className="px-4 py-3 text-center w-16">{t('employees.table.order')}</th>
                   <th className="px-4 py-3 w-28">{t('employees.table.code')}</th>
                   <th className="px-4 py-3">{t('employees.table.nameTh')}</th>
@@ -324,7 +326,7 @@ export default function Employees() {
                 {paginatedEmployees.map((employee, index) => (
                   <tr
                     key={employee.id}
-                    className="hover:bg-orange-50/30 transition-colors h-14 group"
+                    className="hover:bg-primary/5 transition-colors h-14 group"
                   >
                     <td className="px-4 py-3 text-center text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
@@ -354,7 +356,7 @@ export default function Employees() {
                                 variant="outline"
                                 size="icon"
                                 aria-label={t('dashboard.viewDetails')}
-                                className="h-10 w-10 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
+                                className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   openViewDialog(employee);
@@ -374,7 +376,7 @@ export default function Employees() {
                                 variant="outline"
                                 size="icon"
                                 aria-label={t('employees.dialog.actions.edit')}
-                                className="h-10 w-10 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
+                                className="h-10 w-10 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   openEditDialog(employee);
@@ -438,7 +440,7 @@ export default function Employees() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground/70 hover:text-orange-600"
+                className="h-8 w-8 text-muted-foreground/70 hover:text-primary"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               >
@@ -450,8 +452,8 @@ export default function Employees() {
                     key={page}
                     variant={currentPage === page ? "default" : "ghost"}
                     className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                      ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
-                      : "text-muted-foreground hover:bg-orange-50"
+                      ? "bg-primary hover:bg-primary/90 text-white"
+                      : "text-muted-foreground hover:bg-primary/5"
                       }`}
                     onClick={() => setCurrentPage(page)}
                   >
@@ -462,7 +464,7 @@ export default function Employees() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-orange-600 hover:bg-orange-50"
+                className="h-8 w-8 text-primary hover:bg-primary/5"
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -698,7 +700,7 @@ export default function Employees() {
               {t('employees.dialog.actions.cancel')}
             </Button>
             <Button
-              className="bg-[#C2410C] hover:bg-[#9A3412]"
+              className="bg-primary hover:bg-primary/90"
               onClick={handleSave}
             >
               {dialogMode === "add" ? t('employees.addEmployee') : t('employees.dialog.saveEdit')}
@@ -716,8 +718,8 @@ export default function Employees() {
           {selectedEmployee && (
             <div className="space-y-4 py-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center">
-                  <Users className="h-8 w-8 text-orange-600" />
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Users className="h-8 w-8 text-primary" />
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-foreground">
@@ -777,7 +779,7 @@ export default function Employees() {
               {t('employees.dialog.actions.close')}
             </Button>
             <Button
-              className="bg-[#C2410C] hover:bg-[#9A3412]"
+              className="bg-primary hover:bg-primary/90"
               onClick={() => selectedEmployee && openEditDialog(selectedEmployee)}
             >
               <Edit className="h-4 w-4 mr-2" />

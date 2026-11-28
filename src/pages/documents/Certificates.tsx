@@ -124,10 +124,10 @@ export default function Certificates() {
             <div className="max-w-[1400px] mx-auto space-y-6">
                 {/* Page Header */}
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+                    <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
                         <Download className="h-6 w-6 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-foreground">
+                    <h1 className="text-[24px] font-semibold text-foreground">
                         ดาวน์โหลดเอกสาร <span className="text-muted-foreground/70 mx-2">/</span>{" "}
                         เอกสารทางราชการ
                     </h1>
@@ -138,7 +138,7 @@ export default function Certificates() {
                     <div className="p-6">
                         {/* Tab Header */}
                         <div className="border-b border-border mb-6">
-                            <span className="inline-block pb-3 border-b-2 border-orange-500 text-orange-600 font-medium">
+                            <span className="inline-block pb-3 border-b-2 border-primary text-primary font-medium">
                                 เอกสารทางราชการ
                             </span>
                         </div>
@@ -165,12 +165,12 @@ export default function Certificates() {
                                 {certificates.map((cert) => (
                                     <div
                                         key={cert.id}
-                                        className="border border-border rounded-lg p-4 bg-muted/40/50 hover:border-orange-200 hover:bg-orange-50/30 transition-all group"
+                                        className="border border-border rounded-lg p-4 bg-muted/40/50 hover:border-primary/20 hover:bg-primary/5 transition-all group"
                                     >
                                         <div className="flex items-start gap-3 mb-4">
-                                            <FileText className="h-5 w-5 text-orange-500 mt-1 flex-shrink-0" />
+                                            <FileText className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
                                             <div className="flex-1">
-                                                <h3 className="font-semibold text-foreground mb-2 text-sm group-hover:text-orange-600">
+                                                <h3 className="font-semibold text-foreground mb-2 text-sm group-hover:text-primary">
                                                     {cert.title}
                                                 </h3>
                                                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -241,7 +241,7 @@ export default function Certificates() {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
-                                                        className="h-8 text-xs text-orange-600 hover:bg-orange-50"
+                                                        className="h-8 text-xs text-primary hover:bg-primary/5"
                                                         onClick={() => handleDownload(item.generatedPdfUrl)}
                                                     >
                                                         <Download className="h-3 w-3 mr-1" />
@@ -275,9 +275,9 @@ export default function Certificates() {
                     </DialogHeader>
                     {selectedCert && (
                         <div className="py-4 space-y-4">
-                            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
                                 <div className="flex items-start gap-3">
-                                    <FileText className="h-5 w-5 text-orange-500 mt-0.5" />
+                                    <FileText className="h-5 w-5 text-primary mt-0.5" />
                                     <div>
                                         <h3 className="font-semibold text-foreground mb-1">
                                             {selectedCert.title}
@@ -328,7 +328,7 @@ export default function Certificates() {
                             ยกเลิก
                         </Button>
                         <Button
-                            className="bg-[#C2410C] hover:bg-[#9A3412]"
+                            className="bg-primary hover:bg-primary/90"
                             onClick={handleConfirmRequest}
                             disabled={requestMutation.isPending}
                         >

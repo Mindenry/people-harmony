@@ -110,10 +110,10 @@ export default function FormSettings() {
             <div className="max-w-[1400px] mx-auto space-y-6">
                 {/* Page Header */}
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+                    <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
                         <Settings className="h-6 w-6 text-white" />
                     </div>
-                    <h1 className="text-2xl font-bold text-foreground">
+                    <h1 className="text-[24px] font-semibold text-foreground">
                         ดาวน์โหลดเอกสาร <span className="text-muted-foreground/70 mx-2">/</span>{" "}
                         ตั้งค่าฟอร์ม
                     </h1>
@@ -133,7 +133,7 @@ export default function FormSettings() {
                                 </p>
                             </div>
                             <Button
-                                className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-4 rounded-lg shadow-sm font-medium"
+                                className="bg-primary hover:bg-primary/90 text-white h-10 px-4 rounded-lg shadow-sm font-medium"
                                 onClick={() => setIsAddingNew(true)}
                             >
                                 <Plus className="h-4 w-4 mr-2" />
@@ -143,7 +143,7 @@ export default function FormSettings() {
 
                         {/* Add New Form Section */}
                         {isAddingNew && (
-                            <div className="mb-6 p-4 border border-orange-200 rounded-lg bg-orange-50/30">
+                            <div className="mb-6 p-4 border border-primary/20 rounded-lg bg-primary/5">
                                 <h3 className="font-medium text-foreground mb-3">
                                     เพิ่มแบบฟอร์มใหม่
                                 </h3>
@@ -160,7 +160,7 @@ export default function FormSettings() {
                                         />
                                     </div>
                                     <Button
-                                        className="bg-[#C2410C] hover:bg-[#9A3412] text-white"
+                                        className="bg-primary hover:bg-primary/90 text-white"
                                         onClick={handleAddForm}
                                     >
                                         บันทึก
@@ -180,7 +180,7 @@ export default function FormSettings() {
                         <div className="w-full overflow-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead className="bg-transparent text-foreground font-semibold text-sm">
-                                    <tr className="h-12 border-b border-orange-100">
+                                    <tr className="h-12 border-b border-border">
                                         <th className="px-6 py-3 min-w-[300px]">ชื่อแบบฟอร์ม</th>
                                         <th className="px-6 py-3 min-w-[150px]">ประเภท</th>
                                         <th className="px-6 py-3 min-w-[150px]">แก้ไขล่าสุด</th>
@@ -196,11 +196,11 @@ export default function FormSettings() {
                                     {templates.map((template) => (
                                         <tr
                                             key={template.id}
-                                            className="hover:bg-orange-50/30 transition-colors h-14 group"
+                                            className="hover:bg-primary/5 transition-colors h-14 group"
                                         >
                                             <td className="px-6 py-3">
                                                 <div className="flex items-center gap-3">
-                                                    <FileText className="h-5 w-5 text-orange-500" />
+                                                    <FileText className="h-5 w-5 text-primary" />
                                                     <span className="font-medium text-foreground">
                                                         {template.name}
                                                     </span>
@@ -240,7 +240,7 @@ export default function FormSettings() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-muted-foreground hover:text-orange-600 hover:bg-orange-50 rounded-full"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-full"
                                                         title="แก้ไข"
                                                     >
                                                         <Edit className="h-4 w-4" />

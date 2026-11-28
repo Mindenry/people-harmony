@@ -172,8 +172,18 @@ function SetupGate() {
 }
 
 function MainLayout() {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 1280,
+  );
   const location = useLocation();
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth < 1120) setIsCollapsed(true);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const currentPage = resolvePageTitle(location.pathname);
 
@@ -187,14 +197,14 @@ function MainLayout() {
       <div
         className={cn(
           "transition-[margin] duration-200",
-          isCollapsed ? "ml-[76px]" : "ml-[272px]"
+          isCollapsed ? "ml-[76px]" : "ml-[248px]"
         )}
       >
         <TopBar
           pageTitle={currentPage}
           onToggleSidebar={() => setIsCollapsed(!isCollapsed)}
         />
-        <main className="min-h-[calc(100vh-4rem)] overflow-x-hidden px-7 py-6">
+        <main className="min-h-[calc(100vh-4rem)] overflow-x-hidden px-5 py-6 xl:px-8">
           <Outlet />
         </main>
       </div>

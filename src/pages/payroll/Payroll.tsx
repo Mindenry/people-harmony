@@ -110,7 +110,7 @@ const statusLabel: Record<string, string> = {
 
 export default function Payroll() {
   // คอลัมน์เยอะ — ลด padding และไม่ให้ข้อความตัดบรรทัด
-  const cell = "px-4 py-3 whitespace-nowrap";
+  const cell = "px-3 py-3 whitespace-nowrap";
   const today = new Date();
   const [month, setMonth] = useState(today.getMonth() + 1);
   const [year, setYear] = useState(today.getFullYear());
@@ -316,7 +316,7 @@ export default function Payroll() {
           <>
             <Select value={String(month)} onValueChange={(value) => setMonth(Number(value))}>
               <SelectTrigger className="h-11 w-[150px] rounded-lg border-border bg-muted/40">
-                <Calendar className="mr-2 h-4 w-4 text-orange-500" />
+                <Calendar className="mr-2 h-4 w-4 text-primary" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -345,7 +345,7 @@ export default function Payroll() {
               variant="outline"
               onClick={load}
               disabled={loading}
-              className="h-11 rounded-lg border-orange-300 px-4 text-orange-600 hover:bg-orange-50"
+              className="h-11 rounded-lg border-primary/30 px-4 text-primary hover:bg-primary/5"
             >
               <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
               โหลดใหม่
@@ -359,7 +359,7 @@ export default function Payroll() {
             <Button
               onClick={generate}
               disabled={busy === "generate"}
-              className="h-11 rounded-lg bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]"
+              className="h-11 rounded-lg bg-primary px-6 text-white shadow-sm hover:bg-primary/90"
             >
               {busy === "generate" ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -373,14 +373,14 @@ export default function Payroll() {
       />
 
       {message && (
-        <div className="rounded-xl border border-orange-200 bg-orange-50/60 px-4 py-3 text-sm text-orange-800">
+        <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
           {message}
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-4">
         {[
-          { label: "ยอดรวมก่อนหัก", value: totals?.gross, icon: Wallet, tone: "bg-orange-50 text-orange-600" },
+          { label: "ยอดรวมก่อนหัก", value: totals?.gross, icon: Wallet, tone: "bg-primary/5 text-primary" },
           { label: "ประกันสังคม", value: totals?.sso, icon: CheckCircle2, tone: "bg-blue-50 text-blue-600" },
           { label: "ภาษีหัก ณ ที่จ่าย", value: totals?.tax, icon: FileSpreadsheet, tone: "bg-violet-50 text-violet-600" },
           { label: "ยอดจ่ายสุทธิ", value: totals?.net, icon: Download, tone: "bg-emerald-50 text-emerald-600" },
@@ -411,7 +411,7 @@ export default function Payroll() {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 rounded-lg border-orange-300 text-orange-600 hover:bg-orange-50"
+              className="h-9 rounded-lg border-primary/30 text-primary hover:bg-primary/5"
               onClick={exportBankFile}
               disabled={busy === "export"}
             >
@@ -448,10 +448,10 @@ export default function Payroll() {
           </div>
         }
       >
-        <TableShell tableClassName="min-w-[1320px]">
+        <TableShell tableClassName="min-w-[1080px]">
           <thead className={tableHeadClass}>
             <tr>
-              <th className={cell}>รหัส</th>
+              <th className={`${cell} sticky left-0 z-20 border-r border-border bg-card`}>รหัส</th>
               <th className={cell}>ชื่อ</th>
               <th className={cell}>แผนก</th>
               <th className={`${cell} text-right`}>เงินเดือน</th>
@@ -467,7 +467,7 @@ export default function Payroll() {
           <tbody>
             {data?.records.map((row) => (
               <tr key={row.id} className={tableRowClass}>
-                <td className={`${cell} font-mono text-xs text-muted-foreground`}>{row.user.employeeId}</td>
+                <td className={`${cell} sticky left-0 z-10 border-r border-border bg-card font-mono text-xs text-muted-foreground`}>{row.user.employeeId}</td>
                 <td className={`${cell} font-medium text-foreground`}>
                   {row.user.firstName} {row.user.lastName}
                 </td>
@@ -491,7 +491,7 @@ export default function Payroll() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-8 rounded-lg text-orange-600 hover:bg-orange-50"
+                        className="h-8 rounded-lg text-primary hover:bg-primary/5"
                         onClick={() => approve(row)}
                         disabled={busy === row.id}
                       >
@@ -502,7 +502,7 @@ export default function Payroll() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-8 rounded-lg text-orange-600 hover:bg-orange-50"
+                        className="h-8 rounded-lg text-primary hover:bg-primary/5"
                         onClick={() => markPaid(row)}
                         disabled={busy === row.id}
                       >
@@ -513,7 +513,7 @@ export default function Payroll() {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8 rounded-full border border-orange-200 text-orange-500 hover:bg-orange-50"
+                        className="h-8 w-8 rounded-full border border-primary/20 text-primary hover:bg-primary/5"
                         onClick={() => downloadPayslip(row)}
                       >
                         <Download className="h-4 w-4" />
@@ -610,7 +610,7 @@ export default function Payroll() {
             <Button
               variant="outline"
               onClick={calculateSeverance}
-              className="h-11 w-full rounded-lg border-orange-300 text-orange-600 hover:bg-orange-50"
+              className="h-11 w-full rounded-lg border-primary/30 text-primary hover:bg-primary/5"
             >
               <PlayCircle className="mr-2 h-4 w-4" />
               คำนวณ
@@ -619,13 +619,13 @@ export default function Payroll() {
         </div>
 
         {severance && (
-          <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50/50 p-4 text-sm text-foreground">
+          <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground">
             <p>
               อายุงาน <span className="font-semibold">{severance.yearsOfService} ปี</span> · ได้รับ{" "}
               <span className="font-semibold">{severance.days} วัน</span> · ค่าจ้างรายวัน{" "}
               {formatMoney(severance.dailyRate)} บาท
             </p>
-            <p className="mt-1 text-xl font-bold text-orange-700">ค่าชดเชย {formatMoney(severance.amount)} บาท</p>
+            <p className="mt-1 text-xl font-bold text-primary">ค่าชดเชย {formatMoney(severance.amount)} บาท</p>
             <p className="mt-1 text-xs text-muted-foreground">
               ไม่รวมค่าจ้างค้างจ่าย วันลาพักร้อนที่เหลือ และค่าบอกกล่าวล่วงหน้า
             </p>
@@ -670,7 +670,7 @@ export default function Payroll() {
             <Button
               onClick={saveSettings}
               disabled={savingSettings || !settings}
-              className="h-11 rounded-lg bg-[#C2410C] px-6 text-white hover:bg-[#9A3412]"
+              className="h-11 rounded-lg bg-primary px-6 text-white hover:bg-primary/90"
             >
               {savingSettings ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               บันทึก

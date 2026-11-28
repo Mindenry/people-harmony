@@ -94,7 +94,7 @@ export default function Holidays() {
         actions={
           <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
             <SelectTrigger className="h-11 w-[140px] rounded-lg border-border bg-muted/40">
-              <CalendarDays className="mr-2 h-4 w-4 text-orange-500" />
+              <CalendarDays className="mr-2 h-4 w-4 text-primary" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -145,7 +145,7 @@ export default function Holidays() {
             <Button
               onClick={add}
               disabled={saving}
-              className="h-11 w-full rounded-lg bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]"
+              className="h-11 w-full rounded-lg bg-primary px-6 text-white shadow-sm hover:bg-primary/90"
             >
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
               เพิ่ม
@@ -161,7 +161,7 @@ export default function Holidays() {
       >
         {loading ? (
           <div className="flex justify-center py-10">
-            <Loader2 className="h-5 w-5 animate-spin text-orange-500" />
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
           </div>
         ) : (
           <TableShell>
@@ -183,7 +183,7 @@ export default function Holidays() {
                       variant="ghost"
                       onClick={() => remove(holiday.id)}
                       disabled={saving}
-                      className="h-8 w-8 rounded-full border border-orange-200 text-orange-500 hover:bg-orange-50"
+                      className="h-8 w-8 rounded-full border border-primary/20 text-primary hover:bg-primary/5"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

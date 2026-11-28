@@ -49,7 +49,7 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                 <Label className="text-right font-medium text-foreground">กฎเวลาในการขอยื่น</Label>
                 <RadioGroup defaultValue="unlimited" className="flex items-center gap-6">
                     <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="unlimited" id="r1" className="text-orange-600 border-orange-600" />
+                        <RadioGroupItem value="unlimited" id="r1" className="text-primary border-primary" />
                         <Label htmlFor="r1" className="font-medium text-foreground">ไม่จำกัด</Label>
                     </div>
                     <div className="flex items-center space-x-2">
@@ -95,7 +95,7 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                 <div className="space-y-8 animate-fade-in">
                     <div className="grid grid-cols-[200px_1fr] items-center gap-6">
                         <Label className="text-right font-medium text-foreground">อนุญาตให้ทำงานล่วงเวลา</Label>
-                        <Switch id="allow-ot" className="data-[state=checked]:bg-orange-600" defaultChecked />
+                        <Switch id="allow-ot" className="data-[state=checked]:bg-primary" defaultChecked />
                     </div>
 
                     <div className="grid grid-cols-[200px_1fr] items-center gap-6">
@@ -110,20 +110,20 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                         <Label className="text-right font-medium text-foreground pt-1">กฎการยื่นขอโอที <Info className="inline h-3 w-3 text-muted-foreground/70 ml-1" /></Label>
                         <div className="grid grid-cols-2 gap-y-4 gap-x-12 max-w-2xl">
                              <div className="flex items-center gap-3">
-                                <Checkbox id="retro" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="retro" className="text-orange-600">ขอย้อนหลังได้</Label>
+                                <Checkbox id="retro" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="retro" className="text-primary">ขอย้อนหลังได้</Label>
                                 <Input className="w-16 h-8 text-center" defaultValue="30" />
-                                <span className="text-orange-600">วัน</span>
+                                <span className="text-primary">วัน</span>
                              </div>
                              <div className="flex items-center gap-3">
-                                <Checkbox id="sameday" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="sameday" className="text-orange-600">ขอภายในวันเดียว</Label>
+                                <Checkbox id="sameday" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="sameday" className="text-primary">ขอภายในวันเดียว</Label>
                              </div>
                              <div className="flex items-center gap-3">
-                                <Checkbox id="advance" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="advance" className="text-orange-600">ขอล่วงหน้าได้</Label>
+                                <Checkbox id="advance" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="advance" className="text-primary">ขอล่วงหน้าได้</Label>
                                 <Input className="w-16 h-8 text-center" defaultValue="30" />
-                                <span className="text-orange-600">วัน</span>
+                                <span className="text-primary">วัน</span>
                              </div>
                         </div>
                     </div>
@@ -132,10 +132,10 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                         <Label className="text-right font-medium text-foreground pt-1">วิธีคิดคำนวณ:</Label>
                         <div className="space-y-3">
                              <div className="flex items-center gap-3">
-                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-600 text-white">
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
                                     <svg width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                                 </span>
-                                <Label className="text-orange-600 font-medium">คำนวณหลังได้รับการอนุมัติ โดยไม่อิงกับการลงเวลาเข้า-ออกงาน</Label>
+                                <Label className="text-primary font-medium">คำนวณหลังได้รับการอนุมัติ โดยไม่อิงกับการลงเวลาเข้า-ออกงาน</Label>
                              </div>
                              <div className="flex items-center gap-3">
                                 <div className="h-5 w-5 rounded-full border border-gray-300"></div>
@@ -200,7 +200,7 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                 <div className="space-y-8 animate-fade-in">
                     <div className="grid grid-cols-[200px_1fr] items-center gap-6">
                         <Label className="text-right font-medium text-foreground">อนุญาตให้ทำงานล่วงเวลา</Label>
-                        <Switch id="allow-holiday-work" className="data-[state=checked]:bg-orange-600" defaultChecked />
+                        <Switch id="allow-holiday-work" className="data-[state=checked]:bg-primary" defaultChecked />
                     </div>
 
                     <div className="grid grid-cols-[200px_1fr] items-center gap-6">
@@ -215,20 +215,20 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                         <Label className="text-right font-medium text-foreground pt-1">กฎการยื่นขอโอที <Info className="inline h-3 w-3 text-muted-foreground/70 ml-1" /></Label>
                         <div className="grid grid-cols-2 gap-y-4 gap-x-12 max-w-2xl">
                              <div className="flex items-center gap-3">
-                                <Checkbox id="retro-hw" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="retro-hw" className="text-orange-600">ขอย้อนหลังได้</Label>
+                                <Checkbox id="retro-hw" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="retro-hw" className="text-primary">ขอย้อนหลังได้</Label>
                                 <Input className="w-16 h-8 text-center" defaultValue="30" />
-                                <span className="text-orange-600">วัน</span>
+                                <span className="text-primary">วัน</span>
                              </div>
                              <div className="flex items-center gap-3">
-                                <Checkbox id="sameday-hw" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="sameday-hw" className="text-orange-600">ขอภายในวันเดียว</Label>
+                                <Checkbox id="sameday-hw" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="sameday-hw" className="text-primary">ขอภายในวันเดียว</Label>
                              </div>
                              <div className="flex items-center gap-3">
-                                <Checkbox id="advance-hw" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="advance-hw" className="text-orange-600">ขอล่วงหน้าได้</Label>
+                                <Checkbox id="advance-hw" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="advance-hw" className="text-primary">ขอล่วงหน้าได้</Label>
                                 <Input className="w-16 h-8 text-center" defaultValue="30" />
-                                <span className="text-orange-600">วัน</span>
+                                <span className="text-primary">วัน</span>
                              </div>
                         </div>
                     </div>
@@ -237,10 +237,10 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                         <Label className="text-right font-medium text-foreground pt-1">วิธีคิดคำนวณ:</Label>
                         <div className="space-y-3">
                              <div className="flex items-center gap-3">
-                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-600 text-white">
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
                                     <svg width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                                 </span>
-                                <Label className="text-orange-600 font-medium">คำนวณหลังได้รับการอนุมัติ โดยไม่อิงกับการลงเวลาเข้า-ออกงาน</Label>
+                                <Label className="text-primary font-medium">คำนวณหลังได้รับการอนุมัติ โดยไม่อิงกับการลงเวลาเข้า-ออกงาน</Label>
                              </div>
                              <div className="flex items-center gap-3">
                                 <div className="h-5 w-5 rounded-full border border-gray-300"></div>
@@ -257,10 +257,10 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                                 <span className="text-foreground">ไม่จำกัดช่วงเวลาการยื่นขอ</span>
                              </div>
                              <div className="flex items-center gap-2">
-                                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-orange-600 text-white">
+                                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white">
                                     <svg width="8" height="6" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                                 </span>
-                                <span className="text-orange-600 font-medium">จำกัดช่วงเวลาในการยื่นขอ</span>
+                                <span className="text-primary font-medium">จำกัดช่วงเวลาในการยื่นขอ</span>
                              </div>
                         </div>
                     </div>
@@ -312,7 +312,7 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                 <div className="space-y-8 animate-fade-in">
                     <div className="grid grid-cols-[200px_1fr] items-center gap-6">
                         <Label className="text-right font-medium text-foreground">อนุญาตให้ทำงานล่วงเวลา</Label>
-                        <Switch id="allow-holiday-ot" className="data-[state=checked]:bg-orange-600" defaultChecked />
+                        <Switch id="allow-holiday-ot" className="data-[state=checked]:bg-primary" defaultChecked />
                     </div>
 
                     <div className="grid grid-cols-[200px_1fr] items-center gap-6">
@@ -327,20 +327,20 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                         <Label className="text-right font-medium text-foreground pt-1">กฎการยื่นขอโอที <Info className="inline h-3 w-3 text-muted-foreground/70 ml-1" /></Label>
                         <div className="grid grid-cols-2 gap-y-4 gap-x-12 max-w-2xl">
                              <div className="flex items-center gap-3">
-                                <Checkbox id="retro-ho" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="retro-ho" className="text-orange-600">ขอย้อนหลังได้</Label>
+                                <Checkbox id="retro-ho" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="retro-ho" className="text-primary">ขอย้อนหลังได้</Label>
                                 <Input className="w-16 h-8 text-center" defaultValue="30" />
-                                <span className="text-orange-600">วัน</span>
+                                <span className="text-primary">วัน</span>
                              </div>
                              <div className="flex items-center gap-3">
-                                <Checkbox id="sameday-ho" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="sameday-ho" className="text-orange-600">ขอภายในวันเดียว</Label>
+                                <Checkbox id="sameday-ho" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="sameday-ho" className="text-primary">ขอภายในวันเดียว</Label>
                              </div>
                              <div className="flex items-center gap-3">
-                                <Checkbox id="advance-ho" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                                <Label htmlFor="advance-ho" className="text-orange-600">ขอล่วงหน้าได้</Label>
+                                <Checkbox id="advance-ho" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                                <Label htmlFor="advance-ho" className="text-primary">ขอล่วงหน้าได้</Label>
                                 <Input className="w-16 h-8 text-center" defaultValue="30" />
-                                <span className="text-orange-600">วัน</span>
+                                <span className="text-primary">วัน</span>
                              </div>
                         </div>
                     </div>
@@ -349,10 +349,10 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                         <Label className="text-right font-medium text-foreground pt-1">วิธีคิดคำนวณ:</Label>
                         <div className="space-y-3">
                              <div className="flex items-center gap-3">
-                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-600 text-white">
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
                                     <svg width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                                 </span>
-                                <Label className="text-orange-600 font-medium">คำนวณหลังได้รับการอนุมัติ โดยไม่อิงกับการลงเวลาเข้า-ออกงาน</Label>
+                                <Label className="text-primary font-medium">คำนวณหลังได้รับการอนุมัติ โดยไม่อิงกับการลงเวลาเข้า-ออกงาน</Label>
                              </div>
                              <div className="flex items-center gap-3">
                                 <div className="h-5 w-5 rounded-full border border-gray-300"></div>
@@ -371,10 +371,10 @@ export default function ShiftEditModal({ isOpen, onClose }: ShiftEditModalProps)
                      <div className="grid grid-cols-[200px_1fr] items-center gap-6">
                         <div />
                         <div className="flex items-center gap-2">
-                             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-orange-600 text-white">
+                             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white">
                                     <svg width="8" height="6" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                                 </span>
-                             <span className="text-orange-600 font-medium">จำกัดช่วงเวลาในการยื่นขอ</span>
+                             <span className="text-primary font-medium">จำกัดช่วงเวลาในการยื่นขอ</span>
                         </div>
                     </div>
                      <div className="grid grid-cols-[200px_1fr] items-center gap-6">

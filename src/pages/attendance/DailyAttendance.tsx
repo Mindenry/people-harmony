@@ -261,11 +261,11 @@ export default function DailyAttendance() {
                 {/* Page Header */}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-md">
+                        <div className="p-2.5 bg-gradient-to-br from-primary to-primary rounded-xl shadow-md">
                             <Clock className="h-6 w-6 text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-foreground">รายการลงเวลา</h1>
+                            <h1 className="text-[24px] font-semibold text-foreground">รายการลงเวลา</h1>
                             <p className="text-sm text-muted-foreground">ดูข้อมูลการลงเวลาเข้า-ออกของพนักงาน</p>
                         </div>
                     </div>
@@ -287,13 +287,13 @@ export default function DailyAttendance() {
                                 variant="outline"
                                 size="icon"
                                 onClick={goToPreviousDay}
-                                className="h-10 w-10 hover:bg-orange-50"
+                                className="h-10 w-10 hover:bg-primary/5"
                             >
                                 <ChevronLeft className="h-4 w-4" />
                             </Button>
 
-                            <div className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-50 to-orange-100/50 rounded-lg border border-orange-200">
-                                <Calendar className="h-5 w-5 text-orange-600" />
+                            <div className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary/5 to-primary/10/50 rounded-lg border border-primary/20">
+                                <Calendar className="h-5 w-5 text-primary" />
                                 <span className="font-semibold text-foreground min-w-[200px] text-center">
                                     {displayDate()}
                                 </span>
@@ -303,7 +303,7 @@ export default function DailyAttendance() {
                                 variant="outline"
                                 size="icon"
                                 onClick={goToNextDay}
-                                className="h-10 w-10 hover:bg-orange-50"
+                                className="h-10 w-10 hover:bg-primary/5"
                             >
                                 <ChevronRight className="h-4 w-4" />
                             </Button>
@@ -311,7 +311,7 @@ export default function DailyAttendance() {
                             <Button
                                 variant="outline"
                                 onClick={goToToday}
-                                className="ml-2 hover:bg-orange-50"
+                                className="ml-2 hover:bg-primary/5"
                             >
                                 วันนี้
                             </Button>
@@ -338,7 +338,7 @@ export default function DailyAttendance() {
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">จำนวนคนลงเวลา</p>
-                                <p className="text-2xl font-bold text-foreground">{totalRecords}</p>
+                                <p className="text-[24px] font-semibold text-foreground">{totalRecords}</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -350,7 +350,7 @@ export default function DailyAttendance() {
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">มาตรงเวลา</p>
-                                <p className="text-2xl font-bold text-green-600">{presentCount}</p>
+                                <p className="text-[24px] font-semibold text-green-600">{presentCount}</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -362,7 +362,7 @@ export default function DailyAttendance() {
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">มาสาย</p>
-                                <p className="text-2xl font-bold text-yellow-600">{lateCount}</p>
+                                <p className="text-[24px] font-semibold text-yellow-600">{lateCount}</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -374,7 +374,7 @@ export default function DailyAttendance() {
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">ลงเวลาครบ</p>
-                                <p className="text-2xl font-bold text-blue-600">{completedCount}</p>
+                                <p className="text-[24px] font-semibold text-blue-600">{completedCount}</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -408,8 +408,8 @@ export default function DailyAttendance() {
                     {/* Table */}
                     {isLoading ? (
                         <div className="p-16 text-center text-muted-foreground">
-                            <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-100 rounded-full mb-4">
-                                <Clock className="h-6 w-6 animate-spin text-orange-600" />
+                            <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mb-4">
+                                <Clock className="h-6 w-6 animate-spin text-primary" />
                             </div>
                             <p className="font-medium">กำลังโหลดข้อมูล...</p>
                         </div>
@@ -444,7 +444,7 @@ export default function DailyAttendance() {
                                         paginatedRecords.map((record, index) => (
                                             <tr
                                                 key={record.id}
-                                                className="hover:bg-orange-50/40 transition-colors"
+                                                className="hover:bg-primary/5 transition-colors"
                                             >
                                                 <td className="px-4 py-3.5 text-sm text-muted-foreground">
                                                     {(currentPage - 1) * perPage + index + 1}
@@ -483,7 +483,7 @@ export default function DailyAttendance() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-muted-foreground hover:text-orange-600 hover:bg-orange-50"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/5"
                                                         onClick={() => handleViewDetail(record)}
                                                     >
                                                         <Eye className="h-4 w-4" />
@@ -570,7 +570,7 @@ export default function DailyAttendance() {
             <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-orange-600">
+                        <DialogTitle className="flex items-center gap-2 text-primary">
                             <Clock className="h-5 w-5" />
                             รายละเอียดการลงเวลา
                         </DialogTitle>
@@ -581,8 +581,8 @@ export default function DailyAttendance() {
                             {/* Employee Info */}
                             <div className="bg-muted/40 rounded-lg p-4">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                                        <span className="text-lg font-bold text-orange-600">
+                                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                        <span className="text-lg font-bold text-primary">
                                             {selectedRecord.user.firstName.charAt(0)}
                                         </span>
                                     </div>
@@ -601,13 +601,13 @@ export default function DailyAttendance() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
                                     <p className="text-sm text-green-600 mb-1">เวลาเข้า</p>
-                                    <p className="text-2xl font-bold text-green-700 font-mono">
+                                    <p className="text-[24px] font-semibold text-green-700 font-mono">
                                         {formatTime(selectedRecord.clockIn)}
                                     </p>
                                 </div>
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
                                     <p className="text-sm text-blue-600 mb-1">เวลาออก</p>
-                                    <p className="text-2xl font-bold text-blue-700 font-mono">
+                                    <p className="text-[24px] font-semibold text-blue-700 font-mono">
                                         {formatTime(selectedRecord.clockOut)}
                                     </p>
                                 </div>
@@ -639,7 +639,7 @@ export default function DailyAttendance() {
 
                             {/* Close Button */}
                             <Button
-                                className="w-full bg-orange-600 hover:bg-orange-700"
+                                className="w-full bg-primary hover:bg-primary/90"
                                 onClick={() => setShowDetailDialog(false)}
                             >
                                 ปิด

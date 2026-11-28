@@ -131,18 +131,18 @@ export default function LeaveSettings() {
         {/* Page Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+            <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
               <CalendarRange className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-foreground">ตั้งค่าประเภทการลา</h1>
+              <h1 className="text-[24px] font-semibold text-foreground">ตั้งค่าประเภทการลา</h1>
               <p className="text-sm text-muted-foreground">
                 จัดการประเภทการลาและโควต้าการลาของพนักงาน
               </p>
             </div>
           </div>
           <Button
-            className="bg-[#C2410C] hover:bg-[#9A3412] text-white"
+            className="bg-primary hover:bg-primary/90 text-white"
             onClick={openAddDialog}
           >
             <Plus className="mr-2 h-4 w-4" />
@@ -155,7 +155,7 @@ export default function LeaveSettings() {
           {leaveTypes.map((type) => (
             <Card
               key={type.id}
-              className="border shadow-sm transition-all hover:shadow-md border-orange-200"
+              className="border shadow-sm transition-all hover:shadow-md border-primary/20"
             >
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
@@ -223,7 +223,7 @@ export default function LeaveSettings() {
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50"
+                            className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                             onClick={() => openEditDialog(type)}
                           >
                             <Edit className="h-4 w-4" />
@@ -328,7 +328,7 @@ export default function LeaveSettings() {
             <Button variant="outline" onClick={() => setDialogMode(null)}>
               ยกเลิก
             </Button>
-            <Button className="bg-[#C2410C] hover:bg-[#9A3412]" onClick={handleSave}>
+            <Button className="bg-primary hover:bg-primary/90" onClick={handleSave}>
               บันทึก
             </Button>
           </DialogFooter>
@@ -400,7 +400,7 @@ export default function LeaveSettings() {
               ปิด
             </Button>
             <Button
-              className="bg-[#C2410C] hover:bg-[#9A3412]"
+              className="bg-primary hover:bg-primary/90"
               onClick={() => selectedType && openEditDialog(selectedType)}
             >
               <Edit className="h-4 w-4 mr-2" />

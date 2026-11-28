@@ -15,9 +15,9 @@ export default function AuthLayout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-white via-orange-50/30 to-white font-sans">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-white via-primary/5 to-white font-sans">
       {/* Header */}
-      <header className="flex items-center justify-between px-6 lg:px-12 py-5 border-b border-orange-100/50 shadow-sm sticky top-0 z-50 bg-white/95 backdrop-blur-lg">
+      <header className="flex items-center justify-between px-6 lg:px-12 py-5 border-b border-border/50 shadow-sm sticky top-0 z-50 bg-white/95 backdrop-blur-lg">
         <div className="flex items-center gap-3">
           {/* Logo */}
           <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
@@ -30,7 +30,7 @@ export default function AuthLayout() {
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
-            className="rounded-full text-muted-foreground hover:text-orange-600 hover:bg-orange-50 gap-2 border border-border hover:border-orange-200 transition-all"
+            className="rounded-full text-muted-foreground hover:text-primary hover:bg-primary/5 gap-2 border border-border hover:border-primary/20 transition-all"
           >
             <Smartphone className="h-4 w-4" />
             <span className="font-normal text-sm hidden sm:inline">ดาวน์โหลดแอพ</span>
@@ -53,10 +53,10 @@ export default function AuthLayout() {
           <div className="hidden lg:flex flex-col justify-center items-center p-4 sm:p-6 xl:p-8">
             <div className="relative w-full max-w-[550px]">
               {/* Decorative Background Pattern */}
-              <div className="absolute inset-0 bg-gradient-to-br from-orange-100/40 via-amber-50/30 to-orange-50/20 rounded-3xl blur-3xl -z-10"></div>
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-primary/5 to-primary/5/20 rounded-3xl blur-3xl -z-10"></div>
               
               {/* Content Container */}
-              <div className="relative bg-gradient-to-br from-orange-50/80 via-amber-50/60 to-orange-100/40 backdrop-blur-sm rounded-3xl p-8 xl:p-12 border border-orange-100/50 shadow-xl">
+              <div className="relative bg-gradient-to-br from-primary/5/80 via-primary/5 to-primary/5 backdrop-blur-sm rounded-3xl p-8 xl:p-12 border border-border/50 shadow-xl">
                 {/* Circuit Pattern Overlay */}
                 <div className="absolute inset-0 opacity-5 rounded-3xl overflow-hidden">
                   <svg className="w-full h-full" viewBox="0 0 400 400" fill="none">
@@ -65,20 +65,20 @@ export default function AuthLayout() {
                         <path d="M20 0V20M0 20H40M20 20V40" stroke="currentColor" strokeWidth="1"/>
                       </pattern>
                     </defs>
-                    <rect width="100%" height="100%" fill="url(#circuit)" className="text-orange-600"/>
+                    <rect width="100%" height="100%" fill="url(#circuit)" className="text-primary"/>
                   </svg>
                 </div>
 
                 {/* Text Content */}
                 <div className="relative z-10 space-y-6">
-                  <h2 className="text-4xl xl:text-5xl font-bold text-orange-700 tracking-tight">
+                  <h2 className="text-4xl xl:text-5xl font-bold text-primary tracking-tight">
                     SAY HELLO!
                   </h2>
                   
                   {/* Robot Image */}
                   <div className="relative flex justify-center items-center py-6">
                     <div className="relative w-full max-w-[350px] aspect-square">
-                      <div className="absolute inset-0 bg-gradient-to-br from-orange-200/30 to-amber-200/20 rounded-full blur-2xl"></div>
+                      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-primary/10 rounded-full blur-2xl"></div>
                       <img
                         src={robotImage}
                         alt="TakoHR Robot"
@@ -90,7 +90,7 @@ export default function AuthLayout() {
                     </div>
                   </div>
 
-                  <h2 className="text-4xl xl:text-5xl font-bold text-orange-700 tracking-tight text-right">
+                  <h2 className="text-4xl xl:text-5xl font-bold text-primary tracking-tight text-right">
                     HR BOTS
                   </h2>
                 </div>
@@ -111,7 +111,7 @@ export default function AuthLayout() {
           onClick={() => changeLanguage("en")}
           className={`px-3 py-1.5 rounded-md transition-all ${
             language === "en"
-              ? "text-orange-600 font-semibold bg-orange-50"
+              ? "text-primary font-semibold bg-primary/5"
               : "text-muted-foreground/70 hover:text-muted-foreground hover:bg-muted/40"
           }`}
         >
@@ -122,7 +122,7 @@ export default function AuthLayout() {
           onClick={() => changeLanguage("th")}
           className={`px-3 py-1.5 rounded-md transition-all ${
             language === "th"
-              ? "text-orange-600 font-semibold bg-orange-50"
+              ? "text-primary font-semibold bg-primary/5"
               : "text-muted-foreground/70 hover:text-muted-foreground hover:bg-muted/40"
           }`}
         >

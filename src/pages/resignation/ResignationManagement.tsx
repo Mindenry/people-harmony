@@ -209,10 +209,10 @@ export default function ResignationManagement() {
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
             <UserMinus className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-[24px] font-semibold text-foreground">
             {t('resignation.breadcrumb')}
           </h1>
         </div>
@@ -235,7 +235,7 @@ export default function ResignationManagement() {
             {/* Buttons Row */}
             <div className="flex flex-wrap items-center gap-3">
               <Button
-                className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
+                className="bg-primary hover:bg-primary/90 text-white h-10 px-6 rounded-lg shadow-sm font-medium"
                 onClick={openAddDialog}
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -244,7 +244,7 @@ export default function ResignationManagement() {
 
               <div className="flex-1"></div>
 
-              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
+              <Button className="bg-primary hover:bg-primary/90 text-white h-10 px-6 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
                 {t('resignation.downloadButton')}
               </Button>
@@ -255,7 +255,7 @@ export default function ResignationManagement() {
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
               <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
-                <tr className="h-12 border-b border-orange-100 text-sm">
+                <tr className="h-12 border-b border-border text-sm">
                   <th className="px-4 py-3 w-[5%]">#</th>
                   <th className="px-4 py-3 w-[18%]">{t('resignation.table.name')}</th>
                   <th className="px-4 py-3 w-[12%]">{t('resignation.table.department')}</th>
@@ -271,7 +271,7 @@ export default function ResignationManagement() {
                 {paginatedItems.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="hover:bg-orange-50/30 transition-colors h-14 group"
+                    className="hover:bg-primary/5 transition-colors h-14 group"
                   >
                     <td className="px-4 py-3 text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
@@ -329,7 +329,7 @@ export default function ResignationManagement() {
                                   <Button
                                     variant="outline"
                                     size="icon"
-                                    className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50"
+                                    className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                                     onClick={() => openEditDialog(item)}
                                   >
                                     <Edit className="h-4 w-4" />
@@ -410,8 +410,8 @@ export default function ResignationManagement() {
                     key={page}
                     variant={currentPage === page ? "default" : "ghost"}
                     className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                      ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
-                      : "text-muted-foreground hover:bg-orange-50"
+                      ? "bg-primary hover:bg-primary/90 text-white"
+                      : "text-muted-foreground hover:bg-primary/5"
                       }`}
                     onClick={() => setCurrentPage(page)}
                   >
@@ -422,7 +422,7 @@ export default function ResignationManagement() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-orange-600"
+                className="h-8 w-8 text-primary"
                 disabled={currentPage === totalPages || totalPages === 0}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -523,7 +523,7 @@ export default function ResignationManagement() {
               {t('employees.dialog.actions.cancel')}
             </Button>
             <Button
-              className="bg-[#C2410C] hover:bg-[#9A3412]"
+              className="bg-primary hover:bg-primary/90"
               onClick={handleSave}
             >
               {dialogMode === "add" ? t('resignation.dialog.addButton') : t('resignation.dialog.saveButton')}

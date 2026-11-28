@@ -88,12 +88,12 @@ export default function ApprovalSettings() {
     const items = mockApprovalTypes.filter(i => i.category === category);
     
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-orange-100 overflow-hidden mb-6">
+      <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden mb-6">
         {/* Category Header */}
-        <div className="bg-transparent px-6 py-4 flex justify-between items-center border-b border-orange-100">
+        <div className="bg-transparent px-6 py-4 flex justify-between items-center border-b border-border">
            <h3 className="font-bold text-foreground">{title}</h3>
            <div className="flex gap-2">
-               <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600 hover:bg-orange-100 rounded-lg">
+               <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10 rounded-lg">
                    <Edit className="h-4 w-4" />
                </Button>
                <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-50 rounded-lg">
@@ -105,7 +105,7 @@ export default function ApprovalSettings() {
         {/* List Items */}
         <div className="divide-y divide-gray-100">
             {items.map((item) => (
-                <div key={item.id} className="p-6 flex flex-col md:flex-row items-center justify-between hover:bg-orange-50/20 transition-colors gap-4">
+                <div key={item.id} className="p-6 flex flex-col md:flex-row items-center justify-between hover:bg-primary/5 transition-colors gap-4">
                     {/* Icon & Name */}
                     <div className="flex items-center gap-4 flex-1 w-full md:w-auto">
                         <div className="h-10 w-10 rounded-full border border-border flex items-center justify-center bg-white shadow-sm">
@@ -131,7 +131,7 @@ export default function ApprovalSettings() {
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-9 w-9 text-orange-500 hover:text-orange-600 hover:bg-orange-50 border border-orange-200 rounded-lg">
+                                    <Button variant="ghost" size="icon" className="h-9 w-9 text-primary hover:text-primary hover:bg-primary/5 border border-primary/20 rounded-lg">
                                         <Edit className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
@@ -195,10 +195,10 @@ export default function ApprovalSettings() {
         {/* Page Header */}
         <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-                <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+                <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
                     <Settings className="h-6 w-6 text-white" />
                 </div>
-                <h1 className="text-2xl font-bold text-foreground">
+                <h1 className="text-[24px] font-semibold text-foreground">
                     จัดการการอนุมัติ <span className="text-muted-foreground/70 mx-2">/</span> ตั้งค่าการอนุมัติ
                 </h1>
             </div>
@@ -207,7 +207,7 @@ export default function ApprovalSettings() {
                 <Button variant="outline" className="bg-white hover:bg-muted/40 text-foreground border-gray-300 shadow-sm h-10">
                     สร้างกลุ่มการอนุมัติใหม่
                 </Button>
-                <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white shadow-sm h-10 px-6">
+                <Button className="bg-primary hover:bg-primary/90 text-white shadow-sm h-10 px-6">
                     สร้างการอนุมัติ
                 </Button>
             </div>

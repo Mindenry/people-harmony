@@ -39,7 +39,7 @@ export default function Register() {
   return (
     <Card className="w-full border-0 shadow-lg sm:border sm:border-slate-200">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">Register Company</CardTitle>
+        <CardTitle className="text-[24px] font-semibold">Register Company</CardTitle>
         <CardDescription>
           Create a new workspace for your organization
         </CardDescription>

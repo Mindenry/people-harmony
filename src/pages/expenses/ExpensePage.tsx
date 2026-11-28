@@ -307,13 +307,13 @@ export default function ExpensePage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'APPROVED': 
-        return <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded">อนุมัติแล้ว</span>;
+        return <span className="px-2 py-1 text-xs font-medium bg-primary/10 text-primary rounded">อนุมัติแล้ว</span>;
       case 'REJECTED': 
         return <span className="px-2 py-1 text-xs font-medium bg-muted text-foreground rounded">ปฏิเสธ</span>;
       case 'PAID': 
-        return <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded">จ่ายเงินแล้ว</span>;
+        return <span className="px-2 py-1 text-xs font-medium bg-primary/10 text-primary rounded">จ่ายเงินแล้ว</span>;
       default: 
-        return <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded">รออนุมัติ</span>;
+        return <span className="px-2 py-1 text-xs font-medium bg-primary/10 text-primary rounded">รออนุมัติ</span>;
     }
   };
 
@@ -373,15 +373,15 @@ export default function ExpensePage() {
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+            <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
               <ReceiptIcon className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+              <h1 className="text-xl sm:text-[24px] font-semibold text-foreground">
                 {t('expense.title', 'การจัดการค่าใช้จ่าย')}
               </h1>
               {isManager && pendingCount > 0 && (
-                <span className="px-3 py-1 text-sm font-medium bg-orange-100 text-orange-700 rounded-full mt-2 inline-block">
+                <span className="px-3 py-1 text-sm font-medium bg-primary/10 text-primary rounded-full mt-2 inline-block">
                   {pendingCount} รายการรออนุมัติ
                 </span>
               )}
@@ -389,7 +389,7 @@ export default function ExpensePage() {
           </div>
           {activeTab === "my-requests" && (
             <Button 
-              className="bg-orange-600 hover:bg-orange-700 shadow-sm h-10 sm:h-11 px-4 sm:px-6 rounded-lg font-medium transition-all w-full sm:w-auto"
+              className="bg-primary hover:bg-primary/90 shadow-sm h-10 sm:h-11 px-4 sm:px-6 rounded-lg font-medium transition-all w-full sm:w-auto"
               onClick={() => setIsNewClaimOpen(true)}
             >
               <Plus className="h-4 w-4 sm:h-5 sm:w-5 mr-2" /> {t('expense.newClaim', 'เบิกค่าใช้จ่าย')}
@@ -402,12 +402,12 @@ export default function ExpensePage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white rounded-xl shadow-sm border border-border p-4">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-orange-100 rounded-lg">
-                  <Clock className="h-6 w-6 text-orange-600" />
+                <div className="p-3 bg-primary/10 rounded-lg">
+                  <Clock className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <p className="text-xs sm:text-sm text-muted-foreground font-medium">รอดำเนินการ</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground">{stats?.pendingCount || 0}</p>
+                  <p className="text-xl sm:text-[24px] font-semibold text-foreground">{stats?.pendingCount || 0}</p>
                   <p className="text-xs text-muted-foreground">{(stats?.pendingAmount || 0).toLocaleString()} ฿</p>
                 </div>
               </div>
@@ -415,12 +415,12 @@ export default function ExpensePage() {
             
             <div className="bg-white rounded-xl shadow-sm border border-border p-4">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-orange-100 rounded-lg">
-                  <CheckCircle className="h-6 w-6 text-orange-600" />
+                <div className="p-3 bg-primary/10 rounded-lg">
+                  <CheckCircle className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <p className="text-xs sm:text-sm text-muted-foreground font-medium">อนุมัติแล้ว</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground">{stats?.approvedCount || 0}</p>
+                  <p className="text-xl sm:text-[24px] font-semibold text-foreground">{stats?.approvedCount || 0}</p>
                   <p className="text-xs text-muted-foreground">{(stats?.approvedAmount || 0).toLocaleString()} ฿</p>
                 </div>
               </div>
@@ -428,12 +428,12 @@ export default function ExpensePage() {
 
             <div className="bg-white rounded-xl shadow-sm border border-border p-4">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-orange-100 rounded-lg">
-                  <CreditCard className="h-6 w-6 text-orange-600" />
+                <div className="p-3 bg-primary/10 rounded-lg">
+                  <CreditCard className="h-6 w-6 text-primary" />
                 </div>
                 <div>
                   <p className="text-xs sm:text-sm text-muted-foreground font-medium">จ่ายแล้ว (เดือนนี้)</p>
-                  <p className="text-xl sm:text-2xl font-bold text-foreground">{stats?.paidCount || 0}</p>
+                  <p className="text-xl sm:text-[24px] font-semibold text-foreground">{stats?.paidCount || 0}</p>
                   <p className="text-xs text-muted-foreground">{(stats?.paidAmount || 0).toLocaleString()} ฿</p>
                 </div>
               </div>
@@ -447,12 +447,12 @@ export default function ExpensePage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="bg-white rounded-xl shadow-sm border border-border p-4">
                 <div className="flex items-center gap-4">
-                  <div className="p-3 bg-orange-100 rounded-lg">
-                    <Clock className="h-6 w-6 text-orange-600" />
+                  <div className="p-3 bg-primary/10 rounded-lg">
+                    <Clock className="h-6 w-6 text-primary" />
                   </div>
                   <div>
                     <p className="text-xs sm:text-sm text-muted-foreground font-medium">รออนุมัติ</p>
-                    <p className="text-xl sm:text-2xl font-bold text-foreground">{adminStats.pendingCount}</p>
+                    <p className="text-xl sm:text-[24px] font-semibold text-foreground">{adminStats.pendingCount}</p>
                     <p className="text-xs text-muted-foreground">{adminStats.pendingAmount.toLocaleString()} ฿</p>
                   </div>
                 </div>
@@ -460,12 +460,12 @@ export default function ExpensePage() {
               
               <div className="bg-white rounded-xl shadow-sm border border-border p-4">
                 <div className="flex items-center gap-4">
-                  <div className="p-3 bg-orange-100 rounded-lg">
-                    <CheckCircle className="h-6 w-6 text-orange-600" />
+                  <div className="p-3 bg-primary/10 rounded-lg">
+                    <CheckCircle className="h-6 w-6 text-primary" />
                   </div>
                   <div>
                     <p className="text-xs sm:text-sm text-muted-foreground font-medium">อนุมัติแล้ว (รอจ่าย)</p>
-                    <p className="text-xl sm:text-2xl font-bold text-foreground">{adminStats.approvedCount}</p>
+                    <p className="text-xl sm:text-[24px] font-semibold text-foreground">{adminStats.approvedCount}</p>
                     <p className="text-xs text-muted-foreground">{adminStats.approvedAmount.toLocaleString()} ฿</p>
                   </div>
                 </div>
@@ -473,12 +473,12 @@ export default function ExpensePage() {
 
               <div className="bg-white rounded-xl shadow-sm border border-border p-4">
                 <div className="flex items-center gap-4">
-                  <div className="p-3 bg-orange-100 rounded-lg">
-                    <CreditCard className="h-6 w-6 text-orange-600" />
+                  <div className="p-3 bg-primary/10 rounded-lg">
+                    <CreditCard className="h-6 w-6 text-primary" />
                   </div>
                   <div>
                     <p className="text-xs sm:text-sm text-muted-foreground font-medium">จ่ายแล้ว</p>
-                    <p className="text-xl sm:text-2xl font-bold text-foreground">{adminStats.paidCount}</p>
+                    <p className="text-xl sm:text-[24px] font-semibold text-foreground">{adminStats.paidCount}</p>
                     <p className="text-xs text-muted-foreground">{adminStats.paidAmount.toLocaleString()} ฿</p>
                   </div>
                 </div>
@@ -487,18 +487,18 @@ export default function ExpensePage() {
 
             {/* Batch Pay Button for Approved Expenses */}
             {approvedWaitingPayment.length > 0 && (
-              <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+              <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-gray-900">มี {approvedWaitingPayment.length} รายการที่อนุมัติแล้วรอจ่ายเงิน</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      ยอดรวม: <span className="font-bold text-orange-600">
+                      ยอดรวม: <span className="font-bold text-primary">
                         {approvedWaitingPayment.reduce((sum, exp) => sum + exp.amount, 0).toLocaleString()} ฿
                       </span>
                     </p>
                   </div>
                   <Button 
-                    className="bg-orange-600 hover:bg-orange-700"
+                    className="bg-primary hover:bg-primary/90"
                     onClick={() => {
                       setSelectedExpensesForBatch(approvedWaitingPayment.map(exp => exp.id));
                       setBatchPayDialogOpen(true);
@@ -525,7 +525,7 @@ export default function ExpensePage() {
                     onClick={() => handleTabChange("my-requests")}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
                       activeTab === "my-requests"
-                        ? "bg-white text-orange-600 shadow-sm"
+                        ? "bg-white text-primary shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -535,13 +535,13 @@ export default function ExpensePage() {
                     onClick={() => handleTabChange("approvals")}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all relative ${
                       activeTab === "approvals"
-                        ? "bg-white text-orange-600 shadow-sm"
+                        ? "bg-white text-primary shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     อนุมัติ & จ่ายเงิน
                     {pendingCount > 0 && (
-                      <span className="ml-2 px-2 py-0.5 text-xs bg-orange-500 text-white rounded-full">
+                      <span className="ml-2 px-2 py-0.5 text-xs bg-primary text-white rounded-full">
                         {pendingCount}
                       </span>
                     )}
@@ -589,13 +589,13 @@ export default function ExpensePage() {
           <div className="flex-1 w-full overflow-auto">
             {(activeTab === "my-requests" && isLoadingMyExpenses) || (activeTab === "approvals" && isLoadingAll) ? (
               <div className="py-16 text-center text-muted-foreground">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto mb-4"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                 <p className="font-medium">กำลังโหลดข้อมูล...</p>
               </div>
             ) : (
               <table className="w-full text-left border-collapse">
                 <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
-                  <tr className="h-12 border-b border-orange-100">
+                  <tr className="h-12 border-b border-border">
                     <th className="px-4 sm:px-6 py-3 w-[5%] text-sm">#</th>
                     {isManager && activeTab === "approvals" && (
                       <th className="px-4 sm:px-6 py-3 w-[15%] text-sm">ผู้ทำรายการ</th>
@@ -623,14 +623,14 @@ export default function ExpensePage() {
                     </tr>
                   ) : (
                     paginatedExpenses.map((expense, index) => (
-                      <tr key={expense.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
+                      <tr key={expense.id} className="hover:bg-primary/5 transition-colors h-14 group text-sm">
                         <td className="px-4 sm:px-6 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
                         {isManager && activeTab === "approvals" && (
                           <td className="px-4 sm:px-6 py-3">
                             <div className="flex items-center gap-2">
                               <Avatar className="h-8 w-8 border border-white shadow-sm">
                                 <AvatarImage src={expense.user?.profileImage} />
-                                <AvatarFallback className="bg-orange-100 text-orange-700 font-semibold text-xs">
+                                <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
                                   {expense.user?.firstName?.charAt(0)}
                                 </AvatarFallback>
                               </Avatar>
@@ -685,7 +685,7 @@ export default function ExpensePage() {
                                       <Button 
                                         variant="outline" 
                                         size="icon" 
-                                        className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50" 
+                                        className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5" 
                                         onClick={() => {
                                           setSelectedExpense(expense);
                                           setApproveDialogOpen(true);
@@ -725,7 +725,7 @@ export default function ExpensePage() {
                                       <Button 
                                         variant="outline" 
                                         size="icon" 
-                                        className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50" 
+                                        className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5" 
                                         onClick={() => {
                                           setSelectedExpense(expense);
                                           setPayDialogOpen(true);
@@ -745,7 +745,7 @@ export default function ExpensePage() {
                                         size="icon" 
                                         className={`h-8 w-8 rounded-full border-border hover:bg-muted/40 ${
                                           selectedExpensesForBatch.includes(expense.id) 
-                                            ? 'bg-orange-50 border-orange-300 text-orange-600' 
+                                            ? 'bg-primary/5 border-primary/30 text-primary' 
                                             : 'text-muted-foreground'
                                         }`}
                                         onClick={() => {
@@ -824,8 +824,8 @@ export default function ExpensePage() {
                     variant={currentPage === page ? "default" : "ghost"} 
                     className={`h-8 w-8 p-0 text-xs rounded-md ${
                       currentPage === page 
-                        ? "bg-orange-600 hover:bg-orange-700 text-white" 
-                        : "text-muted-foreground hover:bg-orange-50"
+                        ? "bg-primary hover:bg-primary/90 text-white" 
+                        : "text-muted-foreground hover:bg-primary/5"
                     }`} 
                     onClick={() => setCurrentPage(page)}
                   >
@@ -836,7 +836,7 @@ export default function ExpensePage() {
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="h-8 w-8 text-orange-600" 
+                className="h-8 w-8 text-primary" 
                 disabled={currentPage === totalPages || totalPages === 0} 
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -851,7 +851,7 @@ export default function ExpensePage() {
       <Dialog open={isNewClaimOpen} onOpenChange={setIsNewClaimOpen}>
         <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+            <DialogTitle className="text-xl sm:text-[24px] font-semibold flex items-center gap-2">
               <ReceiptIcon className="h-5 w-5 sm:h-6 sm:w-6" /> {t('expense.newClaim', 'ขอเบิกค่าใช้จ่าย')}
             </DialogTitle>
           </DialogHeader>
@@ -861,13 +861,13 @@ export default function ExpensePage() {
               <div className="space-y-2">
                 <Label className="text-foreground font-semibold text-sm">จำนวนเงิน (บาท) *</Label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-orange-500" />
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                   <Input 
                     type="number" 
                     placeholder="0.00" 
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="pl-10 h-10 sm:h-12 border-border focus:border-orange-500 focus:ring-orange-500/20"
+                    className="pl-10 h-10 sm:h-12 border-border focus:border-primary focus:ring-primary/20"
                   />
                   {ocrResult?.amount && (
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-green-600 font-medium">
@@ -917,7 +917,7 @@ export default function ExpensePage() {
                 placeholder="ระบุวัตถุประสงค์ให้ชัดเจน..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="resize-none border-border focus:border-orange-500 focus:ring-orange-500/20 h-24 sm:h-28"
+                className="resize-none border-border focus:border-primary focus:ring-primary/20 h-24 sm:h-28"
               />
             </div>
 
@@ -938,14 +938,14 @@ export default function ExpensePage() {
                     htmlFor="receipt-upload" 
                     className={`cursor-pointer flex items-center justify-center h-12 border-2 border-dashed rounded-lg transition-all ${
                       isScanning 
-                        ? 'border-orange-300 bg-orange-50' 
-                        : 'border-border hover:border-orange-400 hover:bg-orange-50/30'
+                        ? 'border-primary/30 bg-primary/5' 
+                        : 'border-border hover:border-primary/40 hover:bg-primary/5'
                     }`}
                   >
                     {isScanning ? (
                       <>
-                        <Clock className="h-4 w-4 mr-2 text-orange-600 animate-spin" />
-                        <span className="text-sm font-medium text-orange-600">กำลังสแกนใบเสร็จ...</span>
+                        <Clock className="h-4 w-4 mr-2 text-primary animate-spin" />
+                        <span className="text-sm font-medium text-primary">กำลังสแกนใบเสร็จ...</span>
                       </>
                     ) : (
                       <>
@@ -961,7 +961,7 @@ export default function ExpensePage() {
                   type="button"
                   variant="outline"
                   onClick={handleCameraCapture}
-                  className="h-12 px-4 border-orange-200 hover:bg-orange-50"
+                  className="h-12 px-4 border-primary/20 hover:bg-primary/5"
                 >
                   <ReceiptIcon className="h-4 w-4 mr-2" />
                   <span className="text-sm">ถ่ายรูป</span>
@@ -1013,10 +1013,10 @@ export default function ExpensePage() {
               )}
               
               {receiptFile && !receiptPreview && (
-                <div className="flex items-center gap-3 p-3 bg-orange-50 border border-orange-100 rounded-lg">
-                  <FileText className="w-4 h-4 text-orange-600" />
+                <div className="flex items-center gap-3 p-3 bg-primary/5 border border-border rounded-lg">
+                  <FileText className="w-4 h-4 text-primary" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-orange-700 truncate">{receiptFile.name}</p>
+                    <p className="text-xs font-medium text-primary truncate">{receiptFile.name}</p>
                   </div>
                   <Button 
                     variant="ghost" 
@@ -1025,7 +1025,7 @@ export default function ExpensePage() {
                       setReceiptFile(null);
                       setOcrResult(null);
                     }}
-                    className="h-6 w-6 text-orange-400 hover:text-red-500"
+                    className="h-6 w-6 text-primary hover:text-red-500"
                   >
                     <X className="w-4 h-4" />
                   </Button>
@@ -1037,7 +1037,7 @@ export default function ExpensePage() {
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setIsNewClaimOpen(false)}>ยกเลิก</Button>
             <Button 
-              className="bg-orange-600 hover:bg-orange-700"
+              className="bg-primary hover:bg-primary/90"
               disabled={createMutation.isPending}
               onClick={handleSubmit}
             >
@@ -1079,7 +1079,7 @@ export default function ExpensePage() {
                     <div className="mt-1 flex items-center gap-2">
                       <Avatar className="h-8 w-8">
                         <AvatarImage src={selectedExpense.user?.profileImage} />
-                        <AvatarFallback className="bg-orange-100 text-orange-700 text-xs">
+                        <AvatarFallback className="bg-primary/10 text-primary text-xs">
                           {selectedExpense.user?.firstName?.charAt(0)}
                         </AvatarFallback>
                       </Avatar>
@@ -1102,7 +1102,7 @@ export default function ExpensePage() {
                         href={`${import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5001'}${selectedExpense.receiptUrl}`} 
                         target="_blank" 
                         rel="noreferrer"
-                        className="inline-flex items-center gap-2 text-orange-600 hover:underline text-sm font-medium"
+                        className="inline-flex items-center gap-2 text-primary hover:underline text-sm font-medium"
                       >
                         <FileText className="w-4 h-4" />
                         ดูหลักฐาน
@@ -1115,7 +1115,7 @@ export default function ExpensePage() {
                 {selectedExpense.status === 'PAID' && (
                   <div className="col-span-2 border-t pt-4 mt-2">
                     <p className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 text-orange-600" />
+                      <CreditCard className="h-4 w-4 text-primary" />
                       ข้อมูลการจ่ายเงิน
                     </p>
                     <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
@@ -1168,7 +1168,7 @@ export default function ExpensePage() {
       <AlertDialog open={approveDialogOpen} onOpenChange={setApproveDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-orange-600">ยืนยันการอนุมัติ</AlertDialogTitle>
+            <AlertDialogTitle className="text-primary">ยืนยันการอนุมัติ</AlertDialogTitle>
             <AlertDialogDescription>
               คุณต้องการอนุมัติค่าใช้จ่ายของ {selectedExpense?.user?.firstName} {selectedExpense?.user?.lastName} จำนวน {selectedExpense?.amount.toLocaleString()} ฿ หรือไม่?
             </AlertDialogDescription>
@@ -1176,7 +1176,7 @@ export default function ExpensePage() {
           <AlertDialogFooter>
             <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
             <AlertDialogAction 
-              className="bg-orange-600 hover:bg-orange-700" 
+              className="bg-primary hover:bg-primary/90" 
               onClick={handleApprove}
             >
               อนุมัติ
@@ -1211,21 +1211,21 @@ export default function ExpensePage() {
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
-              <CreditCard className="h-5 w-5 text-orange-600" />
+              <CreditCard className="h-5 w-5 text-primary" />
               บันทึกการจ่ายเงิน
             </DialogTitle>
           </DialogHeader>
           
           {selectedExpense && (
             <div className="space-y-4 py-4">
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm text-muted-foreground">ผู้รับเงิน:</span>
                   <span className="font-semibold text-gray-900">{selectedExpense.user?.firstName} {selectedExpense.user?.lastName}</span>
                 </div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm text-muted-foreground">จำนวนเงิน:</span>
-                  <span className="font-bold text-lg text-orange-600">{selectedExpense.amount.toLocaleString()} ฿</span>
+                  <span className="font-bold text-lg text-primary">{selectedExpense.amount.toLocaleString()} ฿</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">รายละเอียด:</span>
@@ -1284,7 +1284,7 @@ export default function ExpensePage() {
               ยกเลิก
             </Button>
             <Button 
-              className="bg-orange-600 hover:bg-orange-700"
+              className="bg-primary hover:bg-primary/90"
               onClick={() => {
                 handlePay();
                 setPaymentMethod("TRANSFER");
@@ -1303,20 +1303,20 @@ export default function ExpensePage() {
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
-              <CreditCard className="h-5 w-5 text-orange-600" />
+              <CreditCard className="h-5 w-5 text-primary" />
               จ่ายเงินแบบกลุ่ม
             </DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4 py-4">
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">จำนวนรายการ:</span>
                 <span className="font-semibold">{selectedExpensesForBatch.length} รายการ</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">ยอดรวม:</span>
-                <span className="font-bold text-lg text-orange-600">
+                <span className="font-bold text-lg text-primary">
                   {approvedWaitingPayment
                     .filter(exp => selectedExpensesForBatch.includes(exp.id))
                     .reduce((sum, exp) => sum + exp.amount, 0)
@@ -1377,7 +1377,7 @@ export default function ExpensePage() {
               ยกเลิก
             </Button>
             <Button 
-              className="bg-orange-600 hover:bg-orange-700"
+              className="bg-primary hover:bg-primary/90"
               disabled={!paymentMethod}
               onClick={() => {
                 if (!paymentMethod) {

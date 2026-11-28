@@ -80,7 +80,7 @@ export default function MyLeave() {
     <div className="min-h-screen space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">My Leave</h1>
+          <h1 className="text-[24px] font-semibold tracking-tight">My Leave</h1>
           <p className="text-muted-foreground">Check balance and request leave</p>
         </div>
         
@@ -151,7 +151,7 @@ export default function MyLeave() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Vacation Leave</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">8 Days</div>
+              <div className="text-[24px] font-semibold">8 Days</div>
               <p className="text-xs text-muted-foreground mt-1">Used 2 of 10 days</p>
             </CardContent>
           </Card>
@@ -160,7 +160,7 @@ export default function MyLeave() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Sick Leave</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">29 Days</div>
+              <div className="text-[24px] font-semibold">29 Days</div>
               <p className="text-xs text-muted-foreground mt-1">Used 1 of 30 days</p>
             </CardContent>
           </Card>
@@ -169,7 +169,7 @@ export default function MyLeave() {
               <CardTitle className="text-sm font-medium text-muted-foreground">Personal Leave</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">6 Days</div>
+              <div className="text-[24px] font-semibold">6 Days</div>
               <p className="text-xs text-muted-foreground mt-1">Used 0 of 6 days</p>
             </CardContent>
           </Card>

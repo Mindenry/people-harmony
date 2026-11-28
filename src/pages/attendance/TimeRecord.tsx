@@ -131,10 +131,10 @@ export default function TimeRecord() {
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
           {/* Sidebar active icon is Timer/Clock, so we use Clock here */}
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
             <Clock className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-[24px] font-semibold text-foreground">
             {t('attendance.title')} <span className="text-muted-foreground/70 mx-2">/</span> {t('attendance.record.title')}
           </h1>
         </div>
@@ -171,7 +171,7 @@ export default function TimeRecord() {
               </div>
 
               {/* Download Button */}
-              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm border border-transparent font-medium min-w-[140px]">
+              <Button className="bg-primary hover:bg-primary/90 text-white h-11 px-6 rounded-lg shadow-sm border border-transparent font-medium min-w-[140px]">
                 <Download className="h-4 w-4 mr-2" />
                 {t('employees.download')}
               </Button>
@@ -182,7 +182,7 @@ export default function TimeRecord() {
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
               <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10 text-sm">
-                <tr className="h-12 border-b border-orange-100">
+                <tr className="h-12 border-b border-border">
                   <th className="px-6 py-3 w-[5%]">#</th>
                   <th className="px-6 py-3 w-[10%]">{t('attendance.record.table.empId')}</th>
                   <th className="px-6 py-3 w-[15%]">{t('attendance.record.table.name')}</th>
@@ -208,7 +208,7 @@ export default function TimeRecord() {
                   paginatedRecords.map((record: Attendance, index: number) => {
                     const employee = employees.find(e => e.id === record.employeeId);
                     return (
-                      <tr key={record.id} className="hover:bg-orange-50/30 transition-colors h-14 group">
+                      <tr key={record.id} className="hover:bg-primary/5 transition-colors h-14 group">
                         <td className="px-6 py-3 text-muted-foreground">
                           {(currentPage - 1) * perPage + index + 1}
                         </td>
@@ -326,8 +326,8 @@ export default function TimeRecord() {
                         variant={currentPage === page ? "default" : "ghost"}
                         className={`h-8 w-8 p-0 text-xs rounded-md ${
                           currentPage === page
-                            ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
-                            : "text-muted-foreground hover:bg-orange-50"
+                            ? "bg-primary hover:bg-primary/90 text-white"
+                            : "text-muted-foreground hover:bg-primary/5"
                         }`}
                         onClick={() => setCurrentPage(page)}
                       >

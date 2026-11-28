@@ -231,7 +231,7 @@ export default function ApprovalWorkflow() {
                 size="icon"
                 onClick={() => setRoles((current) => current.filter((_, i) => i !== index))}
                 disabled={roles.length === 1}
-                className="h-8 w-8 rounded-full border border-orange-200 text-orange-500 hover:bg-orange-50"
+                className="h-8 w-8 rounded-full border border-primary/20 text-primary hover:bg-primary/5"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -251,7 +251,7 @@ export default function ApprovalWorkflow() {
         <Button
           onClick={addChain}
           disabled={busy}
-          className="mt-4 h-11 rounded-lg bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]"
+          className="mt-4 h-11 rounded-lg bg-primary px-6 text-white shadow-sm hover:bg-primary/90"
         >
           {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
           สร้างชุดอนุมัติ
@@ -261,7 +261,7 @@ export default function ApprovalWorkflow() {
       <Panel title="ชุดอนุมัติที่ใช้งาน" icon={ListChecks} bodyClassName="p-0">
         {loading ? (
           <div className="flex justify-center py-10">
-            <Loader2 className="h-5 w-5 animate-spin text-orange-500" />
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
           </div>
         ) : (
           <TableShell>
@@ -287,7 +287,7 @@ export default function ApprovalWorkflow() {
                       variant="ghost"
                       onClick={() => removeChain(chain.id)}
                       disabled={busy}
-                      className="h-8 w-8 rounded-full border border-orange-200 text-orange-500 hover:bg-orange-50"
+                      className="h-8 w-8 rounded-full border border-primary/20 text-primary hover:bg-primary/5"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -341,7 +341,7 @@ export default function ApprovalWorkflow() {
           <Button
             onClick={addDelegation}
             disabled={busy}
-            className="h-11 rounded-lg bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]"
+            className="h-11 rounded-lg bg-primary px-6 text-white shadow-sm hover:bg-primary/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             เพิ่มการมอบอำนาจ
@@ -372,7 +372,7 @@ export default function ApprovalWorkflow() {
                       variant="ghost"
                       onClick={() => removeDelegation(row.id)}
                       disabled={busy}
-                      className="h-8 w-8 rounded-full border border-orange-200 text-orange-500 hover:bg-orange-50"
+                      className="h-8 w-8 rounded-full border border-primary/20 text-primary hover:bg-primary/5"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

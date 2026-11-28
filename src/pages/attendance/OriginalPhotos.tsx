@@ -57,10 +57,10 @@ export default function OriginalPhotos() {
         <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
                  {/* Match sidebar icon for Time Attendance */}
-                <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+                <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
                     <Camera className="h-6 w-6 text-white" />
                 </div>
-                <h1 className="text-2xl font-bold text-foreground">
+                <h1 className="text-[24px] font-semibold text-foreground">
                     จัดการข้อมูลลงเวลา <span className="text-muted-foreground/70 mx-2">/</span> แก้ไขภาพต้นฉบับ
                 </h1>
             </div>
@@ -86,7 +86,7 @@ export default function OriginalPhotos() {
             <div className="flex-1 w-full overflow-auto">
                 <table className="w-full text-left border-collapse">
                     <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10 text-sm">
-                        <tr className="h-12 border-b border-orange-100">
+                        <tr className="h-12 border-b border-border">
                              <th className="px-6 py-3 w-[15%]">รหัสพนักงาน</th>
                              <th className="px-6 py-3 w-[20%]">ชื่อ-นามสกุล</th>
                              <th className="px-6 py-3 w-[15%]">แผนก</th>
@@ -97,7 +97,7 @@ export default function OriginalPhotos() {
                     </thead>
                     <tbody className="divide-y divide-gray-100 bg-white text-sm">
                         {filteredRecords.map((item) => (
-                            <tr key={item.id} className="hover:bg-orange-50/30 transition-colors h-14 group">
+                            <tr key={item.id} className="hover:bg-primary/5 transition-colors h-14 group">
                                 <td className="px-6 py-3 text-muted-foreground font-mono">{item.employeeId}</td>
                                 <td className="px-6 py-3 font-medium text-foreground">{item.name}</td>
                                 <td className="px-6 py-3 text-muted-foreground">{item.company}</td>
@@ -139,15 +139,15 @@ export default function OriginalPhotos() {
                  </div>
 
                  <div className="flex items-center gap-1 pr-2">
-                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70 hover:text-orange-600 disabled:opacity-50" disabled>
+                     <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70 hover:text-primary disabled:opacity-50" disabled>
                          <ChevronLeft className="h-4 w-4" />
                      </Button>
                      <div className="flex items-center gap-1">
-                         <Button variant="default" className="h-8 w-8 bg-[#C2410C] hover:bg-[#9A3412] text-white p-0 text-xs rounded-md shadow-sm">1</Button>
-                         <Button variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">2</Button>
-                         <Button variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md">3</Button>
+                         <Button variant="default" className="h-8 w-8 bg-primary hover:bg-primary/90 text-white p-0 text-xs rounded-md shadow-sm">1</Button>
+                         <Button variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-primary/5 hover:text-primary p-0 text-xs rounded-md">2</Button>
+                         <Button variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-primary/5 hover:text-primary p-0 text-xs rounded-md">3</Button>
                      </div>
-                     <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600 hover:bg-orange-50">
+                     <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/5">
                          <ChevronRight className="h-4 w-4" />
                      </Button>
                  </div>

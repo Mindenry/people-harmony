@@ -245,7 +245,7 @@ export default function OCROnboarding() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">
+            <h1 className="text-[24px] font-semibold tracking-tight">
               One-Click Onboarding
             </h1>
             <p className="text-muted-foreground">
@@ -256,22 +256,22 @@ export default function OCROnboarding() {
 
         {/* Progress Steps */}
         <div className="flex items-center justify-between mb-8">
-          <div className={`flex items-center gap-2 ${step >= 1 ? 'text-orange-600' : 'text-muted-foreground/70'}`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 1 ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}>
+          <div className={`flex items-center gap-2 ${step >= 1 ? 'text-primary' : 'text-muted-foreground/70'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 1 ? 'bg-primary text-white' : 'bg-gray-200'}`}>
               {step > 1 ? <CheckCircle2 className="h-5 w-5" /> : <Camera className="h-4 w-4" />}
             </div>
             <span className="font-medium">ถ่ายรูปบัตร</span>
           </div>
-          <div className={`flex-1 h-1 mx-4 ${step >= 2 ? 'bg-orange-500' : 'bg-gray-200'}`} />
-          <div className={`flex items-center gap-2 ${step >= 2 ? 'text-orange-600' : 'text-muted-foreground/70'}`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 2 ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}>
+          <div className={`flex-1 h-1 mx-4 ${step >= 2 ? 'bg-primary' : 'bg-gray-200'}`} />
+          <div className={`flex items-center gap-2 ${step >= 2 ? 'text-primary' : 'text-muted-foreground/70'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 2 ? 'bg-primary text-white' : 'bg-gray-200'}`}>
               {step > 2 ? <CheckCircle2 className="h-5 w-5" /> : <FileText className="h-4 w-4" />}
             </div>
             <span className="font-medium">ตรวจสอบข้อมูล</span>
           </div>
-          <div className={`flex-1 h-1 mx-4 ${step >= 3 ? 'bg-orange-500' : 'bg-gray-200'}`} />
-          <div className={`flex items-center gap-2 ${step >= 3 ? 'text-orange-600' : 'text-muted-foreground/70'}`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 3 ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}>
+          <div className={`flex-1 h-1 mx-4 ${step >= 3 ? 'bg-primary' : 'bg-gray-200'}`} />
+          <div className={`flex items-center gap-2 ${step >= 3 ? 'text-primary' : 'text-muted-foreground/70'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 3 ? 'bg-primary text-white' : 'bg-gray-200'}`}>
               <User className="h-4 w-4" />
             </div>
             <span className="font-medium">ข้อมูลการจ้างงาน</span>
@@ -283,7 +283,7 @@ export default function OCROnboarding() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Scan className="h-5 w-5 text-orange-600" />
+                <Scan className="h-5 w-5 text-primary" />
                 ถ่ายรูปบัตรประชาชน
               </CardTitle>
               <CardDescription>
@@ -291,7 +291,7 @@ export default function OCROnboarding() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="border-2 border-dashed border-orange-300 rounded-xl p-12 text-center bg-orange-50/30">
+              <div className="border-2 border-dashed border-primary/30 rounded-xl p-12 text-center bg-primary/5">
                 {previewImage ? (
                   <div className="space-y-4">
                     <img 
@@ -324,8 +324,8 @@ export default function OCROnboarding() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="w-24 h-24 mx-auto bg-orange-100 rounded-full flex items-center justify-center">
-                      <Camera className="h-12 w-12 text-orange-600" />
+                    <div className="w-24 h-24 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
+                      <Camera className="h-12 w-12 text-primary" />
                     </div>
                     <div>
                       <p className="text-lg font-medium text-foreground mb-2">
@@ -337,7 +337,7 @@ export default function OCROnboarding() {
                     </div>
                     <Button
                       size="lg"
-                      className="bg-orange-600 hover:bg-orange-700"
+                      className="bg-primary hover:bg-primary/90"
                       onClick={handleCapturePhoto}
                     >
                       <Camera className="h-5 w-5 mr-2" />
@@ -453,7 +453,7 @@ export default function OCROnboarding() {
                 <Button variant="outline" onClick={() => setStep(1)}>
                   กลับ
                 </Button>
-                <Button onClick={handleNext} className="bg-orange-600 hover:bg-orange-700">
+                <Button onClick={handleNext} className="bg-primary hover:bg-primary/90">
                   ต่อไป <ArrowLeft className="h-4 w-4 ml-2 rotate-180" />
                 </Button>
               </div>
@@ -466,7 +466,7 @@ export default function OCROnboarding() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5 text-orange-600" />
+                <User className="h-5 w-5 text-primary" />
                 ข้อมูลการจ้างงาน
               </CardTitle>
               <CardDescription>
@@ -562,12 +562,12 @@ export default function OCROnboarding() {
                 <Button
                   onClick={handleSignContract}
                   variant="outline"
-                  className="border-orange-300 text-orange-600 hover:bg-orange-50"
+                  className="border-primary/30 text-primary hover:bg-primary/5"
                 >
                   <FileText className="h-4 w-4 mr-2" />
                   เซ็นสัญญา
                 </Button>
-                <Button onClick={handleSave} className="bg-orange-600 hover:bg-orange-700">
+                <Button onClick={handleSave} className="bg-primary hover:bg-primary/90">
                   <Save className="h-4 w-4 mr-2" />
                   บันทึก
                 </Button>
@@ -621,7 +621,7 @@ export default function OCROnboarding() {
                 onClick={() => {
                   handleSignatureComplete("signature_data");
                 }}
-                className="bg-orange-600 hover:bg-orange-700"
+                className="bg-primary hover:bg-primary/90"
               >
                 ยืนยันการเซ็น
               </Button>

@@ -188,12 +188,12 @@ export default function EmployeePerformancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-orange-50/30 p-6 animate-fade-in font-sans pb-10">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-primary/5 p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1920px] mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-orange-500/10 via-white to-blue-500/10 p-6 rounded-2xl border border-orange-100/50 shadow-sm">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-primary/10 via-white to-blue-500/10 p-6 rounded-2xl border border-border/50 shadow-sm">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-lg">
+            <div className="p-3 bg-gradient-to-br from-primary to-primary rounded-xl shadow-lg">
               <Brain className="h-8 w-8 text-white" />
             </div>
             <div>
@@ -263,14 +263,14 @@ export default function EmployeePerformancePage() {
         {/* Summary Cards */}
         {performanceData && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card className="border-2 border-orange-200 bg-gradient-to-br from-orange-50 to-white shadow-sm">
+            <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-white shadow-sm">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground mb-1">
                     {i18n.language === 'th' ? 'พนักงานทั้งหมด' : 'Total Employees'}
                   </p>
-                  <p className="text-3xl font-bold text-foreground">
+                  <p className="text-[24px] font-semibold text-foreground">
                     {performanceData.summary.totalEmployees}
                   </p>
                 </div>
@@ -279,18 +279,18 @@ export default function EmployeePerformancePage() {
             </CardContent>
           </Card>
 
-            <Card className="border-2 border-orange-200 bg-gradient-to-br from-orange-50 to-white shadow-sm">
+            <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-white shadow-sm">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">
                       {i18n.language === 'th' ? 'คะแนนเฉลี่ย' : 'Average Score'}
                     </p>
-                    <p className="text-3xl font-bold text-orange-600">
+                    <p className="text-[24px] font-semibold text-primary">
                       {performanceData.summary.avgScore.toFixed(1)}
                     </p>
                   </div>
-                  <Target className="h-12 w-12 text-orange-400" />
+                  <Target className="h-12 w-12 text-primary" />
                 </div>
               </CardContent>
             </Card>
@@ -302,7 +302,7 @@ export default function EmployeePerformancePage() {
                     <p className="text-sm text-muted-foreground mb-1">
                       {i18n.language === 'th' ? 'เกรด A ขึ้นไป' : 'Grade A+'}
                     </p>
-                    <p className="text-3xl font-bold text-green-600">
+                    <p className="text-[24px] font-semibold text-green-600">
                       {performanceData.summary.gradeDistribution.S + performanceData.summary.gradeDistribution.A}
                     </p>
                   </div>
@@ -318,7 +318,7 @@ export default function EmployeePerformancePage() {
                   <p className="text-sm text-muted-foreground mb-1">
                     {i18n.language === 'th' ? 'เกรด S' : 'Grade S'}
                   </p>
-                  <p className="text-3xl font-bold text-blue-600">
+                  <p className="text-[24px] font-semibold text-blue-600">
                     {performanceData.summary.gradeDistribution.S}
                   </p>
                 </div>
@@ -331,7 +331,7 @@ export default function EmployeePerformancePage() {
 
         {/* Grade Distribution Chart */}
         {performanceData && (
-          <Card className="border-2 border-gradient-to-r from-orange-200 via-purple-200 to-orange-200 bg-white shadow-sm">
+          <Card className="border-2 border-primary/20 from-primary/10 via-primary/20 to-primary/10 bg-white shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-foreground" />
@@ -426,7 +426,7 @@ export default function EmployeePerformancePage() {
                   </div>
                   <div className="text-right">
                     <Badge 
-                      className="text-2xl font-bold px-3 py-1"
+                      className="text-[24px] font-semibold px-3 py-1"
                       style={{ 
                         backgroundColor: GRADE_COLORS[emp.performance.grade],
                         color: 'white'
@@ -434,7 +434,7 @@ export default function EmployeePerformancePage() {
                     >
                       {emp.performance.grade}
                     </Badge>
-                    <p className="text-2xl font-bold mt-2" style={{ color: GRADE_COLORS[emp.performance.grade] }}>
+                    <p className="text-[24px] font-semibold mt-2" style={{ color: GRADE_COLORS[emp.performance.grade] }}>
                       {emp.performance.overallScore}
                     </p>
                     <p className="text-xs text-muted-foreground">/ 100</p>
@@ -469,7 +469,7 @@ export default function EmployeePerformancePage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <AlertCircle className="h-4 w-4 text-orange-400" />
+                    <AlertCircle className="h-4 w-4 text-primary" />
                     <span className="text-muted-foreground">
                       {i18n.language === 'th' ? 'มาสาย' : 'Late'}: {emp.metrics.lateCount}
                     </span>
@@ -582,7 +582,7 @@ export default function EmployeePerformancePage() {
                     <CardContent>
                       <div className="text-center mb-4">
                         <Badge 
-                          className="text-3xl font-bold px-4 py-2 mb-2"
+                          className="text-[24px] font-semibold px-4 py-2 mb-2"
                           style={{ 
                             backgroundColor: GRADE_COLORS[month.performance.grade],
                             color: 'white'
@@ -590,7 +590,7 @@ export default function EmployeePerformancePage() {
                         >
                           {month.performance.grade}
                         </Badge>
-                        <p className="text-2xl font-bold" style={{ color: GRADE_COLORS[month.performance.grade] }}>
+                        <p className="text-[24px] font-semibold" style={{ color: GRADE_COLORS[month.performance.grade] }}>
                           {month.performance.overallScore}
                         </p>
                         <p className="text-xs text-muted-foreground">/ 100</p>
@@ -602,7 +602,7 @@ export default function EmployeePerformancePage() {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">{i18n.language === 'th' ? 'มาสาย' : 'Late'}:</span>
-                          <span className="font-semibold text-orange-600">{month.metrics.lateCount}</span>
+                          <span className="font-semibold text-primary">{month.metrics.lateCount}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">{i18n.language === 'th' ? 'ลา' : 'Leave'}:</span>

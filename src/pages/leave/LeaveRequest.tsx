@@ -39,7 +39,7 @@ export default function LeaveRequest() {
     const getStatusBadge = (status: string) => {
         if (status === "Approved") return <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">{t('leaveRequest.status.approved')}</span>;
         if (status === "Rejected") return <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-700 rounded">{t('leaveRequest.status.rejected')}</span>;
-        return <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded">{t('leaveRequest.status.pending')}</span>;
+        return <span className="px-2 py-1 text-xs font-medium bg-primary/10 text-primary rounded">{t('leaveRequest.status.pending')}</span>;
     };
 
     const leaveTypeLabel = (type: string) => {
@@ -84,7 +84,7 @@ export default function LeaveRequest() {
                         <h1 className="text-[22px] font-semibold text-foreground">{t("menu.leaveRequest")}</h1>
                         <p className="mt-1 text-sm text-muted-foreground">ตรวจสอบและอนุมัติคำขอลาของพนักงาน</p>
                     </div>
-                    {pendingCount > 0 && <span className="px-3 py-1 text-sm font-medium bg-orange-100 text-orange-700 rounded-full">{t('leaveRequest.pendingCount', { count: pendingCount })}</span>}
+                    {pendingCount > 0 && <span className="px-3 py-1 text-sm font-medium bg-primary/10 text-primary rounded-full">{t('leaveRequest.pendingCount', { count: pendingCount })}</span>}
                 </div>
 
                 <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[600px] flex flex-col">
@@ -99,14 +99,14 @@ export default function LeaveRequest() {
                                 <SelectContent><SelectItem value="all">{t('leaveRequest.allStatus')}</SelectItem><SelectItem value="Pending">{t('leaveRequest.status.pending')}</SelectItem><SelectItem value="Approved">{t('leaveRequest.status.approved')}</SelectItem><SelectItem value="Rejected">{t('leaveRequest.status.rejected')}</SelectItem></SelectContent>
                             </Select>
 
-                            <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium"><Download className="h-4 w-4 mr-2" />{t('leaveRequest.downloadButton')}</Button>
+                            <Button className="bg-primary hover:bg-primary/90 text-white h-11 px-6 rounded-lg shadow-sm font-medium"><Download className="h-4 w-4 mr-2" />{t('leaveRequest.downloadButton')}</Button>
                         </div>
                     </div>
 
                     <div className="flex-1 w-full overflow-auto">
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
-                                <tr className="h-12 border-b border-orange-100">
+                                <tr className="h-12 border-b border-border">
                                     <th className="px-4 py-3 w-[5%] text-sm">#</th>
                                     <th className="px-4 py-3 w-[18%] text-sm">{t('leaveRequest.table.employeeName')}</th>
                                     <th className="px-4 py-3 w-[12%] text-sm">{t('leaveRequest.table.leaveType')}</th>
@@ -119,7 +119,7 @@ export default function LeaveRequest() {
                             </thead>
                             <tbody className="divide-y divide-gray-100 bg-white">
                                 {paginatedRequests.map((item, index) => (
-                                    <tr key={item.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
+                                    <tr key={item.id} className="hover:bg-primary/5 transition-colors h-14 group text-sm">
                                         <td className="px-4 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
                                         <td className="px-4 py-3 font-medium text-foreground">{item.employeeName}</td>
                                         <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{leaveTypeLabel(item.type)}</td>
@@ -153,8 +153,8 @@ export default function LeaveRequest() {
                         </div>
                         <div className="flex items-center gap-1">
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>
-                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-[#C2410C] hover:bg-[#9A3412] text-white" : "text-muted-foreground hover:bg-orange-50"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
+                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-primary hover:bg-primary/90 text-white" : "text-muted-foreground hover:bg-primary/5"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
                         </div>
                     </div>
                 </div>

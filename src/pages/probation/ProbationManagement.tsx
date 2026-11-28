@@ -244,14 +244,14 @@ export default function ProbationManagement() {
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
             <Users className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-[24px] font-semibold text-foreground">
             {t('probation.breadcrumb')}
           </h1>
           {probationsEndingSoon.length > 0 && (
-            <span className="px-3 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded-full">
+            <span className="px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full">
               {probationsEndingSoon.length} คน ใกล้ครบโปรฯ
             </span>
           )}
@@ -259,14 +259,14 @@ export default function ProbationManagement() {
 
         {/* Auto-trigger Alert */}
         {probationsEndingSoon.length > 0 && (
-          <div className="bg-gradient-to-r from-orange-50 to-yellow-50 border border-orange-200 rounded-xl p-4 mb-6">
+          <div className="bg-gradient-to-r from-primary/5 to-yellow-50 border border-primary/20 rounded-xl p-4 mb-6">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <Bell className="h-5 w-5 text-orange-600" />
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <Bell className="h-5 w-5 text-primary" />
               </div>
               <div className="flex-1">
                 <h3 className="font-semibold text-foreground mb-1 flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-orange-600" />
+                  <Clock className="h-4 w-4 text-primary" />
                   Auto-trigger: ส่งแบบประเมินอัตโนมัติ
                 </h3>
                 <p className="text-sm text-muted-foreground mb-3">
@@ -278,10 +278,10 @@ export default function ProbationManagement() {
                     return (
                       <div
                         key={p.id}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-lg border border-orange-200 text-sm"
+                        className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-lg border border-primary/20 text-sm"
                       >
                         <span className="font-medium text-foreground">{p.employeeName}</span>
-                        <span className="text-orange-600">อีก {daysLeft} วัน</span>
+                        <span className="text-primary">อีก {daysLeft} วัน</span>
                         <Button
                           size="sm"
                           variant="ghost"
@@ -320,7 +320,7 @@ export default function ProbationManagement() {
             {/* Buttons Row */}
             <div className="flex flex-wrap items-center gap-3">
               <Button
-                className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium"
+                className="bg-primary hover:bg-primary/90 text-white h-10 px-6 rounded-lg shadow-sm font-medium"
                 onClick={openAddDialog}
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -329,7 +329,7 @@ export default function ProbationManagement() {
 
               <div className="flex-1"></div>
 
-              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium">
+              <Button className="bg-primary hover:bg-primary/90 text-white h-10 px-6 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
                 {t('probation.downloadButton')}
               </Button>
@@ -340,7 +340,7 @@ export default function ProbationManagement() {
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
               <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
-                <tr className="h-12 border-b border-orange-100 text-sm">
+                <tr className="h-12 border-b border-border text-sm">
                   <th className="px-4 py-3 w-[5%]">#</th>
                   <th className="px-4 py-3 w-[20%]">{t('probation.table.name')}</th>
                   <th className="px-4 py-3 w-[15%]">{t('probation.table.department')}</th>
@@ -355,7 +355,7 @@ export default function ProbationManagement() {
                 {paginatedItems.map((item, index) => (
                   <tr
                     key={item.id}
-                    className="hover:bg-orange-50/30 transition-colors h-14 group"
+                    className="hover:bg-primary/5 transition-colors h-14 group"
                   >
                     <td className="px-4 py-3 text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
@@ -412,7 +412,7 @@ export default function ProbationManagement() {
                                   <Button
                                     variant="outline"
                                     size="icon"
-                                    className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50"
+                                    className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                                     onClick={() => openEditDialog(item)}
                                   >
                                     <Edit className="h-4 w-4" />
@@ -493,8 +493,8 @@ export default function ProbationManagement() {
                     key={page}
                     variant={currentPage === page ? "default" : "ghost"}
                     className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page
-                      ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
-                      : "text-muted-foreground hover:bg-orange-50"
+                      ? "bg-primary hover:bg-primary/90 text-white"
+                      : "text-muted-foreground hover:bg-primary/5"
                       }`}
                     onClick={() => setCurrentPage(page)}
                   >
@@ -505,7 +505,7 @@ export default function ProbationManagement() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-orange-600"
+                className="h-8 w-8 text-primary"
                 disabled={currentPage === totalPages || totalPages === 0}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -607,7 +607,7 @@ export default function ProbationManagement() {
               {t('employees.dialog.actions.cancel')}
             </Button>
             <Button
-              className="bg-[#C2410C] hover:bg-[#9A3412]"
+              className="bg-primary hover:bg-primary/90"
               onClick={handleSave}
             >
               {dialogMode === "add" ? t('employees.dialog.actions.save') : t('employees.dialog.actions.save')}

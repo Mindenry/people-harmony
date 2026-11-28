@@ -86,7 +86,7 @@ export default function HolidayCriteriaModal({ isOpen, onClose }: HolidayCriteri
                 <Label className="text-right font-medium text-foreground">หลักเกณฑ์เพิ่มเติม</Label>
                 <div className="space-y-4">
                      <div className="flex items-center gap-3">
-                        <Checkbox id="new-emp" className="data-[state=checked]:bg-orange-600 border-gray-400 h-5 w-5 rounded-full" />
+                        <Checkbox id="new-emp" className="data-[state=checked]:bg-primary border-gray-400 h-5 w-5 rounded-full" />
                         <span className="text-foreground">พนักงานใหม่เริ่มงานน้อยกว่า</span>
                         <div className="flex items-center">
                             <Button variant="outline" size="icon" className="h-8 w-8 rounded-r-none border-r-0">-</Button>
@@ -131,7 +131,7 @@ export default function HolidayCriteriaModal({ isOpen, onClose }: HolidayCriteri
                 <RadioGroup defaultValue="fiscal" className="grid gap-4">
                      <div className="flex items-center gap-8">
                         <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="fiscal" id="fiscal" className="text-orange-600 border-orange-600" />
+                            <RadioGroupItem value="fiscal" id="fiscal" className="text-primary border-primary" />
                             <Label htmlFor="fiscal" className="text-foreground font-medium">ปีปฏิทิน (ปี มกราคม - ธันวาคม)</Label>
                         </div>
                         <div className="flex items-center space-x-2">
@@ -194,8 +194,8 @@ export default function HolidayCriteriaModal({ isOpen, onClose }: HolidayCriteri
                 <div className="space-y-4">
                      <div className="flex items-center gap-8">
                          <div className="flex items-center space-x-2">
-                            <Checkbox id="fixed" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
-                            <Label htmlFor="fixed" className="text-orange-600 font-medium">ยอดคงที่</Label>
+                            <Checkbox id="fixed" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
+                            <Label htmlFor="fixed" className="text-primary font-medium">ยอดคงที่</Label>
                          </div>
                          <div className="flex items-center space-x-2">
                              <div className="h-4 w-4 rounded-full border border-gray-300"></div>
@@ -219,7 +219,7 @@ export default function HolidayCriteriaModal({ isOpen, onClose }: HolidayCriteri
                 <Label className="text-right font-medium text-foreground pt-1">วันที่สิ้นสุดให้ใช้สิทธิ์</Label>
                 <div className="flex items-center gap-8">
                      <div className="flex items-center space-x-2">
-                        <Checkbox id="year-end" className="data-[state=checked]:bg-orange-600 border-gray-400" defaultChecked />
+                        <Checkbox id="year-end" className="data-[state=checked]:bg-primary border-gray-400" defaultChecked />
                         <Label htmlFor="year-end" className="text-foreground">1 ปีหมดอายุ</Label>
                      </div>
                      <div className="flex items-center space-x-2">
@@ -252,7 +252,7 @@ export default function HolidayCriteriaModal({ isOpen, onClose }: HolidayCriteri
                      
                      <div className="relative">
                         <textarea 
-                            className="w-full h-24 p-3 border border-border rounded-md text-sm resize-none focus:outline-none focus:border-orange-500"
+                            className="w-full h-24 p-3 border border-border rounded-md text-sm resize-none focus:outline-none focus:border-primary"
                             placeholder="หมายเหตุ"
                         />
                         <span className="absolute bottom-2 right-2 text-xs text-gray-300">0/1000</span>

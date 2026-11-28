@@ -376,10 +376,10 @@ export default function DailyOperations() {
                 {/* Page Header */}
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+                        <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
                             <Clock className="h-6 w-6 text-white" />
                         </div>
-                        <h1 className="text-2xl font-bold text-foreground">
+                        <h1 className="text-[24px] font-semibold text-foreground">
                             จัดการข้อมูลลงเวลา <span className="text-muted-foreground/70 mx-2">/</span>
                             {activeTab === "monthly" && "สรุปข้อมูลรายเดือน"}
                             {activeTab === "daily" && "สรุปข้อมูลรายวัน"}
@@ -465,7 +465,7 @@ export default function DailyOperations() {
                                 </div>
 
                                 <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-                                    <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-10 px-6 rounded-lg shadow-sm font-medium min-w-[140px]">
+                                    <Button className="bg-primary hover:bg-primary/90 text-white h-10 px-6 rounded-lg shadow-sm font-medium min-w-[140px]">
                                         <Download className="h-4 w-4 mr-2" />
                                         ดาวน์โหลด
                                     </Button>
@@ -500,7 +500,7 @@ export default function DailyOperations() {
                         {/* Monthly Tab */}
                         {activeTab === "monthly" && (
                             <div>
-                                <div className="grid grid-cols-2 bg-transparent px-6 py-4 border-b border-orange-100 text-sm font-semibold text-foreground">
+                                <div className="grid grid-cols-2 bg-transparent px-6 py-4 border-b border-border text-sm font-semibold text-foreground">
                                     <div>การลงเวลารายเดือน</div>
                                     <div className="pl-8">รอบการคำนวณลงเวลา</div>
                                 </div>
@@ -508,7 +508,7 @@ export default function DailyOperations() {
                                     {monthlyData.map((item) => (
                                         <div
                                             key={item.id}
-                                            className="grid grid-cols-2 px-6 py-5 hover:bg-orange-50/30 transition-colors group items-center"
+                                            className="grid grid-cols-2 px-6 py-5 hover:bg-primary/5 transition-colors group items-center"
                                         >
                                             <div className="font-medium text-foreground text-sm">
                                                 {item.month}
@@ -526,7 +526,7 @@ export default function DailyOperations() {
                         {activeTab === "daily" && (
                             <table className="w-full text-left border-collapse">
                                 <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10 text-xs md:text-sm">
-                                    <tr className="h-12 border-b border-orange-100">
+                                    <tr className="h-12 border-b border-border">
                                         <th className="px-4 py-3 min-w-[200px]" rowSpan={2}>
                                             ชื่อ-นามสกุล
                                         </th>
@@ -543,24 +543,24 @@ export default function DailyOperations() {
                                             สถานะ
                                         </th>
                                         <th
-                                            className="px-4 py-2 border-l border-orange-100 text-center bg-[#EBCFB2]/70"
+                                            className="px-4 py-2 border-l border-border text-center bg-[#EBCFB2]/70"
                                             colSpan={2}
                                         >
                                             2025-06-01
                                         </th>
                                         <th
-                                            className="px-4 py-2 border-l border-orange-100 text-center bg-[#EBCFB2]/70"
+                                            className="px-4 py-2 border-l border-border text-center bg-[#EBCFB2]/70"
                                             colSpan={2}
                                         >
                                             2025-06-02
                                         </th>
                                     </tr>
-                                    <tr className="h-10 border-b border-orange-100 bg-[#EBCFB2]/30">
-                                        <th className="px-2 py-2 text-center border-l border-orange-100">
+                                    <tr className="h-10 border-b border-border bg-[#EBCFB2]/30">
+                                        <th className="px-2 py-2 text-center border-l border-border">
                                             in
                                         </th>
                                         <th className="px-2 py-2 text-center">out</th>
-                                        <th className="px-2 py-2 text-center border-l border-orange-100">
+                                        <th className="px-2 py-2 text-center border-l border-border">
                                             in
                                         </th>
                                         <th className="px-2 py-2 text-center">out</th>
@@ -570,7 +570,7 @@ export default function DailyOperations() {
                                     {filteredDailyRecords.map((item) => (
                                         <tr
                                             key={item.id}
-                                            className="hover:bg-orange-50/30 transition-colors h-14 group"
+                                            className="hover:bg-primary/5 transition-colors h-14 group"
                                         >
                                             <td className="px-4 py-3 font-medium text-foreground">
                                                 {item.name}
@@ -625,7 +625,7 @@ export default function DailyOperations() {
                         {activeTab === "record" && (
                             <table className="w-full text-left border-collapse">
                                 <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10 text-sm">
-                                    <tr className="h-12 border-b border-orange-100">
+                                    <tr className="h-12 border-b border-border">
                                         <th className="px-6 py-3 w-[10%]">รหัสพนักงาน</th>
                                         <th className="px-6 py-3 w-[15%]">ชื่อ-นามสกุล</th>
                                         <th className="px-6 py-3 w-[15%]">แผนก</th>
@@ -640,7 +640,7 @@ export default function DailyOperations() {
                                     {filteredTimeRecords.map((item) => (
                                         <tr
                                             key={item.id}
-                                            className="hover:bg-orange-50/30 transition-colors h-14 group"
+                                            className="hover:bg-primary/5 transition-colors h-14 group"
                                         >
                                             <td className="px-6 py-3 text-muted-foreground font-mono">
                                                 {item.employeeId}
@@ -664,7 +664,7 @@ export default function DailyOperations() {
                                                 {item.probationPassDate}
                                             </td>
                                             <td className="px-6 py-3 text-center">
-                                                <span className="text-orange-600 font-medium">
+                                                <span className="text-primary font-medium">
                                                     {item.conditionStatus}
                                                 </span>
                                             </td>
@@ -709,7 +709,7 @@ export default function DailyOperations() {
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="h-8 w-8 text-muted-foreground/70 hover:text-orange-600 disabled:opacity-50"
+                                    className="h-8 w-8 text-muted-foreground/70 hover:text-primary disabled:opacity-50"
                                     disabled
                                 >
                                     <ChevronLeft className="h-4 w-4" />
@@ -717,19 +717,19 @@ export default function DailyOperations() {
                                 <div className="flex items-center gap-1">
                                     <Button
                                         variant="default"
-                                        className="h-8 w-8 bg-[#C2410C] hover:bg-[#9A3412] text-white p-0 text-xs rounded-md shadow-sm"
+                                        className="h-8 w-8 bg-primary hover:bg-primary/90 text-white p-0 text-xs rounded-md shadow-sm"
                                     >
                                         1
                                     </Button>
                                     <Button
                                         variant="ghost"
-                                        className="h-8 w-8 text-muted-foreground hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md"
+                                        className="h-8 w-8 text-muted-foreground hover:bg-primary/5 hover:text-primary p-0 text-xs rounded-md"
                                     >
                                         2
                                     </Button>
                                     <Button
                                         variant="ghost"
-                                        className="h-8 w-8 text-muted-foreground hover:bg-orange-50 hover:text-orange-600 p-0 text-xs rounded-md"
+                                        className="h-8 w-8 text-muted-foreground hover:bg-primary/5 hover:text-primary p-0 text-xs rounded-md"
                                     >
                                         3
                                     </Button>
@@ -737,7 +737,7 @@ export default function DailyOperations() {
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="h-8 w-8 text-orange-600 hover:bg-orange-50"
+                                    className="h-8 w-8 text-primary hover:bg-primary/5"
                                 >
                                     <ChevronRight className="h-4 w-4" />
                                 </Button>

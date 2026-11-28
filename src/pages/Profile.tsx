@@ -142,16 +142,16 @@ export default function Profile() {
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
             <User className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-[24px] font-semibold text-foreground">
             {t('myProfile') || 'โปรไฟล์ของฉัน'}
           </h1>
         </div>
 
         {/* Profile Card */}
-        <Card className="border-orange-200/50 shadow-sm bg-gradient-to-br from-white to-orange-50/30">
+        <Card className="border-primary/20/50 shadow-sm bg-gradient-to-br from-white to-primary/5">
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xl text-foreground">
@@ -161,7 +161,7 @@ export default function Profile() {
                 <Button
                   variant="outline"
                   onClick={() => setIsEditing(true)}
-                  className="border-orange-200 text-orange-600 hover:bg-orange-50"
+                  className="border-primary/20 text-primary hover:bg-primary/5"
                 >
                   {t('edit') || 'แก้ไข'}
                 </Button>
@@ -170,20 +170,20 @@ export default function Profile() {
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Profile Image */}
-            <div className="flex flex-col items-center gap-4 pb-6 border-b border-orange-100">
+            <div className="flex flex-col items-center gap-4 pb-6 border-b border-border">
               <div className="relative">
-                <Avatar className="h-24 w-24 border-4 border-orange-200 shadow-lg">
+                <Avatar className="h-24 w-24 border-4 border-primary/20 shadow-lg">
                   <AvatarImage
                     src={profileData?.profileImage || undefined}
                     alt={getDisplayName()}
                     className="object-cover"
                   />
-                  <AvatarFallback className="bg-orange-100 text-orange-600 text-2xl font-bold">
+                  <AvatarFallback className="bg-primary/10 text-primary text-[24px] font-semibold">
                     {getInitials()}
                   </AvatarFallback>
                 </Avatar>
                 {isEditing && (
-                  <label className="absolute bottom-0 right-0 p-2 bg-orange-600 text-white rounded-full cursor-pointer hover:bg-orange-700 shadow-lg transition-colors">
+                  <label className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full cursor-pointer hover:bg-primary/90 shadow-lg transition-colors">
                     <Camera className="h-4 w-4" />
                     <input
                       type="file"
@@ -338,7 +338,7 @@ export default function Profile() {
 
             {/* Action Buttons */}
             {isEditing && (
-              <div className="flex justify-end gap-3 pt-4 border-t border-orange-100">
+              <div className="flex justify-end gap-3 pt-4 border-t border-border">
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -363,7 +363,7 @@ export default function Profile() {
                 <Button
                   onClick={handleSave}
                   disabled={updateProfileMutation.isPending}
-                  className="bg-[#C2410C] hover:bg-[#9A3412] text-white"
+                  className="bg-primary hover:bg-primary/90 text-white"
                 >
                   <Save className="h-4 w-4 mr-2" />
                   {updateProfileMutation.isPending

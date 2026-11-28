@@ -20,10 +20,10 @@ export default function PrivacyPolicy() {
       <div className="max-w-[1200px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
             <Settings className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-[24px] font-semibold text-foreground">
             ตั้งค่า <span className="text-muted-foreground/70 mx-2">/</span>{" "}
             ตั้งค่านโยบายข้อมูลส่วนตัว
           </h1>
@@ -67,7 +67,7 @@ export default function PrivacyPolicy() {
                 <textarea
                   value={policyContent}
                   onChange={(e) => setPolicyContent(e.target.value)}
-                  className="w-full min-h-[400px] p-4 border border-border rounded-lg bg-white focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-y"
+                  className="w-full min-h-[400px] p-4 border border-border rounded-lg bg-white focus:ring-2 focus:ring-primary focus:border-transparent resize-y"
                   placeholder="กรอกเนื้อหานโยบาย..."
                 />
               ) : (

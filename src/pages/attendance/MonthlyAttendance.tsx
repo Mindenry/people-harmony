@@ -279,11 +279,11 @@ export default function MonthlyAttendance() {
                 {/* Page Header */}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="p-2.5 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-md">
+                        <div className="p-2.5 bg-gradient-to-br from-primary to-primary rounded-xl shadow-md">
                             <BarChart3 className="h-6 w-6 text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-bold text-foreground">สรุปข้อมูลรายเดือน</h1>
+                            <h1 className="text-[24px] font-semibold text-foreground">สรุปข้อมูลรายเดือน</h1>
                             <p className="text-sm text-muted-foreground">ดูสรุปการลงเวลาของพนักงานแยกตามเดือน</p>
                         </div>
                     </div>
@@ -305,13 +305,13 @@ export default function MonthlyAttendance() {
                                 variant="outline"
                                 size="icon"
                                 onClick={goToPreviousMonth}
-                                className="h-10 w-10 hover:bg-orange-50"
+                                className="h-10 w-10 hover:bg-primary/5"
                             >
                                 <ChevronLeft className="h-4 w-4" />
                             </Button>
 
-                            <div className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-50 to-orange-100/50 rounded-lg border border-orange-200">
-                                <Calendar className="h-5 w-5 text-orange-600" />
+                            <div className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary/5 to-primary/10/50 rounded-lg border border-primary/20">
+                                <Calendar className="h-5 w-5 text-primary" />
                                 <span className="font-semibold text-foreground min-w-[180px] text-center">
                                     {displayMonthYear()}
                                 </span>
@@ -321,7 +321,7 @@ export default function MonthlyAttendance() {
                                 variant="outline"
                                 size="icon"
                                 onClick={goToNextMonth}
-                                className="h-10 w-10 hover:bg-orange-50"
+                                className="h-10 w-10 hover:bg-primary/5"
                             >
                                 <ChevronRight className="h-4 w-4" />
                             </Button>
@@ -439,7 +439,7 @@ export default function MonthlyAttendance() {
                     {/* Header */}
                     <div className="p-4 border-b border-border flex items-center justify-between">
                         <h2 className="font-semibold text-foreground flex items-center gap-2">
-                            <FileText className="h-5 w-5 text-orange-600" />
+                            <FileText className="h-5 w-5 text-primary" />
                             รายงานสรุปรายบุคคล
                         </h2>
                         <div className="flex gap-2">
@@ -465,8 +465,8 @@ export default function MonthlyAttendance() {
                     {/* Table */}
                     {isLoading ? (
                         <div className="p-16 text-center text-muted-foreground">
-                            <div className="inline-flex items-center justify-center w-12 h-12 bg-orange-100 rounded-full mb-4">
-                                <Clock className="h-6 w-6 animate-spin text-orange-600" />
+                            <div className="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mb-4">
+                                <Clock className="h-6 w-6 animate-spin text-primary" />
                             </div>
                             <p className="font-medium">กำลังโหลดข้อมูล...</p>
                         </div>
@@ -500,7 +500,7 @@ export default function MonthlyAttendance() {
                                         </tr>
                                     ) : (
                                         employeeSummaries.map((emp, index) => (
-                                            <tr key={emp.userId} className="hover:bg-orange-50/40 transition-colors">
+                                            <tr key={emp.userId} className="hover:bg-primary/5 transition-colors">
                                                 <td className="px-4 py-3.5 text-sm text-muted-foreground">{index + 1}</td>
                                                 <td className="px-4 py-3.5 text-sm font-mono text-muted-foreground">{emp.employeeId}</td>
                                                 <td className="px-4 py-3.5">
@@ -542,7 +542,7 @@ export default function MonthlyAttendance() {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-8 w-8 text-muted-foreground hover:text-orange-600 hover:bg-orange-50"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/5"
                                                         onClick={() => handleViewDetail(emp)}
                                                     >
                                                         <Eye className="h-4 w-4" />
@@ -558,14 +558,14 @@ export default function MonthlyAttendance() {
                 </div>
 
                 {/* Info Box */}
-                <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+                <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
                     <div className="flex items-start gap-3">
-                        <div className="p-2 bg-orange-100 rounded-lg shrink-0">
-                            <BarChart3 className="h-5 w-5 text-orange-600" />
+                        <div className="p-2 bg-primary/10 rounded-lg shrink-0">
+                            <BarChart3 className="h-5 w-5 text-primary" />
                         </div>
                         <div>
-                            <h3 className="font-semibold text-orange-800">เกี่ยวกับรายงาน</h3>
-                            <p className="text-sm text-orange-700 mt-1">
+                            <h3 className="font-semibold text-primary">เกี่ยวกับรายงาน</h3>
+                            <p className="text-sm text-primary mt-1">
                                 รายงานนี้สรุปข้อมูลการลงเวลาของพนักงานทั้งหมดในเดือนที่เลือก
                                 โดยคำนวณจากวันทำงาน (ไม่รวมเสาร์-อาทิตย์) สามารถกดปุ่ม "ดู" เพื่อดูรายละเอียดของแต่ละคน
                             </p>
@@ -578,7 +578,7 @@ export default function MonthlyAttendance() {
             <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-orange-600">
+                        <DialogTitle className="flex items-center gap-2 text-primary">
                             <BarChart3 className="h-5 w-5" />
                             สรุปการลงเวลารายบุคคล
                         </DialogTitle>
@@ -589,8 +589,8 @@ export default function MonthlyAttendance() {
                             {/* Employee Info */}
                             <div className="bg-muted/40 rounded-lg p-4">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                                        <span className="text-lg font-bold text-orange-600">
+                                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                        <span className="text-lg font-bold text-primary">
                                             {selectedEmployee.name.charAt(0)}
                                         </span>
                                     </div>
@@ -609,22 +609,22 @@ export default function MonthlyAttendance() {
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
                                     <p className="text-xs text-green-600 mb-1">วันมาทำงาน</p>
-                                    <p className="text-2xl font-bold text-green-700">
+                                    <p className="text-[24px] font-semibold text-green-700">
                                         {selectedEmployee.presentDays}
                                         <span className="text-sm font-normal text-green-500">/{workingDays}</span>
                                     </p>
                                 </div>
                                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center">
                                     <p className="text-xs text-yellow-600 mb-1">วันมาสาย</p>
-                                    <p className="text-2xl font-bold text-yellow-700">{selectedEmployee.lateDays}</p>
+                                    <p className="text-[24px] font-semibold text-yellow-700">{selectedEmployee.lateDays}</p>
                                 </div>
                                 <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-center">
                                     <p className="text-xs text-red-600 mb-1">วันขาด</p>
-                                    <p className="text-2xl font-bold text-red-700">{selectedEmployee.absentDays}</p>
+                                    <p className="text-[24px] font-semibold text-red-700">{selectedEmployee.absentDays}</p>
                                 </div>
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
                                     <p className="text-xs text-blue-600 mb-1">ชั่วโมงรวม</p>
-                                    <p className="text-2xl font-bold text-blue-700">{selectedEmployee.totalHours.toFixed(1)}</p>
+                                    <p className="text-[24px] font-semibold text-blue-700">{selectedEmployee.totalHours.toFixed(1)}</p>
                                 </div>
                             </div>
 
@@ -651,7 +651,7 @@ export default function MonthlyAttendance() {
                             </div>
 
                             <Button
-                                className="w-full bg-orange-600 hover:bg-orange-700"
+                                className="w-full bg-primary hover:bg-primary/90"
                                 onClick={() => setShowDetailDialog(false)}
                             >
                                 ปิด

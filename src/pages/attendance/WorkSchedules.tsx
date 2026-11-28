@@ -168,7 +168,7 @@ export default function WorkSchedules() {
               <Button
                 onClick={addShift}
                 disabled={busy}
-                className="h-11 rounded-lg bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]"
+                className="h-11 rounded-lg bg-primary px-6 text-white shadow-sm hover:bg-primary/90"
               >
                 {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 เพิ่มกะ
@@ -178,7 +178,7 @@ export default function WorkSchedules() {
 
           {loading ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="h-5 w-5 animate-spin text-orange-500" />
+              <Loader2 className="h-5 w-5 animate-spin text-primary" />
             </div>
           ) : (
             <TableShell>
@@ -202,7 +202,7 @@ export default function WorkSchedules() {
                         variant="ghost"
                         onClick={() => removeShift(shift.id)}
                         disabled={busy}
-                        className="h-8 w-8 rounded-full border border-orange-200 text-orange-500 hover:bg-orange-50"
+                        className="h-8 w-8 rounded-full border border-primary/20 text-primary hover:bg-primary/5"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -260,7 +260,7 @@ export default function WorkSchedules() {
               <Button
                 onClick={addGroup}
                 disabled={busy}
-                className="h-11 rounded-lg bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]"
+                className="h-11 rounded-lg bg-primary px-6 text-white shadow-sm hover:bg-primary/90"
               >
                 {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 เพิ่มกลุ่มเวลา
@@ -289,7 +289,7 @@ export default function WorkSchedules() {
                       variant="ghost"
                       onClick={() => removeGroup(group.id)}
                       disabled={busy}
-                      className="h-8 w-8 rounded-full border border-orange-200 text-orange-500 hover:bg-orange-50"
+                      className="h-8 w-8 rounded-full border border-primary/20 text-primary hover:bg-primary/5"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

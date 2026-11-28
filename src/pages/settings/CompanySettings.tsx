@@ -110,7 +110,7 @@ export default function CompanySettings() {
     return (
       <div className="min-h-screen p-6 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
           <p className="text-muted-foreground">
             {t("companySettings.loading") || t("loading")}
           </p>
@@ -124,10 +124,10 @@ export default function CompanySettings() {
       <div className="max-w-[1200px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
             <Building2 className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-[24px] font-semibold text-foreground">
             {t("companySettings.title")}{" "}
             <span className="text-muted-foreground/70 mx-2">/</span>{" "}
             {t("companySettings.subtitle")}
@@ -154,7 +154,7 @@ export default function CompanySettings() {
             {/* Face Verification */}
             <div className="flex items-center justify-between p-4 bg-muted/40 rounded-lg border border-border">
               <div className="flex items-center gap-3">
-                <Shield className="h-5 w-5 text-orange-500" />
+                <Shield className="h-5 w-5 text-primary" />
                 <div>
                   <Label className="text-base font-semibold text-foreground">
                     {t("companySettings.faceVerification")}
@@ -175,7 +175,7 @@ export default function CompanySettings() {
             {/* Location Verification */}
             <div className="flex items-center justify-between p-4 bg-muted/40 rounded-lg border border-border">
               <div className="flex items-center gap-3">
-                <MapPin className="h-5 w-5 text-orange-500" />
+                <MapPin className="h-5 w-5 text-primary" />
                 <div>
                   <Label className="text-base font-semibold text-foreground">
                     {t("companySettings.locationVerification")}
@@ -195,9 +195,9 @@ export default function CompanySettings() {
 
             {/* Location Settings */}
             {formData.locationVerificationEnabled && (
-              <div className="space-y-4 p-4 bg-orange-50/50 rounded-lg border border-orange-200">
+              <div className="space-y-4 p-4 bg-primary/5 rounded-lg border border-primary/20">
                 <div className="flex items-center gap-2 mb-4">
-                  <MapPin className="h-5 w-5 text-orange-600" />
+                  <MapPin className="h-5 w-5 text-primary" />
                   <h3 className="text-lg font-semibold text-foreground">
                     {t("companySettings.locationSectionTitle")}
                   </h3>
@@ -352,7 +352,7 @@ export default function CompanySettings() {
               <Button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-8 py-2.5 text-base font-semibold shadow-md"
+                className="bg-gradient-to-r from-primary to-primary hover:from-primary hover:to-primary text-white px-8 py-2.5 text-base font-semibold shadow-md"
               >
                 {isSaving
                   ? t("companySettings.saving")

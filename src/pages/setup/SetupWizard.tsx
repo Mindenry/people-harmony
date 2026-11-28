@@ -258,7 +258,7 @@ export default function SetupWizard() {
         <Card className="w-full max-w-md rounded-xl border-border shadow-sm">
           <CardHeader>
             <div className="mb-2 flex items-center gap-3">
-              <div className="rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 p-2 shadow-md">
+              <div className="rounded-lg bg-gradient-to-br from-primary to-primary p-2 shadow-md">
                 <Building2 className="h-6 w-6 text-white" />
               </div>
               <CardTitle>สร้างผู้ดูแลระบบคนแรก</CardTitle>
@@ -282,7 +282,7 @@ export default function SetupWizard() {
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button
-              className="h-11 w-full rounded-lg bg-[#C2410C] text-white shadow-sm hover:bg-[#9A3412]"
+              className="h-11 w-full rounded-lg bg-primary text-white shadow-sm hover:bg-primary/90"
               onClick={createAdmin}
               disabled={saving}
             >
@@ -302,11 +302,11 @@ export default function SetupWizard() {
     <div className="min-h-screen py-10">
       <div className="mx-auto w-full max-w-4xl px-6">
         <div className="mb-6 flex items-start gap-3">
-          <div className="rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 p-2 shadow-md">
+          <div className="rounded-lg bg-gradient-to-br from-primary to-primary p-2 shadow-md">
             <Building2 className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">ตั้งค่าระบบครั้งแรก</h1>
+            <h1 className="text-[24px] font-semibold text-foreground">ตั้งค่าระบบครั้งแรก</h1>
             <p className="text-sm text-muted-foreground">
               ใช้เวลาประมาณ 5 นาที ทำให้ครบแล้วระบบพร้อมใช้งานจริง
             </p>
@@ -323,10 +323,10 @@ export default function SetupWizard() {
                 onClick={() => setStep(index)}
                 className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
                   active
-                    ? "border-orange-300 bg-orange-50 text-orange-700 shadow-sm"
+                    ? "border-primary/30 bg-primary/5 text-primary shadow-sm"
                     : done
                     ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "border-border bg-white text-muted-foreground hover:border-orange-200"
+                    : "border-border bg-white text-muted-foreground hover:border-primary/20"
                 }`}
               >
                 {done ? <Check className="h-4 w-4" /> : <item.icon className="h-4 w-4" />}
@@ -509,7 +509,7 @@ export default function SetupWizard() {
             variant="outline"
             onClick={() => setStep((s) => Math.max(0, s - 1))}
             disabled={step === 0}
-            className="h-11 rounded-lg border-orange-300 px-6 text-orange-600 hover:bg-orange-50"
+            className="h-11 rounded-lg border-primary/30 px-6 text-primary hover:bg-primary/5"
           >
             <ChevronLeft className="mr-2 h-4 w-4" />
             ย้อนกลับ
@@ -519,7 +519,7 @@ export default function SetupWizard() {
             <Button
               onClick={finish}
               disabled={saving || !companyName.trim()}
-              className="h-11 rounded-lg bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]"
+              className="h-11 rounded-lg bg-primary px-6 text-white shadow-sm hover:bg-primary/90"
             >
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               เสร็จสิ้นและเริ่มใช้งาน
@@ -527,7 +527,7 @@ export default function SetupWizard() {
           ) : (
             <Button
               onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
-              className="h-11 rounded-lg bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]"
+              className="h-11 rounded-lg bg-primary px-6 text-white shadow-sm hover:bg-primary/90"
             >
               ถัดไป
               <ChevronRight className="ml-2 h-4 w-4" />

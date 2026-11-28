@@ -187,7 +187,7 @@ export default function DocumentCenter() {
     <div className="min-h-screen space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">ศูนย์รวมเอกสาร</h1>
+          <h1 className="text-[24px] font-semibold tracking-tight">ศูนย์รวมเอกสาร</h1>
           <p className="text-muted-foreground">จัดการเอกสารราชการและหนังสือรับรอง</p>
         </div>
         <Button onClick={() => setIsCreateDialogOpen(true)}>

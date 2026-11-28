@@ -228,10 +228,10 @@ export default function AssetManagement() {
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md">
             <Package className="h-6 w-6 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-[24px] font-semibold text-foreground">
             {t('menu.assetManagement')} <span className="text-muted-foreground/70 mx-2">/</span> จัดการทรัพย์สิน
           </h1>
         </div>
@@ -273,13 +273,13 @@ export default function AssetManagement() {
                   <SelectItem value="MAINTENANCE">กำลังซ่อมบำรุง</SelectItem>
                 </SelectContent>
               </Select>
-              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium">
+              <Button className="bg-primary hover:bg-primary/90 text-white h-11 px-6 rounded-lg shadow-sm font-medium">
                 <Download className="h-4 w-4 mr-2" />
                 ดาวน์โหลด
               </Button>
               <Button
                 variant="outline"
-                className="border-orange-300 text-orange-600 hover:bg-orange-50 h-11 px-6 rounded-lg shadow-sm font-medium"
+                className="border-primary/30 text-primary hover:bg-primary/5 h-11 px-6 rounded-lg shadow-sm font-medium"
                 onClick={() => setReturnAlertDialogOpen(true)}
               >
                 <AlertCircle className="h-4 w-4 mr-2" />
@@ -292,7 +292,7 @@ export default function AssetManagement() {
               <div className="flex-1"></div>
               <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium">
+                  <Button className="bg-primary hover:bg-primary/90 text-white h-11 px-6 rounded-lg shadow-sm font-medium">
                     <Plus className="w-4 h-4 mr-2" />
                     เพิ่มทรัพย์สิน
                   </Button>
@@ -347,7 +347,7 @@ export default function AssetManagement() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setDialogOpen(false)}>ยกเลิก</Button>
-                <Button onClick={handleCreateAsset} className="bg-[#C2410C] hover:bg-[#9A3412]">
+                <Button onClick={handleCreateAsset} className="bg-primary hover:bg-primary/90">
                   สร้างทรัพย์สิน
                 </Button>
               </DialogFooter>
@@ -360,7 +360,7 @@ export default function AssetManagement() {
           <div className="flex-1 w-full overflow-auto">
             <table className="w-full text-left border-collapse">
               <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
-                <tr className="h-12 border-b border-orange-100">
+                <tr className="h-12 border-b border-border">
                   <th className="px-6 py-3 w-[5%] text-sm">#</th>
                   <th className="px-6 py-3 w-[25%] text-sm">ทรัพย์สิน</th>
                   <th className="px-6 py-3 w-[12%] text-sm">รหัส</th>
@@ -372,7 +372,7 @@ export default function AssetManagement() {
               </thead>
               <tbody className="divide-y divide-gray-100 bg-white">
                 {paginatedAssets.map((asset, index) => (
-                  <tr key={asset.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
+                  <tr key={asset.id} className="hover:bg-primary/5 transition-colors h-14 group text-sm">
                     <td className="px-6 py-3 text-muted-foreground">
                       {(currentPage - 1) * perPage + index + 1}
                     </td>
@@ -397,7 +397,7 @@ export default function AssetManagement() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-7 px-2 text-muted-foreground hover:text-orange-600 hover:bg-orange-50"
+                                className="h-7 px-2 text-muted-foreground hover:text-primary hover:bg-primary/5"
                                 onClick={() => handlePrintQR(asset)}
                               >
                                 <QrCode className="w-4 h-4" />
@@ -420,7 +420,7 @@ export default function AssetManagement() {
                     <td className="px-6 py-3">
                       {asset.currentAssignment ? (
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white text-xs font-bold">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary flex items-center justify-center text-white text-xs font-bold">
                             {asset.currentAssignment.user.firstName?.charAt(0)}
                           </div>
                           <span className="text-foreground">
@@ -439,7 +439,7 @@ export default function AssetManagement() {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
+                                className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                                 onClick={() => {
                                   setSelectedAsset(asset);
                                   setViewDialogOpen(true);
@@ -480,7 +480,7 @@ export default function AssetManagement() {
                                 <Button
                                   variant="outline"
                                   size="icon"
-                                  className="h-8 w-8 rounded-full border-orange-200 text-orange-600 hover:bg-orange-50"
+                                  className="h-8 w-8 rounded-full border-primary/20 text-primary hover:bg-primary/5"
                                   onClick={() => handleReturn(asset.id)}
                                 >
                                   <ArrowLeftRight className="h-4 w-4" />
@@ -528,7 +528,7 @@ export default function AssetManagement() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground/70 hover:text-orange-600"
+                className="h-8 w-8 text-muted-foreground/70 hover:text-primary"
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               >
@@ -540,8 +540,8 @@ export default function AssetManagement() {
                   variant={currentPage === page ? "default" : "ghost"}
                   className={`h-8 w-8 p-0 text-xs rounded-md ${
                     currentPage === page
-                      ? "bg-[#C2410C] hover:bg-[#9A3412] text-white"
-                      : "text-muted-foreground hover:bg-orange-50"
+                      ? "bg-primary hover:bg-primary/90 text-white"
+                      : "text-muted-foreground hover:bg-primary/5"
                   }`}
                   onClick={() => setCurrentPage(page)}
                 >
@@ -551,7 +551,7 @@ export default function AssetManagement() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-orange-600 hover:bg-orange-50"
+                className="h-8 w-8 text-primary hover:bg-primary/5"
                 disabled={currentPage === totalPages || totalPages === 0}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -571,7 +571,7 @@ export default function AssetManagement() {
           {selectedAsset && (
             <div className="space-y-4 py-4">
               <div className="flex items-center gap-4">
-                <div className="p-4 rounded-lg bg-orange-100">
+                <div className="p-4 rounded-lg bg-primary/10">
                   {getCategoryIcon(selectedAsset.category)}
                 </div>
                 <div>
@@ -673,13 +673,13 @@ export default function AssetManagement() {
       <Dialog open={returnAlertDialogOpen} onOpenChange={setReturnAlertDialogOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-orange-600">
+            <DialogTitle className="flex items-center gap-2 text-primary">
               <AlertCircle className="h-5 w-5" />
               แจ้งเตือน: ต้องคืนทรัพย์สิน
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
               <p className="text-sm text-foreground mb-3">
                 พนักงานที่ลาออกต้องคืนทรัพย์สินต่อไปนี้ก่อนวันสุดท้าย:
               </p>
@@ -700,7 +700,7 @@ export default function AssetManagement() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setReturnAlertDialogOpen(false)}>ปิด</Button>
-            <Button className="bg-orange-600 hover:bg-orange-700">
+            <Button className="bg-primary hover:bg-primary/90">
               <CheckCircle2 className="h-4 w-4 mr-2" />
               ตรวจสอบทั้งหมด
             </Button>
@@ -727,7 +727,7 @@ export default function AssetManagement() {
                     className="w-full justify-start h-12"
                     onClick={() => handleAssign(selectedAsset.id, emp.id)}
                   >
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white text-xs font-bold mr-3">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary flex items-center justify-center text-white text-xs font-bold mr-3">
                       {emp.firstName?.charAt(0)}{emp.lastName?.charAt(0)}
                     </div>
                     {emp.firstName} {emp.lastName} ({emp.employeeId})

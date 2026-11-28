@@ -5,109 +5,118 @@
 @tailwind utilities;
 
 /* ============================================================
-   TakoHR — design system
-   Direction: exact, quiet, institutional.
-   Warm paper ramp, ink text, one ember accent, hairline borders.
+   TakoHR design system
+   Direction: Obsidian / Electric Indigo
+   Deep graphite navigation, cool light canvas, indigo accents,
+   precise borders, restrained elevation, tabular numerals.
    ============================================================ */
 
 @layer base {
   :root {
-    --background: 38 30% 96%;          /* paper #f7f4ee */
-    --foreground: 30 14% 11%;          /* ink  #1f1b16 */
+    --background: 228 33% 97%;
+    --foreground: 228 27% 13%;
 
     --card: 0 0% 100%;
-    --card-foreground: 30 14% 11%;
+    --card-foreground: 228 27% 13%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 30 14% 11%;
+    --popover-foreground: 228 27% 13%;
 
-    --primary: 21 90% 41%;             /* ember #c2410c */
+    --primary: 243 100% 68%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 36 22% 91%;           /* raised #efe9df */
-    --secondary-foreground: 30 14% 11%;
+    --secondary: 228 25% 96%;
+    --secondary-foreground: 228 27% 13%;
 
-    --muted: 36 22% 93%;
-    --muted-foreground: 30 9% 36%;     /* #5e554a */
+    --muted: 228 22% 96%;
+    --muted-foreground: 220 9% 46%;
 
-    --accent: 36 24% 92%;
-    --accent-foreground: 21 90% 33%;
+    --accent: 243 100% 97%;
+    --accent-foreground: 243 75% 58%;
 
-    --destructive: 0 72% 45%;
+    --destructive: 356 70% 64%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 72% 30%;
+    --success: 168 81% 37%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 32 90% 42%;
-    --warning-foreground: 0 0% 100%;
+    --warning: 36 79% 57%;
+    --warning-foreground: 30 60% 12%;
 
-    --info: 210 55% 40%;
+    --info: 205 79% 57%;
     --info-foreground: 0 0% 100%;
 
-    --border: 32 12% 86%;
-    --input: 32 12% 86%;
-    --ring: 21 90% 41%;
+    --border: 225 23% 92%;
+    --input: 225 23% 92%;
+    --ring: 243 100% 68%;
 
     --radius: 0.625rem;
 
-    /* Sidebar: same paper ramp, one step lighter */
-    --sidebar-background: 38 30% 97%;
-    --sidebar-foreground: 30 14% 22%;
-    --sidebar-primary: 21 90% 41%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 36 24% 91%;
-    --sidebar-accent-foreground: 30 14% 12%;
-    --sidebar-border: 32 12% 88%;
-    --sidebar-ring: 21 90% 41%;
-    --sidebar-muted: 30 8% 42%;
+    --shadow-xs: 0 1px 2px rgba(23, 26, 43, 0.04);
+    --shadow-sm: 0 1px 3px rgba(23, 26, 43, 0.06), 0 1px 2px rgba(23, 26, 43, 0.04);
+    --shadow-md: 0 8px 24px -12px rgba(23, 26, 43, 0.18);
 
-    /* Charts: one ember lead, the rest neutral steps */
-    --chart-1: 21 90% 45%;
-    --chart-2: 30 12% 38%;
-    --chart-3: 36 18% 62%;
-    --chart-4: 142 45% 36%;
-    --chart-5: 210 45% 45%;
-    --chart-6: 32 20% 75%;
+    /* Graphite navigation */
+    --sidebar-background: 224 44% 8%;
+    --sidebar-foreground: 220 20% 92%;
+    --sidebar-primary: 243 100% 68%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 226 35% 14%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 225 28% 16%;
+    --sidebar-ring: 243 100% 68%;
+    --sidebar-muted: 220 12% 62%;
+
+    --chart-1: 243 100% 68%;
+    --chart-2: 168 81% 37%;
+    --chart-3: 205 79% 57%;
+    --chart-4: 36 79% 57%;
+    --chart-5: 356 70% 64%;
+    --chart-6: 225 15% 62%;
   }
 
   .dark {
-    --background: 30 10% 8%;
-    --foreground: 36 20% 94%;
+    --background: 225 40% 6%;
+    --foreground: 220 20% 94%;
 
-    --card: 30 10% 11%;
-    --card-foreground: 36 20% 94%;
+    --card: 225 32% 9%;
+    --card-foreground: 220 20% 94%;
 
-    --popover: 30 10% 11%;
-    --popover-foreground: 36 20% 94%;
+    --popover: 225 32% 9%;
+    --popover-foreground: 220 20% 94%;
 
-    --primary: 21 88% 52%;
-    --primary-foreground: 30 10% 8%;
+    --primary: 243 100% 74%;
+    --primary-foreground: 225 40% 6%;
 
-    --secondary: 30 8% 17%;
-    --secondary-foreground: 36 20% 94%;
+    --secondary: 225 25% 13%;
+    --secondary-foreground: 220 20% 94%;
 
-    --muted: 30 8% 17%;
-    --muted-foreground: 32 10% 66%;
+    --muted: 225 25% 13%;
+    --muted-foreground: 220 12% 66%;
 
-    --accent: 30 8% 20%;
-    --accent-foreground: 21 88% 65%;
+    --accent: 225 28% 16%;
+    --accent-foreground: 243 100% 82%;
 
-    --destructive: 0 62% 42%;
+    --destructive: 356 65% 56%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 8% 20%;
-    --input: 30 8% 20%;
-    --ring: 21 88% 52%;
+    --success: 168 70% 44%;
+    --success-foreground: 225 40% 6%;
 
-    --sidebar-background: 30 10% 7%;
-    --sidebar-foreground: 36 20% 90%;
-    --sidebar-primary: 21 88% 52%;
-    --sidebar-primary-foreground: 30 10% 8%;
-    --sidebar-accent: 30 8% 14%;
-    --sidebar-accent-foreground: 36 20% 94%;
-    --sidebar-border: 30 8% 16%;
-    --sidebar-ring: 21 88% 52%;
+    --warning: 36 79% 60%;
+    --warning-foreground: 30 60% 10%;
+
+    --info: 205 79% 62%;
+    --info-foreground: 225 40% 6%;
+
+    --border: 225 25% 17%;
+    --input: 225 25% 17%;
+    --ring: 243 100% 74%;
+
+    --sidebar-background: 225 45% 5%;
+    --sidebar-foreground: 220 20% 92%;
+    --sidebar-border: 225 28% 14%;
+    --sidebar-muted: 220 12% 60%;
   }
 }
 
@@ -124,24 +133,28 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'IBM Plex Sans Thai', 'IBM Plex Sans', system-ui, sans-serif;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.6;
     letter-spacing: 0;
+    font-feature-settings: 'ss01' 1;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
 
-  /* คีย์บอร์ดต้องเห็นตำแหน่งโฟกัสชัดเจน */
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
+  }
+
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    outline: 3px solid hsl(var(--primary) / 0.45);
+    outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
   }
 
@@ -156,9 +169,22 @@
     }
   }
 
-  /* ตัวเลขทุกที่ในระบบใช้ความกว้างเท่ากัน */
   table, .tabular {
     font-variant-numeric: tabular-nums;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
 }
 
@@ -184,73 +210,75 @@
   }
 
   .data-table th {
-    @apply border-b border-border bg-transparent px-4 py-3.5 text-left text-[13px] font-medium text-muted-foreground;
+    @apply border-b border-border bg-transparent px-4 py-3 text-left text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground;
   }
 
   .data-table td {
-    @apply border-b border-border/60 px-4 py-3.5;
+    @apply border-b border-border/70 px-4 py-3.5;
   }
 
   .data-table tr:hover td {
-    @apply bg-muted/40;
+    @apply bg-muted/50;
   }
 
-  .widget-card {
-    @apply rounded-xl border border-border bg-card p-5;
+  .surface {
+    @apply rounded-xl border border-border bg-card;
+    box-shadow: var(--shadow-xs);
   }
 
-  .widget-card-header {
-    @apply mb-4 flex items-center justify-between;
-  }
-
-  .widget-card-title {
-    @apply text-xs font-medium text-muted-foreground;
-  }
-
-  .widget-card-value {
-    @apply text-2xl font-semibold text-foreground tabular;
-  }
-
-  .stat-card {
-    @apply flex items-center gap-4 rounded-xl border border-border bg-card p-4;
-  }
-
-  .stat-card-icon {
-    @apply flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground;
-  }
-
-  .page-header {
-    @apply mb-6 flex flex-col gap-1;
+  .surface-raised {
+    @apply rounded-xl border border-border bg-card;
+    box-shadow: var(--shadow-sm);
   }
 
   .page-title {
-    @apply text-xl font-semibold text-foreground;
+    @apply text-[22px] font-semibold leading-tight text-foreground;
   }
 
   .page-subtitle {
     @apply text-sm text-muted-foreground;
   }
 
+  .stat-card {
+    @apply flex items-center gap-4 rounded-xl border border-border bg-card p-4;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .stat-card-icon {
+    @apply flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground;
+  }
+
   .action-bar {
     @apply mb-4 flex flex-wrap items-center gap-2;
+  }
+
+  .field-label {
+    @apply text-[13px] font-medium text-foreground;
+  }
+
+  .field-help {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .nav-section-label {
+    @apply px-2 text-[10px] font-medium uppercase tracking-[0.16em] text-sidebar-muted/70;
   }
 }
 
 /* ============================================================
-   Normalization for the app shell
+   Legacy page normalisation
+   Pages built before the design system keep working while their
+   surfaces inherit the new tokens.
    ============================================================ */
 
-/* หน้าเพจอยู่ใน <main class="px-6 py-5"> แล้ว — ไม่ต้องมี padding/min-height ซ้ำ */
 main > .min-h-screen {
-  min-height: calc(100vh - 7rem);
+  min-height: calc(100vh - 8rem);
   padding: 0;
-  /* ยกเลิกพื้นหลังไล่สีแบบเดิม ใช้สีกระดาษจาก body แทน */
   background-image: none;
 }
 
-/* หัวตารางแบบเดิม (beige) ถูกยกเลิก — ใช้ hairline ของระบบ */
-main thead.bg-\[\#EBCFB2\]\/50,
-main thead {
+main thead,
+main thead.bg-\[\#EBCFB2\]\/50 {
   background-color: transparent;
 }
 
@@ -258,57 +286,68 @@ main thead th {
   color: hsl(var(--muted-foreground));
   font-weight: 500;
   font-size: 12px;
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
 }
 
-/* การ์ดเดิมที่ใช้ shadow หนัก ๆ ให้แบนลง */
-main .shadow-sm,
-main .shadow-md,
-main .shadow-lg {
-  box-shadow: none;
-}
-
-/* ============================================================
-   Accent discipline
-   หน้าดั้งเดิมใช้สีส้ม/เขียวกับทุกอย่าง — เหลือไว้เฉพาะจุดที่ควรเน้น
-   ============================================================ */
+/* Old warm accents become neutral or indigo. */
 main .text-orange-600,
 main .text-orange-500,
 main .text-orange-700,
+main .text-amber-600,
 main .text-emerald-600,
 main .text-green-600 {
-  color: hsl(var(--muted-foreground));
+  color: hsl(var(--primary));
 }
 
 main .bg-orange-50,
+main .bg-orange-50\/50,
 main .bg-orange-100,
+main .bg-amber-50,
 main .bg-emerald-50,
 main .bg-emerald-100,
 main .bg-green-50,
 main .bg-green-100,
-main .bg-purple-100,
-main .bg-blue-100,
-main .bg-red-100 {
+main .bg-red-50,
+main .bg-yellow-50 {
   background-color: hsl(var(--muted));
 }
 
 main .border-orange-100,
 main .border-orange-200,
+main .border-amber-200,
 main .border-emerald-100,
 main .border-emerald-200 {
   border-color: hsl(var(--border));
 }
 
-main .from-orange-50\/50,
-main .from-orange-50\/30,
-main .to-white {
-  --tw-gradient-from: transparent;
-  --tw-gradient-to: transparent;
-}
-
-/* เก็บเฉพาะ hover ของแถว/การ์ดให้อยู่ในโทนหิน */
 main .hover\:bg-orange-50:hover,
 main .hover\:bg-orange-100:hover {
   background-color: hsl(var(--muted));
 }
 
+/* Legacy gradient blocks lose their gradient and take the brand colour. */
+main [class*='bg-gradient-to'] {
+  background-image: none !important;
+}
+main [class*='bg-gradient-to'][class*='from-orange'],
+main [class*='bg-gradient-to'][class*='from-amber'] {
+  background-color: hsl(var(--primary)) !important;
+}
+main [class*='bg-gradient-to'][class*='from-gray'],
+main [class*='bg-gradient-to'][class*='from-emerald'] {
+  background-color: hsl(var(--secondary)) !important;
+}
+
+/* Softer legacy shadows; the system uses one elevation level. */
+main .shadow-sm {
+  box-shadow: var(--shadow-xs);
+}
+main .shadow-md,
+main .shadow-lg {
+  box-shadow: var(--shadow-sm);
+}
+
+/* Legacy table rows */
+main tbody.bg-white {
+  background-color: transparent;
+}

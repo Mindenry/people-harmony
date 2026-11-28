@@ -40,8 +40,8 @@ export default function LeaveHistory() {
         <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1600px] mx-auto space-y-6">
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md"><History className="h-6 w-6 text-white" /></div>
-                    <h1 className="text-2xl font-bold text-foreground">{t("menu.leaveManagement")} <span className="text-muted-foreground/70 mx-2">/</span> {t("menu.leaveHistory")}</h1>
+                    <div className="p-2 bg-gradient-to-br from-primary to-primary rounded-lg shadow-md"><History className="h-6 w-6 text-white" /></div>
+                    <h1 className="text-[24px] font-semibold text-foreground">{t("menu.leaveManagement")} <span className="text-muted-foreground/70 mx-2">/</span> {t("menu.leaveHistory")}</h1>
                 </div>
 
                 <div className="bg-white rounded-xl shadow-sm border border-border overflow-hidden min-h-[600px] flex flex-col">
@@ -55,14 +55,14 @@ export default function LeaveHistory() {
                                 <SelectTrigger className="w-[180px] h-11 border-border"><SelectValue placeholder={t('leaveHistory.allStatus')} /></SelectTrigger>
                                 <SelectContent><SelectItem value="all">{t('leaveHistory.allStatus')}</SelectItem><SelectItem value="Approved">{t('leaveHistory.status.approved')}</SelectItem><SelectItem value="Rejected">{t('leaveHistory.status.rejected')}</SelectItem></SelectContent>
                             </Select>
-                            <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white h-11 px-6 rounded-lg shadow-sm font-medium"><Download className="h-4 w-4 mr-2" />{t('leaveHistory.downloadButton')}</Button>
+                            <Button className="bg-primary hover:bg-primary/90 text-white h-11 px-6 rounded-lg shadow-sm font-medium"><Download className="h-4 w-4 mr-2" />{t('leaveHistory.downloadButton')}</Button>
                         </div>
                     </div>
 
                     <div className="flex-1 w-full overflow-auto">
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
-                                <tr className="h-12 border-b border-orange-100">
+                                <tr className="h-12 border-b border-border">
                                     <th className="px-6 py-3 w-[5%] text-sm">#</th>
                                     <th className="px-6 py-3 w-[18%] text-sm">{t('leaveHistory.table.employeeName')}</th>
                                     <th className="px-6 py-3 w-[12%] text-sm">{t('leaveHistory.table.leaveType')}</th>
@@ -75,7 +75,7 @@ export default function LeaveHistory() {
                             </thead>
                             <tbody className="divide-y divide-gray-100 bg-white">
                                 {paginatedRequests.map((item, index) => (
-                                    <tr key={item.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
+                                    <tr key={item.id} className="hover:bg-primary/5 transition-colors h-14 group text-sm">
                                         <td className="px-6 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
                                         <td className="px-6 py-3 font-medium text-foreground">{item.employeeName}</td>
                                         <td className="px-6 py-3 text-muted-foreground">{item.type}</td>
@@ -103,8 +103,8 @@ export default function LeaveHistory() {
                         </div>
                         <div className="flex items-center gap-1">
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/70" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}><ChevronLeft className="h-4 w-4" /></Button>
-                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-[#C2410C] hover:bg-[#9A3412] text-white" : "text-muted-foreground hover:bg-orange-50"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-600" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
+                            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((page) => (<Button key={page} variant={currentPage === page ? "default" : "ghost"} className={`h-8 w-8 p-0 text-xs rounded-md ${currentPage === page ? "bg-primary hover:bg-primary/90 text-white" : "text-muted-foreground hover:bg-primary/5"}`} onClick={() => setCurrentPage(page)}>{page}</Button>))}
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}><ChevronRight className="h-4 w-4" /></Button>
                         </div>
                     </div>
                 </div>
