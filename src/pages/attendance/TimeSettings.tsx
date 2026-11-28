@@ -318,7 +318,7 @@ export default function TimeSettings() {
                     {/* Pagination */}
                     <div className="p-4 border-t border-border flex items-center justify-between bg-white">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <span>แสดงผลทีละ</span>
+                            <span>แสดงหน้าละ</span>
                             <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
                                 <SelectTrigger className="w-[70px] h-8 border-border">
                                     <SelectValue />

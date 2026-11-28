@@ -11,7 +11,7 @@ import { useData, LeaveRequest as LeaveRequestType } from "@/contexts/DataContex
 import { useTranslation } from "react-i18next";
 
 export default function LeaveRequest() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { leaveRequests, leaveTypes, employees, addLeaveRequest, updateLeaveStatus } = useData();
     const [searchTerm, setSearchTerm] = useState("");
     const [itemsPerPage, setItemsPerPage] = useState("10");
@@ -42,6 +42,31 @@ export default function LeaveRequest() {
         return <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-700 rounded">{t('leaveRequest.status.pending')}</span>;
     };
 
+    const leaveTypeLabel = (type: string) => {
+        if (i18n.language !== 'th') return type;
+        const labels: Record<string, string> = {
+            'Annual Leave': 'ลาพักร้อน',
+            'Vacation Leave': 'ลาพักร้อน',
+            'Sick Leave': 'ลาป่วย',
+            'Personal Leave': 'ลากิจ',
+            'Business Leave': 'ลากิจ',
+            'Maternity Leave': 'ลาคลอด',
+            'Holiday Leave': 'ลาพักร้อน',
+        };
+        return labels[type] || type;
+    };
+
+    const formatDate = (value: string) => {
+        if (!value) return '-';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return value;
+        return date.toLocaleDateString(i18n.language === 'th' ? 'th-TH' : 'en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+        });
+    };
+
 
 
 
@@ -54,9 +79,11 @@ export default function LeaveRequest() {
     return (
         <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
             <div className="max-w-[1600px] mx-auto space-y-6">
-                <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md"><ClipboardList className="h-6 w-6 text-white" /></div>
-                    <h1 className="text-2xl font-bold text-foreground">{t("menu.leaveManagement")} <span className="text-muted-foreground/70 mx-2">/</span> {t("menu.leaveRequest")}</h1>
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
+                    <div>
+                        <h1 className="text-[22px] font-semibold text-foreground">{t("menu.leaveRequest")}</h1>
+                        <p className="mt-1 text-sm text-muted-foreground">ตรวจสอบและอนุมัติคำขอลาของพนักงาน</p>
+                    </div>
                     {pendingCount > 0 && <span className="px-3 py-1 text-sm font-medium bg-orange-100 text-orange-700 rounded-full">{t('leaveRequest.pendingCount', { count: pendingCount })}</span>}
                 </div>
 
@@ -80,33 +107,33 @@ export default function LeaveRequest() {
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-transparent text-foreground font-semibold sticky top-0 z-10">
                                 <tr className="h-12 border-b border-orange-100">
-                                    <th className="px-6 py-3 w-[5%] text-sm">#</th>
-                                    <th className="px-6 py-3 w-[18%] text-sm">{t('leaveRequest.table.employeeName')}</th>
-                                    <th className="px-6 py-3 w-[12%] text-sm">{t('leaveRequest.table.leaveType')}</th>
-                                    <th className="px-6 py-3 w-[12%] text-sm">{t('leaveRequest.table.startDate')}</th>
-                                    <th className="px-6 py-3 w-[12%] text-sm">{t('leaveRequest.table.endDate')}</th>
-                                    <th className="px-6 py-3 w-[8%] text-sm">{t('leaveRequest.table.days')}</th>
-                                    <th className="px-6 py-3 w-[13%] text-sm">{t('leaveRequest.table.status')}</th>
-                                    <th className="px-6 py-3 w-[20%] text-sm text-center">{t('leaveRequest.table.actions')}</th>
+                                    <th className="px-4 py-3 w-[5%] text-sm">#</th>
+                                    <th className="px-4 py-3 w-[18%] text-sm">{t('leaveRequest.table.employeeName')}</th>
+                                    <th className="px-4 py-3 w-[12%] text-sm">{t('leaveRequest.table.leaveType')}</th>
+                                    <th className="px-4 py-3 w-[12%] text-sm">{t('leaveRequest.table.startDate')}</th>
+                                    <th className="px-4 py-3 w-[12%] text-sm">{t('leaveRequest.table.endDate')}</th>
+                                    <th className="px-4 py-3 w-[8%] text-sm">{t('leaveRequest.table.days')}</th>
+                                    <th className="px-4 py-3 w-[13%] text-sm">{t('leaveRequest.table.status')}</th>
+                                    <th className="px-4 py-3 w-[20%] text-sm text-center">{t('leaveRequest.table.actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 bg-white">
                                 {paginatedRequests.map((item, index) => (
                                     <tr key={item.id} className="hover:bg-orange-50/30 transition-colors h-14 group text-sm">
-                                        <td className="px-6 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
-                                        <td className="px-6 py-3 font-medium text-foreground">{item.employeeName}</td>
-                                        <td className="px-6 py-3 text-muted-foreground">{item.type}</td>
-                                        <td className="px-6 py-3 text-muted-foreground">{item.startDate}</td>
-                                        <td className="px-6 py-3 text-muted-foreground">{item.endDate}</td>
-                                        <td className="px-6 py-3 text-muted-foreground">{item.days} {t('leaveRequest.dialog.daysUnit')}</td>
-                                        <td className="px-6 py-3">{getStatusBadge(item.status)}</td>
-                                        <td className="px-6 py-3">
+                                        <td className="px-4 py-3 text-muted-foreground">{(currentPage - 1) * perPage + index + 1}</td>
+                                        <td className="px-4 py-3 font-medium text-foreground">{item.employeeName}</td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{leaveTypeLabel(item.type)}</td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{formatDate(item.startDate)}</td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{formatDate(item.endDate)}</td>
+                                        <td className="px-4 py-3 text-muted-foreground">{item.days} {t('leaveRequest.dialog.daysUnit')}</td>
+                                        <td className="px-4 py-3">{getStatusBadge(item.status)}</td>
+                                        <td className="px-4 py-3">
                                             <div className="flex items-center justify-center gap-1">
-                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40" onClick={() => { setSelectedRequest(item); setViewDialogOpen(true); }}><Eye className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent></Tooltip></TooltipProvider>
+                                                <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={t('leaveRequest.actions.view')} className="h-10 w-10 rounded-full border-border text-muted-foreground hover:bg-muted/40" onClick={() => { setSelectedRequest(item); setViewDialogOpen(true); }}><Eye className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.view')}</TooltipContent></Tooltip></TooltipProvider>
                                                 {item.status === "Pending" && (
                                                     <>
-                                                        <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-green-200 text-green-600 hover:bg-green-50" onClick={() => { setSelectedRequest(item); setApproveDialogOpen(true); }}><Check className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.approve')}</TooltipContent></Tooltip></TooltipProvider>
-                                                        <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="h-8 w-8 rounded-full border-red-200 text-red-600 hover:bg-red-50" onClick={() => { setSelectedRequest(item); setRejectDialogOpen(true); }}><X className="h-4 w-4" /></Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.reject')}</TooltipContent></Tooltip></TooltipProvider>
+                                                        <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="sm" className="h-9 gap-1 border-green-200 text-green-700 hover:bg-green-50" onClick={() => { setSelectedRequest(item); setApproveDialogOpen(true); }}><Check className="h-4 w-4" />{t('leaveRequest.actions.approve')}</Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.approve')}</TooltipContent></Tooltip></TooltipProvider>
+                                                        <TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="outline" size="sm" className="h-9 gap-1 border-red-200 text-red-700 hover:bg-red-50" onClick={() => { setSelectedRequest(item); setRejectDialogOpen(true); }}><X className="h-4 w-4" />{t('leaveRequest.actions.reject')}</Button></TooltipTrigger><TooltipContent>{t('leaveRequest.actions.reject')}</TooltipContent></Tooltip></TooltipProvider>
                                                     </>
                                                 )}
                                             </div>

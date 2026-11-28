@@ -157,18 +157,26 @@ export default function ApprovalList() {
 
   const pendingCount = approvals.filter((a) => a.status === "Pending").length;
 
+  const formatDate = (value: string) => {
+    if (!value) return "-";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleDateString("th-TH", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
   return (
     <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
-            <ClipboardList className="h-6 w-6 text-white" />
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
+          <div>
+            <h1 className="text-[22px] font-semibold text-foreground">รายการอนุมัติ</h1>
+            <p className="mt-1 text-sm text-muted-foreground">คำขอที่รอการอนุมัติและประวัติการอนุมัติ</p>
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
-            จัดการการอนุมัติ <span className="text-muted-foreground/70 mx-2">/</span>{" "}
-            ข้อมูลการอนุมัติ
-          </h1>
           {pendingCount > 0 && (
             <span className="px-3 py-1 text-sm font-medium bg-orange-100 text-orange-700 rounded-full">
               {pendingCount} รายการรออนุมัติ
@@ -247,7 +255,7 @@ export default function ApprovalList() {
                         {item.description}
                       </div>
                     </td>
-                    <td className="px-6 py-3 text-muted-foreground">{item.createdAt}</td>
+                    <td className="px-6 py-3 whitespace-nowrap text-muted-foreground">{formatDate(item.createdAt)}</td>
                     <td className="px-6 py-3">{getStatusBadge(item.status)}</td>
                     <td className="px-6 py-3">
                       <div className="flex items-center justify-center gap-1">
@@ -257,7 +265,8 @@ export default function ApprovalList() {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-8 w-8 rounded-full border-border text-muted-foreground hover:bg-muted/40"
+                                aria-label="ดูรายละเอียด"
+                                className="h-10 w-10 rounded-full border-border text-muted-foreground hover:bg-muted/40"
                                 onClick={() => openViewDialog(item)}
                               >
                                 <Eye className="h-4 w-4" />
@@ -274,11 +283,11 @@ export default function ApprovalList() {
                                 <TooltipTrigger asChild>
                                   <Button
                                     variant="outline"
-                                    size="icon"
-                                    className="h-8 w-8 rounded-full border-green-200 text-green-600 hover:bg-green-50"
+                                    size="sm"
+                                    className="h-9 gap-1 border-green-200 text-green-700 hover:bg-green-50"
                                     onClick={() => openApproveDialog(item)}
                                   >
-                                    <Check className="h-4 w-4" />
+                                    <Check className="h-4 w-4" />อนุมัติ
                                   </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>อนุมัติ</TooltipContent>
@@ -290,11 +299,11 @@ export default function ApprovalList() {
                                 <TooltipTrigger asChild>
                                   <Button
                                     variant="outline"
-                                    size="icon"
-                                    className="h-8 w-8 rounded-full border-red-200 text-red-600 hover:bg-red-50"
+                                    size="sm"
+                                    className="h-9 gap-1 border-red-200 text-red-700 hover:bg-red-50"
                                     onClick={() => openRejectDialog(item)}
                                   >
-                                    <X className="h-4 w-4" />
+                                    <X className="h-4 w-4" />ไม่อนุมัติ
                                   </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>ไม่อนุมัติ</TooltipContent>
@@ -323,7 +332,7 @@ export default function ApprovalList() {
           {/* Pagination */}
           <div className="p-4 border-t border-border flex items-center justify-between bg-white">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>แสดงผลทีละ</span>
+              <span>แสดงหน้าละ</span>
               <Select value={itemsPerPage} onValueChange={setItemsPerPage}>
                 <SelectTrigger className="w-[70px] h-8 border-border">
                   <SelectValue />
@@ -412,7 +421,7 @@ export default function ApprovalList() {
                 <div>
                   <span className="text-muted-foreground">วันที่ยื่น:</span>
                   <span className="ml-2 text-foreground">
-                    {selectedApproval.createdAt}
+                    {formatDate(selectedApproval.createdAt)}
                   </span>
                 </div>
                 <div>

@@ -128,7 +128,7 @@ export default function WorkSchedules() {
 
   return (
     <PageShell>
-      <PageHeader icon={Clock} title="Schedules" subtitle="กะและเวลาทำงาน" />
+      <PageHeader icon={Clock} title="ตารางกะ" subtitle="กำหนดวันและเวลาทำงานของพนักงาน" />
 
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50/60 px-4 py-3 text-sm text-red-700">{error}</div>

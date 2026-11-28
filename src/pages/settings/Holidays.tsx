@@ -89,8 +89,8 @@ export default function Holidays() {
     <PageShell>
       <PageHeader
         icon={CalendarDays}
-        title="Holidays"
-        subtitle="วันหยุดบริษัท"
+        title="วันหยุดบริษัท"
+        subtitle="วันหยุดที่ใช้คำนวณ OT และการลา"
         actions={
           <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
             <SelectTrigger className="h-11 w-[140px] rounded-lg border-border bg-muted/40">

@@ -107,73 +107,78 @@
   "news": "ข่าวสารบริษัท",
   "readMore": "อ่านเพิ่มเติม",
   "menu": {
-    "dashboard": "หน้ากระดาน",
-    "organization": "โครงสร้างองค์กร",
+    "dashboard": "ภาพรวม",
+    "organization": "องค์กร",
     "orgStructure": "โครงสร้างองค์กร",
     "leaveOt": "ลา/โอที",
-    "departmentStructure": "โครงสร้างแผนก",
-    "positionManagement": "การจัดการข้อมูลตำแหน่ง",
-    "employeeManagement": "จัดการพนักงาน",
-    "employeeInfo": "ข้อมูลพนักงาน",
-    "probationManagement": "การจัดการพนักงานทดลองงาน",
-    "resignationManagement": "การจัดการการลาออก",
-    "companyNews": "ข่าวสารบริษัท",
-    "appointments": "จัดการนัดหมาย",
-    "timeAttendance": "การจัดการเวลาเข้าออก",
-    "dailyOperations": "ข้อมูลการลงเวลาวันนี้",
-    "attendanceList": "รายการลงเวลา",
-    "shiftManagement": "จัดการกะการทำงาน",
-    "leaveManagement": "การจัดการการลา",
-    "leaveRequest": "รายการคำขอลา",
+    "departmentStructure": "แผนก",
+    "positionManagement": "ตำแหน่ง",
+    "employeeManagement": "พนักงาน",
+    "employeeInfo": "รายชื่อพนักงาน",
+    "probationManagement": "ทดลองงาน",
+    "resignationManagement": "ลาออก",
+    "companyNews": "ข่าวสาร",
+    "appointments": "นัดหมาย",
+    "timeAttendance": "เวลาและกะ",
+    "dailyOperations": "ลงเวลาวันนี้",
+    "attendanceList": "รายงานการลงเวลา",
+    "shiftManagement": "กะทำงาน",
+    "leaveManagement": "ลา",
+    "leaveRequest": "คำขอลา",
     "leaveHistory": "ประวัติการลา",
-    "otManagement": "การจัดการ OT",
-    "otRequest": "รายการคำขอ OT",
-    "otHistory": "ประวัติ OT",
+    "otManagement": "โอที",
+    "otRequest": "คำขอโอที",
+    "otHistory": "ประวัติโอที",
     "payroll": "เงินเดือน",
-    "systemAdministration": "ผู้ดูแลระบบ",
-    "userManagement": "จัดการผู้ใช้งาน",
+    "systemAdministration": "ตั้งค่าระบบ",
+    "userManagement": "ผู้ใช้งาน",
     "addEmployee": "เพิ่มพนักงาน",
     "editEmployee": "แก้ไขข้อมูลพนักงาน",
     "myLeave": "การลาของฉัน",
     "leaveSettings": "ตั้งค่าการลา",
-    "approvalRecords": "รายการอนุมัติ",
+    "approvalRecords": "รออนุมัติ",
     "approvalSettings": "ตั้งค่าการอนุมัติ",
     "employeeSalary": "เงินเดือนพนักงาน",
-    "payrollItems": "รายการเงินได้/เงินหัก",
-    "calculationFormat": "รูปแบบการคำนวณ",
+    "payrollItems": "รายการเงินได้และเงินหัก",
+    "calculationFormat": "วิธีคำนวณ",
     "calculateSalary": "คำนวณเงินเดือน",
     "payslip": "สลิปเงินเดือน",
-    "documentDownloads": "ศูนย์รวมเอกสาร",
+    "documentDownloads": "เอกสาร",
     "governmentDocs": "เอกสารราชการ",
     "certificates": "หนังสือรับรอง",
-    "formSettings": "ตั้งค่าฟอร์ม",
+    "formSettings": "แบบฟอร์ม",
     "organizationManagement": "การจัดการองค์กร",
-    "privacyPolicy": "นโยบายความเป็นส่วนตัว",
+    "privacyPolicy": "นโยบายข้อมูล",
     "operationHistory": "ประวัติการใช้งาน",
-    "inviteMembers": "เชิญสมาชิก",
-    "companySettings": "ตั้งค่าบริษัท",
+    "inviteMembers": "เชิญพนักงาน",
+    "companySettings": "ข้อมูลบริษัท",
     "positions": "ตำแหน่ง",
     "allEmployees": "พนักงานทั้งหมด",
     "attendanceSettings": "ตั้งค่าการลงเวลา",
     "payrollDashboard": "ภาพรวมเงินเดือน",
-    "payslipDistribution": "นำส่งสลิปเงินเดือน",
+    "payslipDistribution": "ส่งสลิปเงินเดือน",
     "taxDocuments": "เอกสารภาษี",
-    "approvals": "รายการอนุมัติ",
-    "assetManagement": "จัดการทรัพย์สิน",
-    "helpdesk": "ศูนย์ช่วยเหลือ",
-    "shiftScheduler": "ตารางกะงาน",
+    "approvals": "รออนุมัติ",
+    "assetManagement": "ทรัพย์สิน",
+    "helpdesk": "ช่วยเหลือ",
+    "shiftScheduler": "จัดตารางกะ",
     "questManagement": "Quest & รางวัล",
-    "expenseManagement": "การจัดการค่าใช้จ่าย",
+    "expenseManagement": "เบิกค่าใช้จ่าย",
     "myExpenses": "ค่าใช้จ่ายของฉัน",
     "expenseApprovals": "อนุมัติค่าใช้จ่าย",
-    "employeePerformance": "ประเมินประสิทธิภาพ",
+    "employeePerformance": "ประเมินผล",
     "holidays": "วันหยุด",
-    "workSchedules": "กะและเวลาทำงาน",
-    "approvalWorkflow": "ขั้นตอนอนุมัติ"
+    "workSchedules": "ตารางกะ",
+    "approvalWorkflow": "ขั้นตอนอนุมัติ",
+    "profile": "โปรไฟล์",
+    "timeRecord": "บันทึกเวลา",
+    "originalPhotos": "ภาพถ่ายลงเวลา",
+    "contract": "สัญญาจ้าง",
+    "setup": "ติดตั้งระบบ"
   },
   "dashboard": {
-    "title": "ภาพรวมระบบ",
-    "subtitle": "ยินดีต้อนรับสู่ TakoHR - ระบบบริหารทรัพยากรบุคคล",
+    "title": "ภาพรวมวันนี้",
+    "subtitle": "งานที่ต้องทำและสถานะของทีมในหน้าเดียว",
     "notifications": "แจ้งเตือน",
     "allEmployees": "พนักงานทั้งหมด",
     "active": "ใช้งาน",
@@ -230,7 +235,7 @@
       "status": "สถานะ",
       "actions": "ดำเนินการ"
     },
-    "rowsPerPage": "แสดงผลทีละ",
+    "rowsPerPage": "แสดงหน้าละ",
     "totalItems": "({{count}} รายการ)",
     "status": {
       "active": "ใช้งาน",
@@ -353,7 +358,7 @@
       "manage": "จัดการ"
     },
     "notFound": "ไม่พบข้อมูลตำแหน่งงาน",
-    "rowsPerPage": "แสดงผลทีละ (หน้า)"
+    "rowsPerPage": "แสดงหน้าละ"
   },
   "attendance": {
     "title": "จัดการข้อมูลลงเวลา",
@@ -520,7 +525,7 @@
       "delete": "ลบ"
     },
     "pagination": {
-      "rowsPerPage": "แสดงผลทีละ",
+      "rowsPerPage": "แสดงหน้าละ",
       "items": "รายการ"
     },
     "emptyState": "ไม่พบข้อมูลพนักงานทดลองงาน",
@@ -573,7 +578,7 @@
       "delete": "ลบ"
     },
     "pagination": {
-      "rowsPerPage": "แสดงผลทีละ",
+      "rowsPerPage": "แสดงหน้าละ",
       "items": "รายการ"
     },
     "emptyState": "ไม่พบข้อมูลการลาออก",
@@ -721,7 +726,7 @@
       "actions": "ดำเนินการ"
     },
     "pagination": {
-      "rowsPerPage": "แสดงผลทีละ",
+      "rowsPerPage": "แสดงหน้าละ",
       "items": "รายการ"
     },
     "dialog": {
@@ -759,7 +764,7 @@
       "actions": "ดำเนินการ"
     },
     "pagination": {
-      "rowsPerPage": "แสดงผลทีละ",
+      "rowsPerPage": "แสดงหน้าละ",
       "items": "รายการ"
     },
     "dialog": {
@@ -818,7 +823,7 @@
       "reject": "ไม่อนุมัติ"
     },
     "pagination": {
-      "rowsPerPage": "แสดงผลทีละ",
+      "rowsPerPage": "แสดงหน้าละ",
       "items": "รายการ"
     },
     "dialog": {
@@ -852,7 +857,7 @@
       "rejected": "ไม่อนุมัติ"
     },
     "pagination": {
-      "rowsPerPage": "แสดงผลทีละ",
+      "rowsPerPage": "แสดงหน้าละ",
       "items": "รายการ"
     }
   },

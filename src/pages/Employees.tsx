@@ -272,14 +272,9 @@ export default function Employees() {
     <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md">
-            <Users className="h-6 w-6 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-foreground">
-            {t('employees.title')} <span className="text-muted-foreground/70 mx-2">/</span>{" "}
-            {t('employees.subtitle')}
-          </h1>
+        <div>
+          <h1 className="text-[22px] font-semibold text-foreground">{t('employees.title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('employees.subtitle')}</p>
         </div>
 
         {/* Main Content Card */}
@@ -358,7 +353,8 @@ export default function Employees() {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
+                                aria-label={t('dashboard.viewDetails')}
+                                className="h-10 w-10 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   openViewDialog(employee);
@@ -377,7 +373,8 @@ export default function Employees() {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-8 w-8 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
+                                aria-label={t('employees.dialog.actions.edit')}
+                                className="h-10 w-10 rounded-full border-orange-200 text-orange-500 hover:bg-orange-50"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   openEditDialog(employee);
@@ -396,7 +393,8 @@ export default function Employees() {
                               <Button
                                 variant="outline"
                                 size="icon"
-                                className="h-8 w-8 rounded-full border-red-200 text-red-500 hover:bg-red-50"
+                                aria-label={t('delete')}
+                                className="h-10 w-10 rounded-full border-red-200 text-red-500 hover:bg-red-50"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   openDeleteDialog(employee);

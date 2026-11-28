@@ -60,27 +60,27 @@ export function TopBar({ pageTitle, pageTitleTh, onToggleSidebar }: TopBarProps)
     "U";
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border bg-card px-5">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-card px-5">
       <div className="flex min-w-0 items-center gap-3">
         <Button
           variant="ghost"
           size="icon"
           onClick={onToggleSidebar}
-          className="h-8 w-8 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="h-10 w-10 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           aria-label="Toggle navigation"
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-5 w-5" />
         </Button>
-        <span className="truncate text-sm font-medium text-muted-foreground">{displayTitle}</span>
+        <span className="truncate text-[15px] font-medium text-foreground">{displayTitle}</span>
       </div>
 
       <div className="flex items-center gap-2">
-        <div className="flex h-8 items-center rounded-md border border-border p-0.5">
+        <div className="flex h-9 items-center rounded-md border border-border p-0.5">
           {(["en", "th"] as const).map((lang) => (
             <button
               key={lang}
               onClick={() => i18n.changeLanguage(lang)}
-              className={`h-6 rounded px-2 text-[11px] font-medium uppercase transition-colors ${
+              className={`h-7 rounded px-2.5 text-xs font-medium uppercase transition-colors ${
                 i18n.language === lang
                   ? "bg-muted text-foreground"
                   : "text-muted-foreground hover:text-foreground"

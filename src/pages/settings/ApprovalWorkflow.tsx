@@ -170,7 +170,7 @@ export default function ApprovalWorkflow() {
 
   return (
     <PageShell>
-      <PageHeader icon={ListChecks} title="Approvals" subtitle="ขั้นตอนอนุมัติและมอบอำนาจ" />
+      <PageHeader icon={ListChecks} title="ขั้นตอนอนุมัติ" subtitle="ตั้งลำดับผู้อนุมัติและมอบอำนาจ" />
 
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50/60 px-4 py-3 text-sm text-red-700">{error}</div>

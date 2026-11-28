@@ -68,6 +68,14 @@ const navigation: NavItem[] = [
     href: "/",
   },
 
+  // งานที่รออนุมัติ - ใช้งานทุกวัน
+  {
+    key: "menu.approvalRecords",
+    icon: ClipboardList,
+    href: "/approvals",
+    allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
+  },
+
   // 🎯 ประเมินประสิทธิภาพ - ทุกคนดูได้
   {
     key: "menu.employeePerformance",
@@ -174,12 +182,6 @@ const navigation: NavItem[] = [
         icon: FileText,
         href: "/leave/history",
         allowedRoles: ["HR_ADMIN", "CEO", "MANAGER", "EMPLOYEE"],
-      },
-      {
-        key: "menu.approvalRecords",
-        icon: FileCheck,
-        href: "/approvals",
-        allowedRoles: ["HR_ADMIN", "CEO", "MANAGER"],
       },
       {
         key: "menu.leaveSettings",
@@ -323,7 +325,7 @@ function SidebarItem({ item, isCollapsed, onToggle, isOpen, onOpenChange, itemKe
             }
           }}
           className={cn(
-            "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
+            "flex h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors",
             isOpen ? "font-medium text-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent"
           )}
         >
@@ -398,7 +400,7 @@ function SidebarItem({ item, isCollapsed, onToggle, isOpen, onOpenChange, itemKe
       to={item.href!}
       className={() =>
         cn(
-          "group relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
+          "group relative flex h-10 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors",
           isActive
             ? "bg-card font-medium text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]"
             : "text-sidebar-foreground hover:bg-sidebar-accent"
@@ -471,12 +473,12 @@ export function AppSidebar({
     <aside
         className={cn(
           "fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-sidebar-border bg-sidebar-background transition-[width] duration-200",
-          isCollapsed ? "w-[72px]" : "w-64"
+          isCollapsed ? "w-[76px]" : "w-[272px]"
         )}
       >
-        <div className={cn("flex h-14 shrink-0 items-center border-b border-sidebar-border", isCollapsed ? "justify-center px-2" : "px-4")}>
+        <div className={cn("flex h-16 shrink-0 items-center border-b border-sidebar-border", isCollapsed ? "justify-center px-2" : "px-4")}>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-[13px] font-semibold text-primary-foreground">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
               T
             </div>
             {!isCollapsed && (
@@ -485,7 +487,7 @@ export function AppSidebar({
           </div>
         </div>
 
-        <nav className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
+        <nav className="custom-scrollbar flex-1 space-y-1 overflow-y-auto px-2 py-4">
           {filteredNavigation.map((item) => (
             <SidebarItem
               key={item.key}
@@ -499,9 +501,9 @@ export function AppSidebar({
           ))}
         </nav>
 
-        <div className={cn("shrink-0 border-t border-sidebar-border py-3", isCollapsed ? "px-2" : "px-4")}>
+        <div className={cn("shrink-0 border-t border-sidebar-border py-4", isCollapsed ? "px-2" : "px-4")}>
           {!isCollapsed && user && (
-            <p className="truncate text-[11px] text-sidebar-muted">
+            <p className="truncate text-xs text-sidebar-muted">
               {userRole === "HR_ADMIN" ? "HR Admin" : userRole}
             </p>
           )}

@@ -87,8 +87,8 @@ Vite 7, React 18, TypeScript, Tailwind CSS 3, shadcn/ui บน Radix, TanStack Q
 
 - ฟอนต์ `IBM Plex Sans Thai` น้ำหนัก 400 ถึง 600
 - การ์ดใช้ `rounded-xl` และเส้นขอบ ไม่ใช้เงา
-- Sidebar กว้าง 256px ตอนขยาย และ 72px ตอนย่อ
-- ปุ่มและอินพุตสูง 36px เท่ากันทั้งระบบ
+- Sidebar กว้าง 272px ตอนขยาย และ 76px ตอนย่อ
+- ปุ่มและอินพุตสูง 40px เท่ากันทั้งระบบ
 
 คอมโพเนนต์ที่ใช้ซ้ำมี `PageShell`, `PageHeader`, `Panel` และ `TableShell` ใน `src/components/layout/` หน้าใหม่ควรเริ่มจากสี่ตัวนี้ก่อนสร้าง layout เอง
 

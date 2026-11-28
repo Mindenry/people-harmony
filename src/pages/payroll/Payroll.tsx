@@ -310,8 +310,8 @@ export default function Payroll() {
     <PageShell>
       <PageHeader
         icon={Wallet}
-        title="Payroll"
-        subtitle="เงินเดือน"
+        title="เงินเดือน"
+        subtitle="คำนวณ ตรวจสอบ และจ่ายเงินเดือน"
         actions={
           <>
             <Select value={String(month)} onValueChange={(value) => setMonth(Number(value))}>

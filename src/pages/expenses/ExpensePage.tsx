@@ -781,7 +781,7 @@ export default function ExpensePage() {
           {/* Pagination */}
           <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>แสดงผลทีละ</span>
+              <span>แสดงหน้าละ</span>
               <Select value={itemsPerPage} onValueChange={(value) => {
                 setItemsPerPage(value);
                 setCurrentPage(1);

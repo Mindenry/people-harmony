@@ -29,7 +29,6 @@ import TimeGroupForm from "@/pages/attendance/TimeGroupForm";
 import DailyOperations from "@/pages/attendance/DailyOperations";
 
 // Leave Pages
-import MyLeave from "@/pages/leave/MyLeave";
 import LeaveSettings from "@/pages/leave/LeaveSettings";
 import LeaveRequest from "@/pages/leave/LeaveRequest";
 import LeaveHistory from "@/pages/leave/LeaveHistory";
@@ -87,12 +86,14 @@ const pageTitles: Record<string, string> = {
   "/organization/departments": "menu.departmentStructure",
   "/organization/positions": "menu.positionManagement",
   "/news": "menu.companyNews",
-  //   "/appointments": "menu.appointments",
-  "/attendance/settings": "menu.timeAttendance",
-  // "/attendance/shifts": "menu.shiftManagement",
+  "/attendance/settings": "menu.attendanceSettings",
   "/attendance/daily": "menu.dailyOperations",
   "/attendance/monthly": "menu.attendanceList",
-  "/attendance/photos": "menu.shiftManagement",
+  "/attendance/record": "menu.timeRecord",
+  "/attendance/original": "menu.originalPhotos",
+  "/attendance/daily-operations": "menu.dailyOperations",
+  "/attendance/schedules": "menu.workSchedules",
+  "/attendance/time-groups": "menu.attendanceSettings",
   "/approvals": "menu.approvalRecords",
   "/approvals/settings": "menu.approvalSettings",
   "/documents": "menu.documentDownloads",
@@ -102,17 +103,29 @@ const pageTitles: Record<string, string> = {
   "/settings/company": "menu.companySettings",
   "/settings/holidays": "menu.holidays",
   "/settings/approvals": "menu.approvalWorkflow",
-  "/attendance/schedules": "menu.workSchedules",
   "/settings/privacy": "menu.privacyPolicy",
   "/settings/invite": "menu.inviteMembers",
   "/settings/users": "menu.userManagement",
   "/leave/request": "menu.leaveRequest",
   "/leave/history": "menu.leaveHistory",
+  "/leave/settings": "menu.leaveSettings",
   "/ot/request": "menu.otRequest",
   "/ot/history": "menu.otHistory",
+  "/payroll": "menu.payroll",
+  "/expenses/my-requests": "menu.myExpenses",
+  "/expenses/approvals": "menu.expenseApprovals",
+  "/assets": "menu.assetManagement",
+  "/profile": "menu.profile",
   "/operations": "menu.dailyOperations",
   "/kpi/performance": "menu.employeePerformance",
 };
+
+function resolvePageTitle(pathname: string): string {
+  if (pageTitles[pathname]) return pageTitles[pathname];
+  if (pathname.startsWith("/contracts/")) return "menu.contract";
+  if (pathname.startsWith("/attendance/time-groups/")) return "menu.attendanceSettings";
+  return "";
+}
 
 function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -160,10 +173,9 @@ function SetupGate() {
 
 function MainLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [language, setLanguage] = useState<"en" | "th">("th");
   const location = useLocation();
 
-  const currentPage = pageTitles[location.pathname] || "menu.dashboard";
+  const currentPage = resolvePageTitle(location.pathname);
 
   return (
     <div className="min-h-screen bg-background">
@@ -175,14 +187,14 @@ function MainLayout() {
       <div
         className={cn(
           "transition-[margin] duration-200",
-          isCollapsed ? "ml-[72px]" : "ml-64"
+          isCollapsed ? "ml-[76px]" : "ml-[272px]"
         )}
       >
         <TopBar
           pageTitle={currentPage}
           onToggleSidebar={() => setIsCollapsed(!isCollapsed)}
         />
-        <main className="min-h-[calc(100vh-3.5rem)] overflow-x-hidden px-6 py-5">
+        <main className="min-h-[calc(100vh-4rem)] overflow-x-hidden px-7 py-6">
           <Outlet />
         </main>
       </div>
@@ -243,12 +255,12 @@ const App = () => (
                 <Route path="/attendance/daily-operations" element={<DailyOperations />} />
 
                 {/* Leave */}
-                <Route path="/leave" element={<MyLeave />} />
-                <Route path="/leave/my-leave" element={<MyLeave />} />
+                <Route path="/leave" element={<Navigate to="/leave/request" replace />} />
+                <Route path="/leave/my-leave" element={<Navigate to="/leave/request" replace />} />
                 <Route path="/leave/request" element={<LeaveRequest />} />
                 <Route path="/leave/history" element={<LeaveHistory />} />
                 <Route path="/leave/settings" element={<LeaveSettings />} />
-                <Route path="/my-requests" element={<MyLeave />} />
+                <Route path="/my-requests" element={<Navigate to="/leave/request" replace />} />
 
                 {/* Approvals */}
                 <Route path="/approvals" element={<ApprovalList />} />

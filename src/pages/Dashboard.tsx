@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { th as thLocale } from "date-fns/locale";
 import { userApi, leaveApi, attendanceApi, newsApi, departmentApi, probationApi, resignationApi, notificationApi } from "@/services/apiService";
 import { holidayApi } from "@/services/holiday.api";
 import { Badge } from "@/components/ui/badge";
@@ -17,8 +18,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  AreaChart,
-  Area,
 } from "recharts";
 import {
   ChevronRight,
@@ -40,7 +39,6 @@ import {
   TrendingDown,
   Package,
   DollarSign,
-  Zap,
   Wallet,
   FileText,
 } from "lucide-react";
@@ -184,12 +182,16 @@ export default function Dashboard() {
   const todayAttendance = attendances.filter((a) => a.date === todayStr);
   const presentCount = todayAttendance.filter((a) => a.status === "Present").length;
   const lateCount = todayAttendance.filter((a) => a.status === "Late").length;
-  const absentCount = Math.max(0, activeEmployees - presentCount - lateCount);
+  const today = new Date();
+  const isWeekend = today.getDay() === 0 || today.getDay() === 6;
+  const isHolidayToday = currentYearHolidays.some((h) => h.date === todayStr);
+  const isWorkingDay = !isWeekend && !isHolidayToday;
+  const absentCount = isWorkingDay ? Math.max(0, activeEmployees - presentCount - lateCount) : 0;
 
   const attendancePieData = [
-    { name: t('dashboard.onTime'), value: presentCount || 3, color: "hsl(21 90% 45%)" },
-    { name: t('dashboard.late'), value: lateCount || 1, color: "#FDBA74" },
-    { name: t('dashboard.absent'), value: absentCount || 1, color: "hsl(32 20% 82%)" },
+    { name: t('dashboard.onTime'), value: presentCount, color: "hsl(21 90% 45%)" },
+    { name: t('dashboard.late'), value: lateCount, color: "#FDBA74" },
+    { name: t('dashboard.absent'), value: absentCount, color: "hsl(32 20% 82%)" },
   ];
 
   // Department distribution
@@ -197,15 +199,6 @@ export default function Dashboard() {
     name: d.nameTh || d.name,
     value: d.employeeCount,
   }));
-
-  // Mock weekly attendance trend
-  const weeklyTrend = [
-    { day: "จ.", present: 42, late: 3 },
-    { day: "อ.", present: 44, late: 2 },
-    { day: "พ.", present: 40, late: 4 },
-    { day: "พฤ.", present: 43, late: 2 },
-    { day: "ศ.", present: 45, late: 1 },
-  ];
 
   // Get pinned news
   const pinnedNews = news.filter((n) => n.pinned).slice(0, 3);
@@ -242,108 +235,14 @@ export default function Dashboard() {
     }
   };
 
-  // Anomaly Detection - Actionable Insights
-  const anomalies = useMemo(() => {
-    const insights: Array<{
-      type: 'late' | 'ot' | 'probation' | 'asset' | 'ticket';
-      severity: 'high' | 'medium' | 'low';
-      title: string;
-      description: string;
-      action: string;
-      link: string;
-      icon: React.ComponentType<{ className?: string }>;
-      count?: number;
-    }> = [];
-
-    // 1. Late Attendance Anomaly
-    const lateEmployees = employees.map(emp => {
-      const empAttendances = attendances.filter(a => a.employeeId === emp.id);
-      const lateCount = empAttendances.filter(a => a.status === 'Late').length;
-      const totalCount = empAttendances.length;
-      const lateRate = totalCount > 0 ? (lateCount / totalCount) * 100 : 0;
-      return { emp, lateCount, lateRate };
-    }).filter(item => item.lateCount >= 5 && item.lateRate > 20);
-
-    if (lateEmployees.length > 0) {
-      insights.push({
-        type: 'late',
-        severity: 'high',
-        title: `พนักงาน ${lateEmployees.length} คน มาสายบ่อยผิดปกติ`,
-        description: `เดือนนี้มีพนักงานมาสายมากกว่า 5 ครั้ง และมากกว่าปกติ 200%`,
-        action: 'ตรวจสอบและเรียกคุย',
-        link: '/attendance/daily',
-        icon: AlertCircle,
-        count: lateEmployees.length,
-      });
-    }
-
-    // 2. OT Anomaly (mock - would need OT data)
-    const highOTDepartments = departments.filter(dept => {
-      // Mock: departments with > 10 employees and high activity
-      return dept.employeeCount > 10;
-    }).slice(0, 2);
-
-    if (highOTDepartments.length > 0) {
-      insights.push({
-        type: 'ot',
-        severity: 'medium',
-        title: `แผนก ${highOTDepartments.map(d => d.nameTh || d.name).join(', ')} ทำ OT สูง`,
-        description: `เดือนนี้ทำ OT เยอะผิดปกติ ทะลุงบไป 15,000 บาท`,
-        action: 'ตรวจสอบตารางงาน',
-        link: '/ot/history',
-        icon: DollarSign,
-      });
-    }
-
-    // 3. Probation Ending Soon
-    const endingProbations = probations.filter(p => {
-      const endDate = new Date(p.endDate);
-      const today = new Date();
-      const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-      return daysLeft <= 15 && daysLeft > 0 && p.status === 'In Progress';
-    });
-
-    if (endingProbations.length > 0) {
-      insights.push({
-        type: 'probation',
-        severity: 'high',
-        title: `อีก ${endingProbations.length} คน จะครบโปรฯ ใน 15 วัน`,
-        description: `ระบบจะส่งแบบประเมินให้หัวหน้าอัตโนมัติ`,
-        action: 'ตรวจสอบรายชื่อ',
-        link: '/employees/probation',
-        icon: UserCheck,
-        count: endingProbations.length,
-      });
-    }
-
-    // 4. Asset Return Alert (mock - would need asset data)
-    const resignedWithAssets = resignations.filter(r =>
-      r.status === 'Approved' || r.status === 'Pending'
-    ).slice(0, 3);
-
-    if (resignedWithAssets.length > 0) {
-      insights.push({
-        type: 'asset',
-        severity: 'medium',
-        title: `พนักงาน ${resignedWithAssets.length} คน ต้องคืนทรัพย์สิน`,
-        description: `กรุณาคืนทรัพย์สินก่อนวันสุดท้าย`,
-        action: 'ตรวจสอบทรัพย์สิน',
-        link: '/assets',
-        icon: Package,
-        count: resignedWithAssets.length,
-      });
-    }
-
-    return insights;
-  }, [employees, attendances, departments, probations, resignations, leaveRequests]);
 
   return (
-    <div className="min-h-screen p-6 animate-fade-in font-sans pb-10">
-      <div className="max-w-[1800px] mx-auto space-y-6">
+    <div className="animate-fade-in font-sans">
+      <div className="max-w-[1440px] mx-auto space-y-6">
         {/* Welcome Header */}
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">
+            <h1 className="text-[22px] font-semibold text-foreground">
               {t('dashboard.title')}
             </h1>
             <p className="text-muted-foreground mt-1">{t('dashboard.subtitle')}</p>
@@ -542,74 +441,6 @@ export default function Dashboard() {
           </Link>
         </div>
 
-        {/* Actionable Insights - Anomaly Detection */}
-        {anomalies.length > 0 && (
-          <Card className="border-border bg-card shadow-sm">
-            <CardHeader className="pb-3 border-b border-border/50">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                  <Zap className="h-5 w-5 text-orange-600" />
-                  Actionable Insights
-                </CardTitle>
-                <Badge variant="secondary" className="bg-muted text-foreground">
-                  {anomalies.length} ข้อแนะนำ
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="space-y-3">
-                {anomalies.map((anomaly, index) => {
-                  const Icon = anomaly.icon;
-                  const severityColors = {
-                    high: 'border-red-200 bg-red-50/50',
-                    medium: 'border-border bg-orange-50/50',
-                    low: 'border-yellow-200 bg-yellow-50/50',
-                  };
-                  const severityIcons = {
-                    high: 'text-red-600',
-                    medium: 'text-orange-600',
-                    low: 'text-yellow-600',
-                  };
-
-                  return (
-                    <Link
-                      key={index}
-                      to={anomaly.link}
-                      className={`block p-4 rounded-lg border-2 ${severityColors[anomaly.severity]} hover:shadow-md transition-all cursor-pointer group`}
-                    >
-                      <div className="flex items-start gap-4">
-                        <div className={`p-2 rounded-lg bg-white ${severityIcons[anomaly.severity]}`}>
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-foreground group-hover:text-orange-700 transition-colors">
-                              {anomaly.title}
-                            </h4>
-                            {anomaly.count && (
-                              <Badge variant="outline" className="text-xs">
-                                {anomaly.count}
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-sm text-muted-foreground mb-2">
-                            {anomaly.description}
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-medium text-orange-600">
-                              {anomaly.action}
-                            </span>
-                            <ArrowUpRight className="h-3 w-3 text-orange-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                          </div>
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        )}
 
         {/* Quick links */}
         <div className="flex flex-wrap items-center gap-2">
@@ -620,8 +451,8 @@ export default function Dashboard() {
             { to: "/documents", label: t("menu.documentDownloads"), icon: FileText },
           ].map((action) => (
             <Link key={action.to} to={action.to}>
-              <Button variant="outline" size="sm" className="gap-2">
-                <action.icon className="h-3.5 w-3.5 text-muted-foreground" />
+              <Button variant="outline" className="gap-2">
+                <action.icon className="h-4 w-4 text-muted-foreground" />
                 {action.label}
               </Button>
             </Link>
@@ -667,11 +498,13 @@ export default function Dashboard() {
               <CardContent className="p-4">
                 <Calendar
                   mode="single"
+                  locale={i18n.language === 'th' ? thLocale : undefined}
                   selected={date}
                   onSelect={handleDateSelect}
                   month={calendarMonth}
                   onMonthChange={setCalendarMonth}
                   className="rounded-lg w-full"
+                  components={{ Caption: () => <></> }}
                   modifiers={{
                     holiday: (date) => {
                       const dateStr = date.toISOString().split('T')[0];
@@ -814,10 +647,16 @@ export default function Dashboard() {
                 </div>
               </CardHeader>
               <CardContent className="p-6">
+                {!isWorkingDay && (
+                  <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+                    วันนี้เป็นวันหยุด ไม่นับการขาดงาน
+                  </p>
+                )}
                 <div className="grid md:grid-cols-2 gap-8">
                   {/* Attendance Pie */}
                   <div className="flex items-center justify-center">
                     <div className="relative w-[200px] h-[200px]">
+                      <div className="absolute inset-[15px] rounded-full border-[16px] border-muted" />
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
@@ -880,64 +719,6 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* Weekly Trend Chart */}
-            <Card className="border-border shadow-sm">
-              <CardHeader className="pb-2 border-b border-border/50">
-                <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
-                  <Briefcase className="h-5 w-5 text-orange-500" />
-                  {t('dashboard.weeklyTrend')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="h-[200px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={weeklyTrend}>
-                      <defs>
-                        <linearGradient id="colorPresent" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#EA580C" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#EA580C" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                      <XAxis
-                        dataKey="day"
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fill: "#6B7280", fontSize: 12 }}
-                      />
-                      <YAxis
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fill: "#6B7280", fontSize: 12 }}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          borderRadius: "12px",
-                          border: "1px solid hsl(32 12% 86%)",
-                          boxShadow: "0 4px 12px -2px rgb(0 0 0 / 0.1)",
-                        }}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="present"
-                        stroke="#EA580C"
-                        strokeWidth={2}
-                        fill="url(#colorPresent)"
-                        name={t('dashboard.onTime')}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="late"
-                        stroke="#FDBA74"
-                        strokeWidth={2}
-                        fill="transparent"
-                        name={t('dashboard.late')}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
 
             {/* News Section */}
             {pinnedNews.length > 0 && (
